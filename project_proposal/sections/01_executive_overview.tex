@@ -1,0 +1,49 @@
+\section{Project Overview, Scope \& Fact-Check Revisions}
+\label{sec:overview}
+
+\subsection{Mission and Humanitarian Context}
+Transgender and gender-diverse individuals frequently navigate fragmented, outdated, or actively censored information regarding evidence-based healthcare and legal gender recognition. In restrictive jurisdictions, accessing web-based health or legal guides can expose users to network surveillance, ISP blocking, or device-seizure risks, while many users globally rely on older, resource-constrained smartphones with limited storage and intermittent connectivity.
+
+\textbf{CompassKB} addresses this gap as an open-source, offline-first, zero-cloud mobile reference platform. By packaging cryptographically signed, jurisdiction-scoped reference libraries into compact local SQLite databases---and pairing them with deterministic, memory-safe Rust safety tooling---CompassKB provides dependable access to verified public clinical standards and statutory legal procedures without requiring cloud accounts, proprietary app stores, or background telemetry.
+
+\subsection{Platform Scope and Distribution Strategy}
+\begin{itemize}
+  \item \textbf{Primary Target Platform (Alpha):} Android 8.0+ (\code{minSdk 26}), explicitly supporting both 64-bit (\code{arm64-v8a}) and legacy 32-bit (\code{armeabi-v7a}) devices with 2--3\,GB of RAM.
+  \item \textbf{Sideload-Ready Distribution:} Reproducible, signed per-ABI split APKs distributed via GitHub Releases, Obtainium, and F-Droid, eliminating hard dependency on Google Play Services.
+  \item \textbf{Secondary Platform (Deferred to Beta):} iOS. The shared Rust core remains FFI-ready for Swift via Mozilla UniFFI, modeled as a generic offline knowledge-pack reader (analogous to Kiwix or Anki) to maintain viability under Apple App Store Review Guidelines (particularly Section 1.4.1 on physical harm/medical claims and Section 2.5.2 on executable code).
+\end{itemize}
+
+\subsection{Ethical, Clinical, and Regulatory Boundaries}
+A foundational principle of CompassKB is the strict separation between \textbf{platform engineering} and \textbf{clinical or legal authorship}. The engineering team builds the cryptographic distribution pipeline, deterministic safety verification engine, and mobile client; it does \emph{not} author original clinical protocols, diagnostic rules, or individualized dosing advice.
+
+To protect users and avoid inadvertently crossing into regulated Software as a Medical Device (SaMD) classification under frameworks such as the US FDA 21st Century Cures Act (non-device Clinical Decision Support) or EU Medical Device Regulation (MDR), all Alpha features are bounded strictly to \textbf{informational reference lookup and mathematical unit conversion}:
+\begin{itemize}
+  \item The stateless lab reference tool converts user-entered units using exact biochemical SI factors and displays attributed, published reference ranges verbatim alongside source citations and clear non-diagnostic disclaimers.
+  \item The application never generates personalized dosage adjustments, diagnoses, or treatment plans.
+\end{itemize}
+
+\subsection{Fact-Check Audit and Proposal Corrections}
+During review of the initial Alpha design brief, six technical, legal, and clinical-safety claims were audited against upstream licenses, Rust compiler behavior, SQLite FTS5 internals, and clinical safety standards. Table~\ref{tab:fact-check} summarizes each finding and the concrete correction incorporated into this proposal.
+
+\begin{table}[H]
+  \centering
+  \caption{Summary of fact-check findings and corrections applied to the CompassKB Alpha specification.}
+  \label{tab:fact-check}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\textwidth}{@{}L{28mm} L{43mm} L{43mm} Y@{}}
+    \toprule
+    \textbf{Area} & \textbf{Initial Brief Assumption} & \textbf{Fact-Check Finding} & \textbf{Proposal Correction} \\
+    \midrule
+    \textbf{Clinical Source Licensing} & Seed Alpha with verbatim WPATH SoC 8 and UCSF excerpts under a CC BY-SA 4.0 KB pack license, with community translations. & WPATH SoC 8 (2022) is licensed \textbf{CC BY-NC-ND 4.0} (prohibiting derivatives/translations and incompatible with CC BY-SA 4.0). UCSF Guidelines (2nd ed., 2016) are all-rights-reserved (\copyright{} UC Regents) and 10 years old. & Track licensing per document via YAML \code{license}. Use open/public-domain sources or original cited reference summaries for CC BY-SA packs; require written permission before bundling verbatim NC-ND/copyrighted text. \\
+    \rowcolor{rowalt}
+    \textbf{Rust \code{forbid(unsafe)} \& UniFFI} & Enforce \code{\#![forbid(unsafe\_code)]} across all first-party crates, including \code{compass-core} hosting UniFFI. & \code{uniffi::setup\_scaffolding!()} expands to \code{unsafe} FFI glue inside the host crate, causing compile errors under \code{\#![forbid(unsafe\_code)]}. Also, \code{rusqlite} links C SQLite3. & Isolate UniFFI glue in a dedicated thin \code{compass-ffi} shim crate (zero hand-written \code{unsafe}); keep strict \code{\#![forbid(unsafe\_code)]} on \code{compass-safety}, \code{compass-kb}, \code{compass-core}, and \code{compass-kb-cli}. \\
+    \textbf{FTS5 BM25 Abstention} & Skip remote AI if raw FTS5 \code{bm25()} falls below a single threshold. & SQLite FTS5 \code{bm25()} returns \emph{negative} scores (more negative = better) that vary with query length and corpus size; \code{unicode61} does not segment CJK/Thai. & Use a composite gate (query-length-normalized BM25 magnitude + minimum term-coverage ratio) and language-aware tokenizers (\code{unicode61} / \code{trigram}). \\
+    \rowcolor{rowalt}
+    \textbf{Post-LLM Numeric Verifier} & Discard AI output if any number is absent from user input or retrieved chunks. & Bare-number checks miss swapped units (\code{pg/mL} vs.\ \code{pmol/L}), swapped analytes, or dropped negations. & Verify \code{(value, unit)} pairs and citation tags; always display the verbatim KB passage beside AI summaries with a non-authoritative banner. \\
+    \textbf{Emergency Red-Flag Recall} & Deterministic pre-LLM rules intercept acute clinical emergencies. & Rules guarantee 100\% recall only on a \emph{curated suite}; real-world slang, typos, and paraphrases can evade keyword matching. & Keep curated-suite 100\% gate and add a persistent, one-tap \textbf{Emergency \& Crisis Resources} button in the UI independent of search routing. \\
+    \rowcolor{rowalt}
+    \textbf{Device-Seizure Privacy} & Zero persisted PHI + zero background traffic protects users in restrictive jurisdictions. & Installed app icon/package name, Android Recents thumbnails, IME history, and TLS SNI (when online) still expose presence. & Add \code{FLAG\_SECURE}, \code{IME\_FLAG\_NO\_\-PERSONALIZED\_\-LEARNING}, explicit network-boundary consent, and honest OS-level OpSec guidance. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

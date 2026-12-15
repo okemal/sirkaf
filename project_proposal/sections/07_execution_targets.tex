@@ -1,0 +1,78 @@
+\section{Team Allocation, Schedule-Independent Phases \& Acceptance Targets}
+\label{sec:execution}
+
+\subsection{Engineering Ownership Matrix}
+The Alpha scope is partitioned across three engineers along clear crate and interface boundaries to minimize merge contention and enable parallel verification (Table~\ref{tab:team}).
+
+\begin{table}[H]
+  \centering
+  \caption{Three-engineer ownership matrix and primary deliverables.}
+  \label{tab:team}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\textwidth}{@{}L{24mm} L{44mm} Y@{}}
+    \toprule
+    \textbf{Role} & \textbf{Primary Ownership} & \textbf{Key Artifacts} \\
+    \midrule
+    \textbf{Engineer 1} & KB Supply Chain \& Storage & \code{compass-kb}, \code{compass-kb-cli}, YAML/SQLite FTS5 schema, per-document license \& numeric-diff CI gates, Ed25519 release signing, attributed Tier~1/2 seed dataset. \\
+    \rowcolor{rowalt}
+    \textbf{Engineer 2} & Safety Engine \& Guarded AI & \code{compass-safety}, deterministic router (<\,150\,LOC), \code{proptest}/fuzz suites, composite BM25 abstention calibration, opt-in \code{ureq} RAG client, adversarial medical evaluation harness. \\
+    \textbf{Engineer 3} & Android Shell, FFI \& Legacy QA & \code{compass-ffi} (UniFFI), thin Kotlin Android UI (\code{minSdk 26}, RTL, TalkBack, \code{FLAG\_SECURE}), offline \code{.pack} import, legacy 2--3\,GB RAM profiling, PCAP privacy audits. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Schedule-Independent Phased Delivery Roadmap}
+To allow the team to schedule work independently of fixed academic or calendar dates, Alpha execution is organized into five dependency-ordered phases governed by objective exit gates (Table~\ref{tab:phases}).
+
+\begin{table}[H]
+  \centering
+  \caption{Dependency-ordered Alpha delivery phases with objective exit gates (schedule-independent).}
+  \label{tab:phases}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\textwidth}{@{}L{32mm} L{66mm} Y@{}}
+    \toprule
+    \textbf{Phase} & \textbf{Core Scope \& Deliverables} & \textbf{Objective Exit Gate} \\
+    \midrule
+    \textbf{Phase 1: Foundation} & Finalize threat model, clinical/legal boundaries, Cargo workspace (\code{compass-safety}, \code{compass-kb}, \code{compass-core}, \code{compass-ffi}), \code{cargo-deny}/\code{cargo-audit} CI, YAML/SQLite schema, and NDK cross-compilation. & Clean CI builds producing \code{arm64-v8a} and \code{armeabi-v7a} native libraries with strict \code{forbid(unsafe\_code)} verified on all logic crates. \\
+    \rowcolor{rowalt}
+    \textbf{Phase 2: Verified Core \& KB Pipeline} & Build \code{compass-kb-cli}, GitHub Actions license + numeric-diff gates, Ed25519 signing, \code{compass-kb} atomic pack swap, and full \code{compass-safety} library with \code{proptest} and fuzz targets. & Reproducible signed \code{.pack} generation; 100\% tamper rejection in unit tests; zero fuzzing crashes across unit-conversion and verifier suites. \\
+    \textbf{Phase 3: Offline Android MVP} & Deliver zero-network Kotlin shell over UniFFI with FTS5 search, tier/staleness UI, persistent Crisis button, stateless lab tool, \code{FLAG\_SECURE}, and local \code{.pack} import. & Validated on 2--3\,GB RAM Android 8/9 hardware: P95 FTS5 latency ≤\,50\,ms, idle RAM ≤\,60\,MB, zero outbound packets in PCAP. \\
+    \rowcolor{rowalt}
+    \textbf{Phase 4: Opt-In Guarded RAG} & Implement deterministic router, explicit consent dialogs, opt-in \code{ureq}+\code{rustls} client (tested against stateless \code{llama-server}), composite BM25 abstention, and \code{(value, unit)} + citation verifier. & 100\% interception on curated red-flag suite; 100\% fail-closed fallback on injected ungrounded numbers/units in mock LLM harness. \\
+    \textbf{Phase 5: Security Audit \& Alpha Release} & Execute full adversarial harness (100+ medical/emergency test cases), PCAP zero-telemetry verification, fuzzing regressions, RTL/TalkBack accessibility QA, and reproducible APK builds. & All hard acceptance targets in Table~\ref{tab:targets} passed; signed per-ABI split APKs published to GitHub Releases. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Measurable Alpha Acceptance Targets}
+Alpha release readiness requires passing every quantitative gate summarized in Figure~\ref{fig:budgets} and Table~\ref{tab:targets}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/resource_budgets.pdf}
+  \caption{Alpha resource budgets for legacy Android hardware (Panel A) and mandatory safety/integrity pass rates (Panel B). Panel A contrasts Alpha maximum ceilings against typical unoptimized cross-platform mobile footprints.}
+  \label{fig:budgets}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{Quantitative Alpha acceptance targets and verification methods.}
+  \label{tab:targets}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\textwidth}{@{}L{34mm} L{54mm} Y@{}}
+    \toprule
+    \textbf{Category} & \textbf{Target Metric} & \textbf{Verification Method} \\
+    \midrule
+    \textbf{Binary Footprint} & Split APKs ≤\,15\,MB per ABI; baseline seed KB pack ≤\,15\,MB. & Automated CI artifact-size gate on \code{arm64-v8a} and \code{armeabi-v7a} release builds. \\
+    \rowcolor{rowalt}
+    \textbf{Legacy Performance} & P95 FTS5 search latency ≤\,50\,ms; idle RAM ≤\,60\,MB on 2--3\,GB RAM Android 8/9 hardware. & Instrumented benchmark + \code{dumpsys meminfo} profiling on physical legacy test device. \\
+    \textbf{Cryptographic Integrity} & 100\% rejection of unsigned, corrupted, or bit-flipped SQLite packs and mismatched Ed25519 manifests. & Automated tamper-injection test suite in \mbox{\code{compass-kb}}. \\
+    \rowcolor{rowalt}
+    \textbf{Safety Recall \& Fidelity} & 100\% pre-LLM interception on the curated acute-emergency red-flag suite; 100\% blocking of injected ungrounded \code{(value, unit)} pairs in mock LLM outputs. & Deterministic adversarial harness (100+ clinical/emergency cases) + \code{proptest}/fuzz regression suite. \\
+    \textbf{Network Privacy} & Zero outbound packets during all offline workflows; zero unexpected telemetry SDKs. & Full-session PCAP capture audit + APK dependency and manifest inspection. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}

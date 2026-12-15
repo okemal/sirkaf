@@ -1,0 +1,30 @@
+\section{Guiding Principles \& Alpha Cut List}
+\label{sec:cutlist}
+
+Alpha development aggressively optimizes for four engineering priorities: \textbf{memory and type safety}, \textbf{clinical safety}, \textbf{minimal dependency surface}, and \textbf{legacy-device reliability}. Every proposed capability is evaluated against its failure modes on a 2--3\,GB RAM 32-bit Android device and its auditability by a three-engineer team.
+
+To prevent scope creep and eliminate high-risk native or probabilistic failure modes, the seven capabilities listed in Table~\ref{tab:cutlist} have been explicitly deferred beyond Alpha in favor of simpler, deterministic alternatives.
+
+\begin{table}[H]
+  \centering
+  \caption{Explicit Alpha cut list, deferral rationale, and deterministic Alpha alternatives.}
+  \label{tab:cutlist}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.24}
+  \begin{tabularx}{\textwidth}{@{}L{34mm} L{58mm} Y@{}}
+    \toprule
+    \textbf{Deferred Capability} & \textbf{Reason for Deferral to Beta / Post-Alpha} & \textbf{Alpha Alternative} \\
+    \midrule
+    \textbf{On-device LLM} (\code{llama.cpp} C++ FFI) & Large C++ memory-safety attack surface, \code{armeabi-v7a} NDK build fragility, and severe OOM crash risk on 2--3\,GB RAM phones. & Optional, off-by-default HTTPS adapter to a user-supplied OpenAI-compatible endpoint (e.g., self-hosted \code{llama-server} or zero-data-retention API). \\
+    \rowcolor{rowalt}
+    \textbf{On-device ML router} (\code{tract}/ONNX) & Probabilistic misrouting hazard on safety-critical queries, additional ML dependencies, and lack of real-world training telemetry. & Deterministic pure-Rust rule router (under 150\,LOC) with auditable unit and property tests. \\
+    \textbf{Camera OCR / Vision lab parsing} & High clinical hazard from misread decimal points, shifted rows, or misinterpreted units on photographed lab reports. & Structured manual numeric entry with explicit unit selectors and extreme-value sanity prompts. \\
+    \rowcolor{rowalt}
+    \textbf{Persistent user notes \& SQLCipher} & Persisting personal health information (PHI) on disk introduces legal/seizure exposure and native crypto build overhead. & Stateless, in-memory lab tools (zero user PHI written to disk in Alpha); public KB stored in read-only SQLite. \\
+    \textbf{Embedded Tor} (\code{arti-client}) & Large async and cryptographic dependency tree, APK bloat, and mobile background-lifecycle instability. & Rely on OS-level Tor/VPN routing (e.g., Orbot); application emits zero background traffic by default. \\
+    \rowcolor{rowalt}
+    \textbf{On-device translation models} & Multi-gigabyte weight overhead and hallucination risk when translating static medical or statutory legal text. & Pre-translate openly licensed static KB entries via human community review in GitHub CI; ship localized offline packs. \\
+    \textbf{iOS shell \& dynamic provider registry} & Doubles UI QA surface and introduces stale-endpoint or untrusted-redirect failure modes. & Android-first thin Kotlin shell; single manual endpoint URL in settings when AI is explicitly opted in. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
