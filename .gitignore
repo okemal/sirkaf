@@ -33,3 +33,32 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Rust / Cargo
+target/
+**/*.rs.bk
+fuzz/artifacts/
+fuzz/corpus/
+
+# LaTeX Proposal Build Artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+project_proposal/main.pdf
+
+# Compiled Packs, Captures & Private Keys (Never Commit Secrets)
+*.pack
+*.pcap
+*.pcapng
+*.pem
+*.key
+*.sec
+*.secret
