@@ -4,10 +4,11 @@ CompassKB (Alpha) — LaTeX Project Source
 Requirements
 ------------
 - TeX Live with LuaLaTeX (lualatex)
-- System fonts: Inter (Regular, SemiBold, Italic, SemiBoldItalic) and Noto Sans Mono
+- Fonts: Inter (Regular, SemiBold, Italic, SemiBoldItalic; via TeX Live `inter` package or system fontconfig) and Noto Sans Mono
 - Standard TeX Live packages: KOMA-Script (scrartcl, scrlayer-scrpage),
-  polyglossia, fontspec, microtype, booktabs, tabularx, longtable, xcolor,
-  luamplib, hyperref, listings, graphicx
+  babel, fontspec, microtype, setspace, ragged2e, booktabs, tabularx,
+  longtable, array, caption, float, xcolor, amsmath, amssymb, hyperref,
+  bookmark, listings, graphicx
 
 Build Instructions
 ------------------

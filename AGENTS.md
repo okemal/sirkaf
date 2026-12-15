@@ -28,6 +28,9 @@ Orchestrator mode runs a fixed planner/executor reasoning configuration; agents 
 - **Executor (Gemini 4 Neon):**
   - Implement the approved plan cleanly across files without redundant reads or unrequested refactors.
   - Run the exact verification commands in Section 4 after every meaningful change; never declare completion by reading code alone.
+- **Branch & PR Workflow:**
+  - Implement every task on a focused feature branch from `main`, run all applicable verification gates before committing, and open a Pull Request against `main` for human review and approval.
+  - Sequence shared root workspace manifests (`Cargo.toml`, `rust-toolchain.toml`) and trait/schema boundary PRs ahead of parallel crate workstreams to avoid merge contention.
 - **Stuck-State Escalation (Human-in-the-Loop):**
   - If a build, NDK cross-compile, or test failure persists after **2–3 concrete debugging attempts**, **stop** and report: (1) the exact failing command and error output, (2) hypotheses already ruled out, and (3) a minimal reproducer so the user can intervene or switch to standalone Carbon or Neon (`xhigh`).
 
@@ -37,12 +40,12 @@ Orchestrator mode runs a fixed planner/executor reasoning configuration; agents 
 
 | Path / Crate | Safety Contract | Allowed Core Dependencies | Responsibilities & Key Invariants |
 | :--- | :--- | :--- | :--- |
-| `crates/compass-safety/` | `#![forbid(unsafe_code)]`, zero I/O, zero network, `overflow-checks = true` in release | `serde` (`proptest` dev-only) | Pure deterministic clinical SI math (E2 `1 pg/mL ≈ 3.6713 pmol/L`, T `1 ng/dL ≈ 0.03467 nmol/L`), extensible safety-lab schema (hematocrit/hemoglobin, potassium/creatinine), pre-LLM red-flag rules, TTL staleness, fail-closed `(value, unit)` + citation verifier. |
-| `crates/compass-kb/` | `#![forbid(unsafe_code)]` (links bundled C SQLite3) | `rusqlite` (bundled + FTS5), `ed25519-dalek`, `sha2`, `serde_json` | Ed25519 + SHA-256 verification against pinned pubkey, atomic read-only SQLite swaps, language-aware FTS5 (`unicode61 remove_diacritics 2` / `trigram`), composite BM25 confidence gate. |
-| `crates/compass-core/` | `#![forbid(unsafe_code)]`, synchronous blocking I/O only | `ureq`, `rustls` (`ring`), `compass-safety`, `compass-kb` | Deterministic query router (`<150` LOC), offline search/lab orchestration, isolated opt-in HTTPS extractive RAG client. **No `tokio`, `hyper`, or OpenSSL.** |
+| `crates/compass-safety/` | `#![forbid(unsafe_code)]`, zero I/O, zero network, workspace `overflow-checks = true` in release | `serde` (`proptest` dev-only) | Pure deterministic clinical SI math (E2 `1 pg/mL ≈ 3.6713 pmol/L`, T `1 ng/dL ≈ 0.03467 nmol/L`; reject `NaN`/`±Inf`/negative inputs), extensible safety-lab schema (hematocrit/hemoglobin, potassium/creatinine), pre-LLM red-flag rules, explicit-date (`today_utc`) TTL + clock-skew fail-closed status, fail-closed `(value, unit)` + range/locale/standalone-number + citation verifier. |
+| `crates/compass-kb/` | `#![forbid(unsafe_code)]` (links bundled C SQLite3) | `rusqlite` (`default-features = false`, `bundled` + FTS5), `ed25519-dalek`, `sha2`, `serde_json`, `compass-safety` | Ed25519 + SHA-256 verification against pinned pubkey (with test-only key injection), monotonic `pack_version` anti-rollback checks, atomic read-only SQLite swaps, shared pure-Rust locale normalization (Turkish/German/Arabic), sanitized `OR`-tokenized FTS5 queries, composite BM25 confidence gate. |
+| `crates/compass-core/` | `#![forbid(unsafe_code)]`, synchronous blocking I/O only | `ureq` (`default-features = false`, `rustls-no-provider`), `rustls` (`ring`), `compass-safety`, `compass-kb` | Deterministic query router (`<150` LOC), offline search/lab orchestration, isolated opt-in HTTPS extractive RAG client (`https://`-only, `max_redirects(0)`, strict timeouts, `<= 64 KB` response cap). **No `tokio`, `hyper`, OpenSSL, or `aws-lc-rs`.** |
 | `crates/compass-ffi/` | Zero hand-written `unsafe` (isolates UniFFI macro glue) | `uniffi`, `compass-core` | Thin Mozilla UniFFI shim for Kotlin (Alpha) and Swift (Beta). No business logic here. |
-| `crates/compass-kb-cli/` | `#![forbid(unsafe_code)]` | `compass-kb`, `serde_yaml` | Deterministic Markdown+YAML to SQLite+FTS5 `.pack` compiler, SHA-256 digester, and Ed25519 manifest signer. |
-| `android/` | Thin Native Kotlin (`minSdk 26`) | Kotlin, Android SDK | Calls Rust on `Dispatchers.IO`; inherits OS RTL and TalkBack; enforces `FLAG_SECURE`, `IME_FLAG_NO_PERSONALIZED_LEARNING`, persistent one-tap Emergency/Crisis button, and explicit network-boundary consent dialogs. |
+| `crates/compass-kb-cli/` | `#![forbid(unsafe_code)]` | `compass-kb`, `serde_norway` | Deterministic Markdown + YAML 1.2 to SQLite+FTS5 `.pack` compiler (`BTreeMap` order, `page_size=4096`, `secure_delete=ON`, FTS5 `optimize`, `VACUUM`), SHA-256 digester, and Ed25519 manifest signer with `pack_version`/`schema_version`. |
+| `android/` | Thin Native Kotlin (`minSdk 26`) | Kotlin, Android SDK | Calls Rust on `Dispatchers.IO`; inherits OS RTL and TalkBack; enforces Activity-wide `FLAG_SECURE`, `IME_FLAG_NO_PERSONALIZED_LEARNING`, `network_security_config.xml` (`cleartextTrafficPermitted="false"`), persistent one-tap Emergency/Crisis button, explicit network-boundary consent dialogs, and zero `INTERNET` permission in Phase 3 offline MVP (or dedicated `offline` flavor). |
 
 ---
 
@@ -50,31 +53,40 @@ Orchestrator mode runs a fixed planner/executor reasoning configuration; agents 
 
 ### 4.1 Closed-Loop Verification Commands
 
-Record a baseline before editing and iterate until every applicable check passes with zero regressions:
+Record a baseline before editing and iterate until every applicable check passes with zero regressions. Cargo gates apply once the workspace is scaffolded in Phase 1; edits under `project_proposal/` must pass the 2-pass `lualatex` check below, and fuzz targets must always run with bounded iteration limits (e.g., `-- -runs=50000`) so non-interactive agent sessions never hang:
 
 ```bash
-# Workspace tests & property tests
+# Proposal LaTeX verification (for edits under project_proposal/)
+TMPD=$(mktemp -d) && (cd project_proposal && \
+  lualatex -interaction=nonstopmode -halt-on-error -output-directory="$TMPD" main.tex >/dev/null && \
+  lualatex -interaction=nonstopmode -halt-on-error -output-directory="$TMPD" main.tex >/dev/null) && \
+  ! grep -iE 'LaTeX Error|Undefined control sequence|Reference .* undefined|Missing character|scrlayer-scrpage Warning' "$TMPD/main.log" && \
+  rm -rf "$TMPD"
+
+# Workspace tests & property tests (Phase 1+)
 cargo test --workspace
 cargo test -p compass-safety -- --nocapture
 
-# Lints, dependency licenses & RustSec advisories
+# Lints, dependency licenses & RustSec advisories (Phase 1+)
 cargo clippy --workspace --all-targets -- -D warnings
 cargo deny check
 cargo audit
 
-# Dual-ABI Android cross-compilation
+# Dual-ABI Android cross-compilation (Phase 1+)
 cargo ndk -t arm64-v8a -t armeabi-v7a check -p compass-ffi
 
-# Tamper-rejection suite
+# Tamper-rejection & bounded fuzz suites (Phase 2+)
 cargo test -p compass-kb tamper
+# Example bounded fuzz run: cargo +nightly fuzz run <target> -- -runs=50000
 ```
 
-For Android UI, performance, and privacy changes, also verify:
+For Android UI, performance, and privacy changes, separate automated headless agent gates from final physical-device human sign-off:
 
-- **Footprint:** Split APK `<= 15 MB` per ABI; baseline seed `.pack <= 15 MB`.
-- **Legacy Budgets (2–3 GB RAM, Android 8/9):** P95 FTS5 latency `<= 50 ms`; idle RAM `<= 60 MB`.
-- **Network Privacy:** Zero outbound packets in full offline PCAP capture.
-- **Visual & Accessibility QA:** Inspect rendered RTL/light/dark screenshots and TalkBack hierarchy dumps to catch clipped labels or missing content descriptions.
+- **Automated Headless Agent Gates:**
+  - **Footprint:** Split APK `<= 15 MB` per ABI; baseline seed `.pack <= 15 MB`.
+  - **Headless Legacy AVD & PCAP:** Boot an API 26/27 AVD (`hw.ramSize=2048`) with `-tcpdump` host PCAP capture (assert 0 app-originated outbound packets in offline flows) and `adb shell dumpsys meminfo` (`<= 60 MB` idle RAM).
+  - **Accessibility & Visual QA:** Inspect `uiautomator dump` TalkBack hierarchies plus non-release debug/instrumentation RTL/light/dark screenshot checks (release builds enforce Activity-wide `FLAG_SECURE`, which blanks `adb screencap`).
+- **Human Physical-Device Sign-Off Gate:** Re-verify P95 FTS5 latency (`<= 50 ms`), idle RAM (`<= 60 MB`), and visual/TalkBack usability on physical 2–3 GB RAM Android 8/9 hardware before milestone sign-off.
 
 ### 4.2 Human-Confirmation Stop Gates
 
@@ -82,7 +94,7 @@ Pause and request explicit user approval before:
 
 1. Modifying any `tier_1_clinical` KB document, numeric constant, unit conversion factor, or clinical reference range.
 2. Rotating, replacing, or adding compile-time pinned Ed25519 public keys.
-3. Adding new crates to `Cargo.toml`, adding Android manifest permissions, or editing `crates/compass-ffi/` scaffolding.
+3. Adding crates to `Cargo.toml` outside the pre-approved Allowed Core Dependencies table in Section 3, adding Android manifest permissions, or modifying published `crates/compass-ffi/` FFI signatures.
 4. Running destructive git commands, publishing release tags, or changing CI branch-protection / `CODEOWNERS` rules.
 
 ---
@@ -95,3 +107,7 @@ Keep this section updated after complex sessions when non-obvious build, tokeniz
 - **SQLite FTS5 `bm25()` Sign Convention:** FTS5 returns **negative** floats where more negative values indicate stronger matches. Evaluate abstention using query-length-normalized `|bm25()|` combined with minimum query-term coverage ratio.
 - **32-Bit `armeabi-v7a` TLS:** Use `rustls` with `ring` (no OpenSSL) and run dual-ABI NDK checks on every dependency update.
 - **Large-Diff Sanity Checks:** After multi-file runs spanning 10+ files, summarize boundary changes (or provide a concise architecture walkthrough) for human review before merging.
+- **Git SHA-256 Object Format (`extensions.objectformat=sha256`):** This repository uses 64-character SHA-256 Git OIDs. Never hardcode 40-character SHA-1 commit-hash regexes or introduce CI/build tools linking older `libgit2` versions lacking SHA-256 support.
+- **SQLite FTS5 `unicode61` Locale Limits & `1e-6` IDF Floor:** Built-in `unicode61 remove_diacritics 2` does not fold Turkish `I`/`ı` (`SAĞLIK` vs. `sağlık`, `Işık` vs. `ışık`), German `ß` -> `ss`, or non-Latin (Arabic) diacritics/alef-hamza/tatweel, and clamps BM25 IDF to `1e-6` whenever a term appears in `>= 50%` of corpus rows. Always pair FTS5 with shared pure-Rust locale pre-normalization on shadow columns and double-quoted literal `OR`-joined query tokenization.
+- **2026 Rust Crate Feature & Advisory Traps:** `serde_yaml` is officially deprecated (`RUSTSEC-2024-0320`; use `serde_norway`); `ureq 3.x` defaults to `aws-lc-rs` (must set `default-features = false` with `rustls-no-provider` + `ring`); `rusqlite 0.44+` defaults to `ffi-sqlite-wasm-rs` (must set `default-features = false, features = ["bundled"]`); allow `MPL-2.0` (`uniffi`) and `CDLA-Permissive-2.0` (`webpki-roots`) in `deny.toml`.
+- **Android UniFFI JNA `@aar`, R8 & 16 KB ELF Page Alignment:** Always depend on `net.java.dev.jna:jna:<version>@aar` (never desktop `jna.jar`), configure JNA/UniFFI R8 `-keep` rules when minification is enabled, and verify `0x4000` (16 KB) ELF segment alignment on `arm64-v8a` `.so` outputs under NDK r28+.
