@@ -16,6 +16,12 @@
     <string name="search_result_count">Yerel doğrulanmış paketten %1$d sonuç.</string>
     <string name="search_no_results">Yerel pakette eşleşen kayıt yok.</string>
     <string name="hit_metadata_format">Kanıt düzeyi: %1$s\nİçerik modu: %2$s\nDil: %3$s • Yetki alanı: %4$s • Lisans: %5$s\nSon doğrulama: %6$s • İnceleme döngüsü: %7$d gün • RAG uygunluğu: %8$s</string>
+    <string name="hit_metadata_compact">%1$s • %2$s • %3$s/%4$s\nDoğrulama: %5$s • %6$s</string>
+    <string name="tier_clinical">Klinik referans</string>
+    <string name="tier_specialist">Uzman kılavuzu</string>
+    <string name="tier_harm_reduction">Zarar azaltma</string>
+    <string name="mode_verbatim_open">Birebir metin</string>
+    <string name="mode_cited_summary">Kaynaklı özet</string>
     <string name="yes">evet</string>
     <string name="no">hayır</string>
     <string name="hit_citation_format">Kaynak: %1$s</string>
@@ -42,10 +48,10 @@
     <string name="label_dead_space">Enjektör ölü hacmi ön ayarı</string>
     <string name="label_ester">Ester (isteğe bağlı etkin kütle düzeltmesi)</string>
     <string name="button_volume">Çekim hacmini hesapla</string>
-    <string name="volume_result_draw">Çekim hacmi: %1$s mL</string>
-    <string name="volume_result_total">%1$s mL ölü hacim dahil toplam flakon tüketimi: %2$s mL</string>
+    <string name="volume_result_draw">Çekim: %1$s mL</string>
+    <string name="volume_result_total">Toplam flakon tüketimi: %2$s mL (%1$s mL ölü hacim dahil)</string>
     <string name="volume_result_active">Etkin hormon eşdeğeri: %1$s mg</string>
-    <string name="volume_result_ester">Ester: %1$s • molar kütle %2$s g/mol • ana bileşik %3$s g/mol • etkin kesir %4$s</string>
+    <string name="volume_result_ester">%1$s • %2$s / %3$s g/mol • %%%4$s etkin</string>
     <string name="volume_alert_tenfold">10× dizgi hatası koruması: çekim hacmi 2 mL değerini aşıyor. Doz ve derişim ondalık değerlerini iki kez kontrol edin.</string>
     <string name="volume_alert_high_volume">Yüksek hacim incelemesi: çekim hacmi 1 mL değerini aşıyor. Enjektör boyutunu ve girdileri gözden geçirin.</string>
     <string name="section_pk">Eğitim amaçlı 3 kompartımanlı estradiol PK eğrisi</string>
@@ -57,7 +63,13 @@
     <string name="label_pk_steady_state">Kararlı durum (tekrarlı doz dönemsel modeli)</string>
     <string name="button_pk">PK eğrisini değerlendir</string>
     <string name="pk_result_header">Döngü ortalama derişimi: %1$s pg/mL\nKanıt kalitesi: %2$s\nDeğişkenlik bandı: %3$s× ile %4$s×\nModel derişim noktaları (pg/mL):</string>
-    <string name="pk_point_format">t = %1$s gün: %2$s (bant %3$s ile %4$s)</string>
+    <string name="pk_summary_metrics">Ort. %1$s • Tepe %2$s (gün %3$s) • Dip %4$s pg/mL</string>
+    <string name="pk_summary_meta">Kanıt: %1$s • Bant: %2$s×–%3$s×</string>
+    <string name="pk_show_table">Veri noktalarını göster</string>
+    <string name="pk_show_table_count">Veri noktalarını göster (%1$d)</string>
+    <string name="pk_hide_table">Veri noktalarını gizle</string>
+    <string name="pk_table_header">Gün | Medyan (Bant, pg/mL)</string>
+    <string name="pk_point_format">%1$s g | %2$s (%3$s–%4$s)</string>
     <string name="pk_no_points">Hiçbir örnek nokta değerlendirilmedi.</string>
     <string name="section_pack">Çevrimdışı bilgi paketi</string>
     <string name="pack_loading">Yerel bilgi paketi açılıyor…</string>

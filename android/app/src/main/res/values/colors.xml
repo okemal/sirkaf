@@ -2,6 +2,7 @@
 <resources>
     <color name="sirkaf_background">#FFFAF8F5</color>
     <color name="sirkaf_surface">#FFFFFFFF</color>
+    <color name="sirkaf_result_bg">#FFF3F7F6</color>
     <color name="sirkaf_on_surface">#FF1E1B18</color>
     <color name="sirkaf_on_surface_muted">#FF5C554D</color>
     <color name="sirkaf_accent">#FF006A6A</color>

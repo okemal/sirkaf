@@ -5,8 +5,14 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -87,6 +93,8 @@ class MainActivity : Activity() {
     private lateinit var buttonPk: Button
     private lateinit var pkCurveView: PkCurveView
     private lateinit var textPkResult: TextView
+    private lateinit var buttonPkToggleTable: Button
+    private lateinit var textPkTable: TextView
 
     private lateinit var textPackInfo: TextView
     private lateinit var buttonPickPack: Button
@@ -111,6 +119,8 @@ class MainActivity : Activity() {
     private var labBusy = false
     private var volumeBusy = false
     private var pkBusy = false
+    private var pkTableExpanded = false
+    private var pkTablePointCount = 0
 
     private var pendingPackUri: Uri? = null
     private var pendingManifestUri: Uri? = null
@@ -240,6 +250,8 @@ class MainActivity : Activity() {
         buttonPk = findViewById(R.id.button_pk)
         pkCurveView = findViewById(R.id.view_pk_curve)
         textPkResult = findViewById(R.id.text_pk_result)
+        buttonPkToggleTable = findViewById(R.id.button_pk_toggle_table)
+        textPkTable = findViewById(R.id.text_pk_table)
 
         textPackInfo = findViewById(R.id.text_pack_info)
         buttonPickPack = findViewById(R.id.button_pick_pack)
@@ -327,6 +339,10 @@ class MainActivity : Activity() {
         buttonLabConvert.setOnClickListener { runLabConversion() }
         buttonVolume.setOnClickListener { runVolumeCalculation() }
         buttonPk.setOnClickListener { runPkEvaluation() }
+        buttonPkToggleTable.setOnClickListener {
+            pkTableExpanded = !pkTableExpanded
+            updatePkTableVisibility()
+        }
         buttonPickPack.setOnClickListener { launchDocumentPicker(REQUEST_PICK_PACK) }
         buttonPickManifest.setOnClickListener { launchDocumentPicker(REQUEST_PICK_MANIFEST) }
         buttonImportPack.setOnClickListener { runPackImport() }
@@ -497,22 +513,21 @@ class MainActivity : Activity() {
 
     private fun populateHitCard(card: View, hit: SearchHitFfi) {
         card.findViewById<TextView>(R.id.hit_title).text = hit.title
-        card.findViewById<TextView>(R.id.hit_body).text = hit.body
+        card.findViewById<TextView>(R.id.hit_body).text =
+            renderMarkdown(this, hit.body, duplicateTitle = hit.title)
         val metadata = searchHitMetadata(
             hit,
             getString(R.string.yes),
             getString(R.string.no),
         )
         card.findViewById<TextView>(R.id.hit_metadata).text = getString(
-            R.string.hit_metadata_format,
-            metadata.evidenceTier,
-            metadata.contentMode,
-            metadata.language,
+            R.string.hit_metadata_compact,
+            evidenceTierLabel(this, metadata.evidenceTier),
+            contentModeLabel(this, metadata.contentMode),
             metadata.jurisdiction,
-            metadata.license,
+            metadata.language.uppercase(Locale.US),
             metadata.lastVerified,
-            metadata.reviewCycleDays,
-            metadata.ragEligible,
+            metadata.license,
         )
         card.findViewById<TextView>(R.id.hit_citation).text =
             getString(R.string.hit_citation_format, hit.sourceCitation)
@@ -556,7 +571,7 @@ class MainActivity : Activity() {
                 throw e
             } catch (e: Exception) {
                 labUnitsReady = false
-                textLabResult.text = getString(R.string.calc_error, describeError(e))
+                showResultBox(textLabResult, getString(R.string.calc_error, describeError(e)))
             } finally {
                 updateButtons()
             }
@@ -567,42 +582,44 @@ class MainActivity : Activity() {
         val analyte = labAnalytes.getOrNull(spinnerLabAnalyte.selectedItemPosition) ?: return
         val value = parseDecimalInput(inputLabValue.text.toString())
         if (value == null) {
-            textLabResult.text = getString(R.string.calc_invalid_number)
+            showResultBox(textLabResult, getString(R.string.calc_invalid_number))
             return
         }
         val fromUnit = labCurrentUnits.getOrNull(spinnerLabFrom.selectedItemPosition)
         val toUnit = labCurrentUnits.getOrNull(spinnerLabTo.selectedItemPosition)
         if (fromUnit == null || toUnit == null) {
-            textLabResult.text = getString(R.string.calc_units_not_ready)
+            showResultBox(textLabResult, getString(R.string.calc_units_not_ready))
             return
         }
         labBusy = true
         updateButtons()
-        textLabResult.text = getString(R.string.calc_working)
+        showResultBox(textLabResult, getString(R.string.calc_working))
         uiScope.launch {
             try {
                 val result = withContext(Dispatchers.IO) {
                     convertLabValue(analyte, value, fromUnit, toUnit)
                 }
-                val lines = mutableListOf<String>()
-                lines += getString(
-                    R.string.lab_result_format,
-                    formatDecimal(value, 4),
-                    labUnitLabel(result.fromUnit),
-                    formatDecimal(result.value, 4),
-                    labUnitLabel(result.toUnit),
+                val fromText = formatCompactDecimal(value, 4)
+                val toText = formatCompactDecimal(result.value, 4)
+                val toUnitStr = labUnitLabel(result.toUnit)
+                val fromUnitStr = labUnitLabel(result.fromUnit)
+                val builder = SpannableStringBuilder()
+                appendHeadlineLine(builder, "$toText $toUnitStr")
+                appendMutedLine(
+                    builder,
+                    getString(R.string.lab_result_format, fromText, fromUnitStr, toText, toUnitStr),
                 )
                 if (result.sanityNotice == SanityNoticeFfi.EXTREME_VALUE_CHECK_UNIT) {
-                    lines += getString(R.string.lab_sanity_notice)
+                    appendNoticeLine(builder, getString(R.string.lab_sanity_notice), isWarning = true)
                 }
                 if (result.assayCalibrationDependent) {
-                    lines += getString(R.string.lab_assay_notice)
+                    appendNoticeLine(builder, getString(R.string.lab_assay_notice), isWarning = false)
                 }
-                textLabResult.text = lines.joinToString("\n")
+                showResultBox(textLabResult, builder)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                textLabResult.text = getString(R.string.calc_error, describeError(e))
+                showResultBox(textLabResult, getString(R.string.calc_error, describeError(e)))
             } finally {
                 labBusy = false
                 updateButtons()
@@ -615,14 +632,14 @@ class MainActivity : Activity() {
         val concentration = parseDecimalInput(inputConcentrationMgMl.text.toString())
         if (doseMg == null || concentration == null) {
             textVolumeAlert.visibility = View.GONE
-            textVolumeResult.text = getString(R.string.calc_invalid_number)
+            showResultBox(textVolumeResult, getString(R.string.calc_invalid_number))
             return
         }
         val preset = deadSpacePresets.getOrNull(spinnerDeadSpace.selectedItemPosition) ?: return
         val ester = esterOptions.getOrNull(spinnerEster.selectedItemPosition)
         volumeBusy = true
         updateButtons()
-        textVolumeResult.text = getString(R.string.calc_working)
+        showResultBox(textVolumeResult, getString(R.string.calc_working))
         textVolumeAlert.visibility = View.GONE
         uiScope.launch {
             try {
@@ -632,34 +649,45 @@ class MainActivity : Activity() {
                     val esterInfo = ester?.let { hormoneEsterInfo(it) }
                     VolumeOutcome(deadSpaceMl, volume, esterInfo)
                 }
-                val lines = mutableListOf(
+                val builder = SpannableStringBuilder()
+                appendHeadlineLine(
+                    builder,
                     getString(
                         R.string.volume_result_draw,
-                        formatDecimal(outcome.volume.drawVolumeMl, 4),
+                        formatCompactDecimal(outcome.volume.drawVolumeMl, 3),
                     ),
+                )
+                appendBodyLine(
+                    builder,
                     getString(
                         R.string.volume_result_total,
-                        formatDecimal(outcome.deadSpaceMl, 3),
-                        formatDecimal(outcome.volume.totalVialConsumptionMl, 4),
+                        formatCompactDecimal(outcome.deadSpaceMl, 3),
+                        formatCompactDecimal(outcome.volume.totalVialConsumptionMl, 3),
                     ),
                 )
                 outcome.volume.activeHormoneEquivalentMg?.let { activeMg ->
-                    lines += getString(
-                        R.string.volume_result_active,
-                        formatDecimal(activeMg, 4),
+                    appendBodyLine(
+                        builder,
+                        getString(
+                            R.string.volume_result_active,
+                            formatCompactDecimal(activeMg, 3),
+                        ),
                     )
                 }
                 val esterInfo = outcome.esterInfo
                 if (ester != null && esterInfo != null) {
-                    lines += getString(
-                        R.string.volume_result_ester,
-                        esterSpinnerLabel(this@MainActivity, ester),
-                        formatDecimal(esterInfo.molarMassGPerMol, 3),
-                        formatDecimal(esterInfo.parentMolarMassGPerMol, 3),
-                        formatDecimal(esterInfo.activeMassFraction, 6),
+                    appendMutedLine(
+                        builder,
+                        getString(
+                            R.string.volume_result_ester,
+                            esterSpinnerLabel(this@MainActivity, ester),
+                            formatCompactDecimal(esterInfo.molarMassGPerMol, 2),
+                            formatCompactDecimal(esterInfo.parentMolarMassGPerMol, 2),
+                            formatCompactDecimal(esterInfo.activeMassFraction * 100.0, 1),
+                        ),
                     )
                 }
-                textVolumeResult.text = lines.joinToString("\n")
+                showResultBox(textVolumeResult, builder)
                 val alertRes = when (outcome.volume.alert) {
                     TypoGuardAlertFfi.NONE -> null
                     TypoGuardAlertFfi.POSSIBLE_TENFOLD_DECIMAL_ERROR ->
@@ -677,7 +705,7 @@ class MainActivity : Activity() {
                 throw e
             } catch (e: Exception) {
                 textVolumeAlert.visibility = View.GONE
-                textVolumeResult.text = getString(R.string.calc_error, describeError(e))
+                showResultBox(textVolumeResult, getString(R.string.calc_error, describeError(e)))
             } finally {
                 volumeBusy = false
                 updateButtons()
@@ -695,9 +723,8 @@ class MainActivity : Activity() {
         val doseMg = parseDecimalInput(inputPkDoseMg.text.toString())
         val intervalDays = parseDecimalInput(inputPkIntervalDays.text.toString())
         if (doseMg == null || intervalDays == null) {
-            pkCurveView.setCurve(emptyList())
-            pkCurveView.visibility = View.GONE
-            textPkResult.text = getString(R.string.calc_invalid_number)
+            clearPkOutputs()
+            showResultBox(textPkResult, getString(R.string.calc_invalid_number))
             return
         }
         val preset = pkPresets.getOrNull(spinnerPkPreset.selectedItemPosition) ?: return
@@ -705,8 +732,8 @@ class MainActivity : Activity() {
         val sampleTimes = pkSampleTimes(intervalDays)
         pkBusy = true
         updateButtons()
-        pkCurveView.visibility = View.GONE
-        textPkResult.text = getString(R.string.calc_working)
+        clearPkOutputs()
+        showResultBox(textPkResult, getString(R.string.calc_working))
         uiScope.launch {
             try {
                 val curve = withContext(Dispatchers.IO) {
@@ -718,44 +745,133 @@ class MainActivity : Activity() {
                         steadyState,
                     )
                 }
-                val lines = mutableListOf(
-                    getString(
-                        R.string.pk_result_header,
-                        formatDecimal(curve.cycleMeanConcentration, 3),
-                        evidenceQualityLabel(this@MainActivity, curve.evidenceQuality),
-                        formatDecimal(curve.bandLowMultiplier, 2),
-                        formatDecimal(curve.bandHighMultiplier, 2),
-                    ),
-                )
-                if (curve.points.isEmpty()) {
+                val summary = summarizePkCurve(curve.points)
+                val builder = SpannableStringBuilder()
+                if (summary == null) {
                     pkCurveView.setCurve(emptyList())
                     pkCurveView.visibility = View.GONE
-                    lines += getString(R.string.pk_no_points)
+                    pkTablePointCount = 0
+                    pkTableExpanded = false
+                    updatePkTableVisibility()
+                    appendHeadlineLine(builder, getString(R.string.pk_no_points))
                 } else {
                     pkCurveView.setCurve(curve.points)
                     pkCurveView.visibility = View.VISIBLE
+                    appendHeadlineLine(
+                        builder,
+                        getString(
+                            R.string.pk_summary_metrics,
+                            formatCompactDecimal(curve.cycleMeanConcentration, 1),
+                            formatCompactDecimal(summary.peakConcentration, 1),
+                            formatCompactDecimal(summary.peakTimeDays, 2),
+                            formatCompactDecimal(summary.troughConcentration, 1),
+                        ),
+                    )
+                    appendMutedLine(
+                        builder,
+                        getString(
+                            R.string.pk_summary_meta,
+                            evidenceQualityLabel(this@MainActivity, curve.evidenceQuality),
+                            formatCompactDecimal(curve.bandLowMultiplier, 2),
+                            formatCompactDecimal(curve.bandHighMultiplier, 2),
+                        ),
+                    )
+                    val tableLines = mutableListOf(getString(R.string.pk_table_header))
                     for (point in curve.points) {
-                        lines += getString(
+                        tableLines += getString(
                             R.string.pk_point_format,
-                            formatDecimal(point.timeDays, 3),
-                            formatDecimal(point.medianConcentration, 3),
-                            formatDecimal(point.lowBandConcentration, 3),
-                            formatDecimal(point.highBandConcentration, 3),
+                            formatCompactDecimal(point.timeDays, 2),
+                            formatCompactDecimal(point.medianConcentration, 1),
+                            formatCompactDecimal(point.lowBandConcentration, 1),
+                            formatCompactDecimal(point.highBandConcentration, 1),
                         )
                     }
+                    textPkTable.text = tableLines.joinToString("\n")
+                    pkTablePointCount = curve.points.size
+                    pkTableExpanded = false
+                    updatePkTableVisibility()
                 }
-                textPkResult.text = lines.joinToString("\n")
+                showResultBox(textPkResult, builder)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                pkCurveView.setCurve(emptyList())
-                pkCurveView.visibility = View.GONE
-                textPkResult.text = getString(R.string.calc_error, describeError(e))
+                clearPkOutputs()
+                showResultBox(textPkResult, getString(R.string.calc_error, describeError(e)))
             } finally {
                 pkBusy = false
                 updateButtons()
             }
         }
+    }
+
+    private fun clearPkOutputs() {
+        pkCurveView.setCurve(emptyList())
+        pkCurveView.visibility = View.GONE
+        pkTablePointCount = 0
+        pkTableExpanded = false
+        textPkTable.text = ""
+        updatePkTableVisibility()
+    }
+
+    private fun updatePkTableVisibility() {
+        if (pkTablePointCount <= 0) {
+            buttonPkToggleTable.visibility = View.GONE
+            textPkTable.visibility = View.GONE
+            return
+        }
+        buttonPkToggleTable.visibility = View.VISIBLE
+        if (pkTableExpanded) {
+            buttonPkToggleTable.text = getString(R.string.pk_hide_table)
+            textPkTable.visibility = View.VISIBLE
+        } else {
+            buttonPkToggleTable.text = getString(R.string.pk_show_table_count, pkTablePointCount)
+            textPkTable.visibility = View.GONE
+        }
+    }
+
+    private fun showResultBox(view: TextView, content: CharSequence) {
+        view.text = content
+        view.visibility = View.VISIBLE
+    }
+
+    private fun appendHeadlineLine(builder: SpannableStringBuilder, text: String) {
+        if (builder.isNotEmpty()) builder.append("\n")
+        val start = builder.length
+        builder.append(text)
+        builder.setSpan(StyleSpan(Typeface.BOLD), start, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        builder.setSpan(RelativeSizeSpan(1.12f), start, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+
+    private fun appendBodyLine(builder: SpannableStringBuilder, text: String) {
+        if (builder.isNotEmpty()) builder.append("\n")
+        builder.append(text)
+    }
+
+    private fun appendMutedLine(builder: SpannableStringBuilder, text: String) {
+        if (builder.isNotEmpty()) builder.append("\n")
+        val start = builder.length
+        builder.append(text)
+        builder.setSpan(
+            ForegroundColorSpan(getColor(R.color.sirkaf_on_surface_muted)),
+            start,
+            builder.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+        )
+        builder.setSpan(RelativeSizeSpan(0.90f), start, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+
+    private fun appendNoticeLine(builder: SpannableStringBuilder, text: String, isWarning: Boolean) {
+        if (builder.isNotEmpty()) builder.append("\n\n")
+        val start = builder.length
+        builder.append(text)
+        val color = if (isWarning) R.color.sirkaf_amber_fg else R.color.sirkaf_on_surface_muted
+        builder.setSpan(
+            ForegroundColorSpan(getColor(color)),
+            start,
+            builder.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+        )
+        builder.setSpan(RelativeSizeSpan(0.88f), start, builder.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
     @Suppress("DEPRECATION")
@@ -1019,6 +1135,19 @@ private fun pkPresetLabel(context: Context, preset: EstradiolPresetFfi): String 
             EstradiolPresetFfi.EUN_IM -> R.string.pk_preset_eun_im
         },
     )
+
+private fun evidenceTierLabel(context: Context, rawTier: String): String = when (rawTier) {
+    "tier_1_clinical" -> context.getString(R.string.tier_clinical)
+    "tier_2_specialist" -> context.getString(R.string.tier_specialist)
+    "tier_3_harm_reduction" -> context.getString(R.string.tier_harm_reduction)
+    else -> rawTier
+}
+
+private fun contentModeLabel(context: Context, rawMode: String): String = when (rawMode) {
+    "verbatim_open" -> context.getString(R.string.mode_verbatim_open)
+    "cited_summary" -> context.getString(R.string.mode_cited_summary)
+    else -> rawMode
+}
 
 private fun evidenceQualityLabel(context: Context, quality: PkEvidenceQualityFfi): String =
     context.getString(

@@ -17,9 +17,11 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
+### Changed
+- **Android KB Search Cards:** Added a zero-dependency pure-Kotlin Markdown parser and Android `SpannableStringBuilder` renderer (`MarkdownFormatter.kt`) so KB search results render headings, nested bullet/numbered lists, bold/italic emphasis, inline code, links, and muted disclaimers cleanly without raw Markdown syntax or `WebView` overhead; replaced raw snake_case metadata headers (`tier_1_clinical`, `verbatim_open`) with compact localized labels.
+- **Android Calculator Outputs:** Styled Lab Converter, Syringe Volume, and 3-Compartment PK results inside clean tinted result boxes with trailing-zero-free compact decimals (`formatCompactDecimal`), bold headline values, Peak/Trough/Mean PK summary cards, and a collapsed-by-default expandable PK data table (`Show data points (13)` / `Hide data points`) preserving TalkBack accessibility.
+
 ### Planned
-- Lightweight Android `SpannableStringBuilder` Markdown rendering for KB search result bodies (zero `WebView` or heavy third-party dependencies).
-- Cleaner, more scannable calculator output cards (compact summary metrics with collapsible full PK time-series tables preserving TalkBack accessibility).
 - Phase 4: Optional opt-in HTTPS extractive RAG (`rag-https` flavor behind explicit user consent and fail-closed `(value, unit)` verifier).
 
 ---

@@ -43,10 +43,16 @@
         android:id="@+id/hit_body"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:lineSpacingExtra="3dp"
+        android:layout_marginTop="10dp"
+        android:lineSpacingExtra="4dp"
         android:textColor="@color/sirkaf_on_surface"
         android:textSize="15sp" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="12dp"
+        android:background="@color/sirkaf_border" />
 
     <TextView
         android:textAlignment="viewStart"
@@ -54,8 +60,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:textColor="@color/sirkaf_on_surface"
-        android:textSize="13sp" />
+        android:lineSpacingExtra="2dp"
+        android:textColor="@color/sirkaf_on_surface_muted"
+        android:textSize="12sp" />
 
     <TextView
         android:textAlignment="viewStart"
@@ -64,6 +71,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
         android:textColor="@color/sirkaf_on_surface_muted"
-        android:textSize="12sp" />
+        android:textSize="11sp" />
 
 </LinearLayout>

@@ -8,6 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import uniffi.sirkaf.LabUnitFfi
+import uniffi.sirkaf.PkPointFfi
 import uniffi.sirkaf.TtlStatusFfi
 
 class UiLogicTest {
@@ -190,5 +191,39 @@ class UiLogicTest {
         assertTrue(shouldEnforceFlagSecure(isDebugBuild = false, allowDebugScreenshots = true))
         assertTrue(shouldEnforceFlagSecure(isDebugBuild = true, allowDebugScreenshots = false))
         assertFalse(shouldEnforceFlagSecure(isDebugBuild = true, allowDebugScreenshots = true))
+    }
+
+    @Test
+    fun formatCompactDecimal_stripsTrailingZerosWithoutLosingPrecision() {
+        assertEquals("100", formatCompactDecimal(100.0, 4))
+        assertEquals("0.25", formatCompactDecimal(0.2500, 4))
+        assertEquals("367.1234", formatCompactDecimal(367.1234, 4))
+        assertEquals("0", formatCompactDecimal(-0.0, 4))
+        assertEquals("0", formatCompactDecimal(Double.NaN, 4))
+    }
+
+    @Test
+    fun summarizePkCurve_computesPeakAndTroughForSingleDoseAndSteadyState() {
+        assertNull(summarizePkCurve(emptyList()))
+
+        val singleDose = listOf(
+            PkPointFfi(0.0, 0.0, 0.0, 0.0),
+            PkPointFfi(0.7, 1003.9, 602.3, 1656.4),
+            PkPointFfi(7.0, 16.05, 9.63, 26.48),
+        )
+        val sdSummary = summarizePkCurve(singleDose)!!
+        assertEquals(1003.9, sdSummary.peakConcentration, 1e-6)
+        assertEquals(0.7, sdSummary.peakTimeDays, 1e-6)
+        assertEquals(16.05, sdSummary.troughConcentration, 1e-6)
+        assertEquals(7.0, sdSummary.troughTimeDays, 1e-6)
+
+        val steadyState = listOf(
+            PkPointFfi(0.0, 180.0, 108.0, 297.0),
+            PkPointFfi(1.4, 420.5, 252.3, 693.8),
+            PkPointFfi(7.0, 180.0, 108.0, 297.0),
+        )
+        val ssSummary = summarizePkCurve(steadyState)!!
+        assertEquals(420.5, ssSummary.peakConcentration, 1e-6)
+        assertEquals(180.0, ssSummary.troughConcentration, 1e-6)
     }
 }

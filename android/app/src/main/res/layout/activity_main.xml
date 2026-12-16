@@ -327,11 +327,14 @@
                     android:id="@+id/text_lab_result"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:accessibilityLiveRegion="polite"
-                    android:lineSpacingExtra="2dp"
+                    android:background="@drawable/bg_result_box"
+                    android:lineSpacingExtra="3dp"
+                    android:padding="12dp"
                     android:textColor="@color/sirkaf_on_surface"
-                    android:textSize="15sp" />
+                    android:textSize="15sp"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <!-- Volume calculator -->
@@ -448,11 +451,14 @@
                     android:id="@+id/text_volume_result"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:accessibilityLiveRegion="polite"
-                    android:lineSpacingExtra="2dp"
+                    android:background="@drawable/bg_result_box"
+                    android:lineSpacingExtra="3dp"
+                    android:padding="12dp"
                     android:textColor="@color/sirkaf_on_surface"
-                    android:textSize="15sp" />
+                    android:textSize="15sp"
+                    android:visibility="gone" />
 
                 <TextView
                     android:textAlignment="viewStart"
@@ -592,12 +598,40 @@
                     android:id="@+id/text_pk_result"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:accessibilityLiveRegion="polite"
-                    android:fontFamily="monospace"
-                    android:lineSpacingExtra="2dp"
+                    android:background="@drawable/bg_result_box"
+                    android:lineSpacingExtra="3dp"
+                    android:padding="12dp"
                     android:textColor="@color/sirkaf_on_surface"
-                    android:textSize="13sp" />
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/button_pk_toggle_table"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:minHeight="44dp"
+                    android:text="@string/pk_show_table"
+                    android:textAllCaps="false"
+                    android:textColor="@color/sirkaf_accent"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:id="@+id/text_pk_table"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_result_box"
+                    android:fontFamily="monospace"
+                    android:lineSpacingExtra="3dp"
+                    android:padding="10dp"
+                    android:textColor="@color/sirkaf_on_surface_muted"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <!-- Pack import -->
