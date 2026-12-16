@@ -18,6 +18,10 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 ## [Unreleased]
 
 ### Added
+- **Community Governance & Transparency:**
+  - Added [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) with strict zero-tolerance prohibitions against transphobia, misgendering/deadnaming, homophobia, queerphobia, racism, xenophobia, sexism, ableism, harassment, doxxing, and grey-market sourcing/prescribing.
+  - Added [CONTRIBUTING.md](CONTRIBUTING.md) documenting contributor workflow, honest AI-assistance disclosure expectations, clinical/legal provenance rules, verification harnesses, and private security vulnerability reporting.
+  - Added an honest **AI-Assisted Development Disclosure** and governance section to [README.md](README.md).
 - **Phase 4 — Opt-In Guarded RAG Pipeline (Slices 4A–4D):**
   - `<150`-LOC deterministic query router (`crates/sirkaf-core/src/router.rs`) enforcing strict safety ordering: pre-LLM multilingual acute emergency short-circuit (0 network calls) → explicit-date FTS5 search → staleness/clock-skew filter → composite BM25 + term-coverage confidence gate → consent boundary → fail-closed post-LLM verification.
   - Strictly extractive synchronous `ureq` + `rustls` (`ring`) + `webpki-roots` HTTPS client (`crates/sirkaf-core/src/rag.rs`, compiled only under `--features rag-https`) enforcing `https://`-only URLs, `max_redirects(0)`, strict timeouts, and a hard `<= 64 KB` response cap.
