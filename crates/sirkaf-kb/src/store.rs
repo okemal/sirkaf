@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use rusqlite::{Connection, OpenFlags};
 use sirkaf_safety::{evaluate_ttl, IsoDateUtc, TtlStatus};
@@ -42,10 +43,14 @@ pub fn compile_pack_bytes_deterministic(
     let doc_count = u32::try_from(entries.len()).map_err(|_| KbError::CorruptMetadata)?;
 
     // Build inside an isolated temporary file so SQLite VACUUM writes a clean,
-    // reproducible single-file image with zero WAL/SHM artifacts.
+    // reproducible single-file image with zero WAL/SHM artifacts. The counter
+    // keeps concurrent in-process compilations from colliding on the same dir.
+    static COMPILE_COUNTER: AtomicU64 = AtomicU64::new(0);
+    let compile_id = COMPILE_COUNTER.fetch_add(1, Ordering::Relaxed);
     let tmp_dir = std::env::temp_dir().join(format!(
-        "sirkaf_compile_{}_{}_{}",
+        "sirkaf_compile_{}_{}_{}_{}",
         std::process::id(),
+        compile_id,
         pack_version,
         entries.len()
     ));
@@ -625,6 +630,47 @@ mod tests {
         let bytes = fs::read(&db_path).unwrap();
         let _ = fs::remove_dir_all(&dir);
         (bytes, 4)
+    }
+
+    #[test]
+    fn concurrent_compilations_are_isolated_and_byte_identical() {
+        let created = IsoDateUtc::parse("2026-12-16").unwrap();
+        let handles: Vec<_> = (0..4)
+            .map(|_| {
+                std::thread::spawn(move || {
+                    let mut entries = BTreeMap::new();
+                    entries.insert(
+                        "law-tr-tmk40-tr".to_owned(),
+                        PackSourceEntry {
+                            frontmatter: KbFrontmatter {
+                                doc_id: "law-tr-tmk40-tr".to_owned(),
+                                jurisdiction: Jurisdiction::parse("TR").unwrap(),
+                                language: Bcp47Language::Tr,
+                                evidence_tier: EvidenceTier::Tier1Clinical,
+                                content_mode: ContentMode::VerbatimOpen,
+                                license: "Public-Domain-Statute".to_owned(),
+                                source_citation: "TMK Madde 40".to_owned(),
+                                source_url: "https://www.mevzuat.gov.tr/".to_owned(),
+                                last_verified: created,
+                                review_cycle_days: 180,
+                            },
+                            title_verbatim: "Türk Medeni Kanunu Madde 40".to_owned(),
+                            body_verbatim: "Sağlık ve ışık koşulları.".to_owned(),
+                        },
+                    );
+                    compile_pack_bytes_deterministic(&entries, 2, created).unwrap()
+                })
+            })
+            .collect();
+
+        let outputs: Vec<Vec<u8>> = handles
+            .into_iter()
+            .map(|h| h.join().expect("compile thread panicked"))
+            .collect();
+        assert!(outputs[0].len() > 4096);
+        for out in &outputs[1..] {
+            assert_eq!(out, &outputs[0]);
+        }
     }
 
     #[test]

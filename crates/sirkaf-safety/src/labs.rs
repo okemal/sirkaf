@@ -234,6 +234,30 @@ fn evaluate_sanity_notice(analyte: LabAnalyte, canonical_value: f64) -> SanityNo
     }
 }
 
+/// Returns all supported measurement units for `analyte` in conventional-first
+/// presentation order for UI unit pickers.
+#[must_use]
+pub fn supported_units_for_analyte(analyte: LabAnalyte) -> Vec<LabUnit> {
+    match analyte {
+        LabAnalyte::Estradiol => vec![LabUnit::PgPerMl, LabUnit::PmolPerL],
+        LabAnalyte::Testosterone => vec![LabUnit::NgPerDl, LabUnit::NgPerMl, LabUnit::NmolPerL],
+        LabAnalyte::Prolactin => vec![LabUnit::NgPerMl, LabUnit::MiuPerL, LabUnit::UiuPerMl],
+        LabAnalyte::Shbg => vec![LabUnit::NmolPerL],
+        LabAnalyte::Lh | LabAnalyte::Fsh => vec![LabUnit::IuPerL, LabUnit::MiuPerMl],
+        LabAnalyte::Dht => vec![
+            LabUnit::NgPerDl,
+            LabUnit::PgPerMl,
+            LabUnit::NmolPerL,
+            LabUnit::PmolPerL,
+        ],
+        LabAnalyte::Hematocrit => vec![LabUnit::Percent, LabUnit::Proportion],
+        LabAnalyte::Hemoglobin => vec![LabUnit::GPerDl, LabUnit::GPerL, LabUnit::MmolPerL],
+        LabAnalyte::Potassium => vec![LabUnit::MmolPerL, LabUnit::MeqPerL],
+        LabAnalyte::Creatinine => vec![LabUnit::MgPerDl, LabUnit::UmolPerL],
+        LabAnalyte::Alt | LabAnalyte::Ast => vec![LabUnit::UPerL],
+    }
+}
+
 /// Converts a clinical laboratory value deterministically between SI and
 /// conventional units using approved IUPAC 2021 molar masses.
 pub fn convert_lab_value(
@@ -369,6 +393,30 @@ mod tests {
             extreme_e2.sanity_notice,
             SanityNotice::ExtremeValueCheckUnit
         );
+    }
+
+    #[test]
+    fn supported_units_match_each_analyte_conversion_table() {
+        let e2_units = supported_units_for_analyte(LabAnalyte::Estradiol);
+        assert_eq!(e2_units, vec![LabUnit::PgPerMl, LabUnit::PmolPerL]);
+        let t_units = supported_units_for_analyte(LabAnalyte::Testosterone);
+        assert_eq!(
+            t_units,
+            vec![LabUnit::NgPerDl, LabUnit::NgPerMl, LabUnit::NmolPerL]
+        );
+        assert_eq!(
+            supported_units_for_analyte(LabAnalyte::Potassium),
+            vec![LabUnit::MmolPerL, LabUnit::MeqPerL]
+        );
+        assert_eq!(
+            supported_units_for_analyte(LabAnalyte::Lh),
+            vec![LabUnit::IuPerL, LabUnit::MiuPerMl]
+        );
+        assert_eq!(
+            supported_units_for_analyte(LabAnalyte::Alt),
+            vec![LabUnit::UPerL]
+        );
+        assert!(!supported_units_for_analyte(LabAnalyte::Estradiol).contains(&LabUnit::NmolPerL));
     }
 
     #[test]

@@ -20,8 +20,8 @@ pub mod volume;
 pub use date::{evaluate_ttl, IsoDateUtc, TtlStatus};
 pub use error::SafetyError;
 pub use labs::{
-    convert_lab_value, validate_non_negative_finite, validate_positive_finite, LabAnalyte,
-    LabConversionResult, LabUnit, SanityNotice,
+    convert_lab_value, supported_units_for_analyte, validate_non_negative_finite,
+    validate_positive_finite, LabAnalyte, LabConversionResult, LabUnit, SanityNotice,
 };
 pub use pk::{
     evaluate_estradiol_preset_curve, evaluate_three_compartment_curve, EstradiolPkPreset,
