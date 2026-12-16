@@ -84,6 +84,34 @@ impl fmt::Display for OfflineError {
 
 impl std::error::Error for OfflineError {}
 
+impl OfflineError {
+    /// Returns `true` when the failure is a pack/manifest cryptographic or
+    /// policy verification rejection rather than an infrastructure error.
+    #[must_use]
+    pub fn is_verification_failure(&self) -> bool {
+        matches!(
+            self,
+            Self::Kb(
+                KbError::SignatureVerificationFailed
+                    | KbError::DigestMismatch
+                    | KbError::RollbackRejected { .. }
+                    | KbError::SchemaVersionMismatch { .. }
+                    | KbError::ManifestSqliteMismatch
+                    | KbError::ManifestJson(_)
+                    | KbError::InvalidVerifyingKey
+                    | KbError::InvalidHexEncoding
+                    | KbError::Schema(_)
+            )
+        )
+    }
+
+    /// Returns `true` when the failure is an explicit filesystem I/O error.
+    #[must_use]
+    pub fn is_io_error(&self) -> bool {
+        matches!(self, Self::Kb(KbError::Io(_)))
+    }
+}
+
 impl From<KbError> for OfflineError {
     fn from(value: KbError) -> Self {
         Self::Kb(value)

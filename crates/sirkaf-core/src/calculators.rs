@@ -6,6 +6,6 @@ pub use sirkaf_safety::{
     evaluate_pre_llm_red_flags, evaluate_three_compartment_curve, supported_units_for_analyte,
     EstradiolPkPreset, HormoneEster, LabAnalyte, LabConversionResult, LabUnit, PkCompartmentParams,
     PkCurveOutput, PkEvidenceQuality, PkPoint, PkScheduleQuery, RedFlagCategory, RedFlagDecision,
-    SafetyError, SanityNotice, SyringeDeadSpacePreset, TypoGuardAlert, VolumeCalcInput,
+    SafetyError, SanityNotice, SyringeDeadSpacePreset, TtlStatus, TypoGuardAlert, VolumeCalcInput,
     VolumeCalcOutput,
 };
