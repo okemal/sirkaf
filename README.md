@@ -15,6 +15,7 @@ An open-source (`GPL-3.0`), offline-first, zero-cloud, non-diagnostic mobile ref
 
 - [AGENTS.md](AGENTS.md) — Model-agnostic operating contract, crate safety contracts, verification commands, mandatory human stop gates, and known repo quirks for agents and contributors.
 - [PLAN.md](PLAN.md) — Schedule-independent, solo-viable / team-scalable Alpha roadmap and acceptance scorecard.
+- [VERSION](VERSION) & [CHANGELOG.md](CHANGELOG.md) — Semantic Versioning 2.0.0 single source of truth (`VERSION`, synchronized with `Cargo.toml` and `android/app/build.gradle.kts` in CI) and Keep a Changelog 1.1.0 release history.
 - [Cargo.toml](Cargo.toml), [rust-toolchain.toml](rust-toolchain.toml), [deny.toml](deny.toml) — Pinned Rust workspace manifest (`GPL-3.0-only`, release `overflow-checks = true`), toolchain/NDK target pin, and `cargo-deny` license/ban policy.
 - [crates/](crates/) — Five-crate Rust workspace: `sirkaf-safety` (pure math/TTL/verifier contracts, `#![forbid(unsafe_code)]`), `sirkaf-kb` (YAML 1.2 + SQLite FTS5 schema & Ed25519 boundary), `sirkaf-core` (deterministic router, offline pack engine & feature-gated `rag-https`), `sirkaf-ffi` (thin Mozilla UniFFI shim), and `sirkaf-kb-cli` (`serde_norway` YAML 1.2 compiler/validator).
 - [android/](android/) — Thin native Kotlin Android offline MVP (`minSdk 26`, `arm64-v8a` + `armeabi-v7a` split APKs, zero `INTERNET` permission in `offline` flavor, `FLAG_SECURE`, Zero-PHI inputs, `en`/`tr`/`kmr`/`ar` RTL + dark mode).
@@ -53,6 +54,6 @@ Run `make distclean` inside either directory to remove generated build files and
 All changes follow a PR-gated branch workflow:
 
 1. Create a focused feature branch from `main` (never commit directly to `main`).
-2. Implement scoped changes adhering to [AGENTS.md](AGENTS.md) safety invariants and human-confirmation stop gates.
-3. Run all applicable verification gates (`make check` for TeX docs; Cargo, `clippy`, `deny`, `audit`, NDK, and tamper suites once Phase 1 scaffolds the workspace).
+2. Implement scoped changes adhering to [AGENTS.md](AGENTS.md) safety invariants and human-confirmation stop gates, and record notable changes under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
+3. Run all applicable verification gates (`./scripts/verify.sh`, `./scripts/verify-android.sh`, and `make check` for TeX docs).
 4. Push the branch and open a Pull Request against `main` for human review and approval.

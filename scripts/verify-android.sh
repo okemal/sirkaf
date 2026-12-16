@@ -132,6 +132,7 @@ if [[ -z "$AAPT2_BIN" || ! -x "$AAPT2_BIN" ]]; then
     exit 1
 fi
 
+SIRKAF_VERSION="$(tr -d '\r\n' < VERSION)"
 for apk in "$REL_ARM64" "$REL_ARM32" "$DBG_ARM64" "$DBG_ARM32"; do
     PERMS="$("$AAPT2_BIN" dump permissions "$apk")"
     if printf '%s\n' "$PERMS" | grep -q 'uses-permission'; then
@@ -139,7 +140,12 @@ for apk in "$REL_ARM64" "$REL_ARM32" "$DBG_ARM64" "$DBG_ARM32"; do
         printf '%s\n' "$PERMS" >&2
         exit 1
     fi
-    echo "OK: zero uses-permission entries in $apk"
+    BADGING="$("$AAPT2_BIN" dump badging "$apk" | head -n 1)"
+    if ! printf '%s\n' "$BADGING" | grep -qF "versionName='$SIRKAF_VERSION'"; then
+        echo "FAIL: $apk badging versionName does not match VERSION '$SIRKAF_VERSION': $BADGING" >&2
+        exit 1
+    fi
+    echo "OK: zero uses-permission entries & versionName=$SIRKAF_VERSION in $apk"
 done
 
 echo "=== [5/6] 16 KB (0x4000) arm64-v8a ELF LOAD alignment & ABI packaging audit ==="

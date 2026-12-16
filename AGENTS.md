@@ -32,7 +32,8 @@ Follow this role-based engineering discipline regardless of whether planning, im
   - Run the exact verification commands in Section 4 after every meaningful change; never declare completion by reading code alone.
 - **Review, Branch & PR Workflow:**
   - Implement every task on a focused feature branch from `main`, audit the completed diff against all acceptance gates and safety invariants, and open a Pull Request against `main` for human review and approval.
-  - Sequence shared root workspace manifests (`Cargo.toml`, `rust-toolchain.toml`, `deny.toml`) and trait/schema boundary PRs ahead of parallel crate workstreams to avoid merge contention.
+  - Follow **Semantic Versioning 2.0.0** and **Keep a Changelog 1.1.0**: root `VERSION` is the single source of truth (synchronized with `Cargo.toml` `[workspace.package].version` and `android/app/build.gradle.kts`, enforced in CI), and every PR with user-visible, safety, FFI, or packaging changes must add an entry under `## [Unreleased]` in `CHANGELOG.md`.
+  - Sequence shared root workspace manifests (`VERSION`, `Cargo.toml`, `rust-toolchain.toml`, `deny.toml`) and trait/schema boundary PRs ahead of parallel crate workstreams to avoid merge contention.
 - **Stuck-State Escalation (Human-in-the-Loop):**
   - If a build, NDK cross-compile, CI job, or test failure persists after **2–3 concrete debugging attempts**, **stop** and report: (1) the exact failing command and error output, (2) hypotheses already ruled out, and (3) a minimal reproducer so the human maintainer can intervene or change debugging strategy.
 
