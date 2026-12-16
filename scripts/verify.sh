@@ -9,7 +9,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-echo "=== [1/7] Static #![forbid(unsafe_code)] & FFI unsafe-free check ==="
+echo "=== [1/8] Static #![forbid(unsafe_code)] & FFI unsafe-free check ==="
 for crate_entry in \
     "crates/sirkaf-safety/src/lib.rs" \
     "crates/sirkaf-kb/src/lib.rs" \
@@ -27,25 +27,53 @@ if grep -rnE '\bunsafe\b' crates/sirkaf-ffi/src/; then
 fi
 echo "OK: forbid(unsafe_code) verified on logic crates; zero hand-written unsafe in sirkaf-ffi"
 
-echo "=== [2/7] Formatting check (cargo fmt) ==="
+echo "=== [2/8] Formatting check (cargo fmt) ==="
 cargo fmt --all -- --check
 
-echo "=== [3/7] Workspace & property tests (offline + --all-features) ==="
+echo "=== [3/8] Workspace, property & tamper tests (offline + --all-features) ==="
 cargo test --workspace
 cargo test --workspace --all-features
 cargo test -p sirkaf-safety -- --nocapture
+cargo test -p sirkaf-kb tamper -- --nocapture
 
-echo "=== [4/7] Clippy lints (-D warnings, offline + --all-features) ==="
+echo "=== [4/8] Seed KB lint & byte-identical deterministic .pack reproducibility check ==="
+cargo run --quiet -p sirkaf-kb-cli -- lint --input kb
+REPRO_DIR="$(mktemp -d)"
+trap 'rm -rf "$REPRO_DIR"' EXIT
+cargo run --quiet -p sirkaf-kb-cli -- build \
+    --input kb \
+    --output "$REPRO_DIR/run1.pack" \
+    --pack-version 1 \
+    --created-utc 2026-12-16
+cargo run --quiet -p sirkaf-kb-cli -- build \
+    --input kb \
+    --output "$REPRO_DIR/run2.pack" \
+    --pack-version 1 \
+    --created-utc 2026-12-16
+SHA1="$(sha256sum "$REPRO_DIR/run1.pack" | awk '{print $1}')"
+SHA2="$(sha256sum "$REPRO_DIR/run2.pack" | awk '{print $1}')"
+if [[ "$SHA1" != "$SHA2" ]]; then
+    echo "FAIL: non-deterministic .pack build ($SHA1 != $SHA2)" >&2
+    exit 1
+fi
+PACK_BYTES="$(wc -c < "$REPRO_DIR/run1.pack")"
+if (( PACK_BYTES > 15728640 )); then
+    echo "FAIL: seed .pack size $PACK_BYTES bytes exceeds 15 MB ceiling" >&2
+    exit 1
+fi
+echo "OK: deterministic seed .pack sha256=$SHA1 ($PACK_BYTES bytes <= 15 MB)"
+
+echo "=== [5/8] Clippy lints (-D warnings, offline + --all-features) ==="
 cargo clippy --workspace --all-targets -- -D warnings
 cargo clippy --workspace --all-targets --all-features -- -D warnings
 
-echo "=== [5/7] Dependency license, ban & advisory checks (cargo deny) ==="
+echo "=== [6/8] Dependency license, ban & advisory checks (cargo deny) ==="
 cargo deny check
 
-echo "=== [6/7] RustSec vulnerability audit (cargo audit) ==="
+echo "=== [7/8] RustSec vulnerability audit (cargo audit) ==="
 cargo audit
 
-echo "=== [7/7] Dual-ABI Android NDK check, rag-https build & 16 KB ELF alignment ==="
+echo "=== [8/8] Dual-ABI Android NDK check, rag-https build & 16 KB ELF alignment ==="
 if [[ -z "${ANDROID_NDK_HOME:-}" ]]; then
     if [[ -n "${ANDROID_HOME:-}" && -d "${ANDROID_HOME}/ndk" ]]; then
         LATEST_NDK="$(ls -1d "${ANDROID_HOME}/ndk"/* 2>/dev/null | sort -V | tail -n 1 || true)"
@@ -99,4 +127,4 @@ while IFS= read -r align_hex; do
 done <<< "$LOAD_LINES"
 echo "OK: all arm64-v8a LOAD segments aligned to >= 0x4000 (16 KB)"
 
-echo "=== ALL SIRKAF PHASE 1 VERIFICATION GATES PASSED ==="
+echo "=== ALL SIRKAF VERIFICATION GATES PASSED ==="
