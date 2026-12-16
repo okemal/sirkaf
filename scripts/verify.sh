@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Sirkaf Phase 1+ closed-loop verification harness.
+# Runs static safety checks, formatting, unit/property tests, clippy,
+# cargo-deny, cargo-audit, dual-ABI Android NDK checks/builds, and 16 KB ELF
+# page-alignment verification on arm64-v8a.
+
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
+
+echo "=== [1/7] Static #![forbid(unsafe_code)] & FFI unsafe-free check ==="
+for crate_entry in \
+    "crates/sirkaf-safety/src/lib.rs" \
+    "crates/sirkaf-kb/src/lib.rs" \
+    "crates/sirkaf-core/src/lib.rs" \
+    "crates/sirkaf-kb-cli/src/lib.rs" \
+    "crates/sirkaf-kb-cli/src/main.rs"; do
+    if ! grep -q '^#!\[forbid(unsafe_code)\]' "$crate_entry"; then
+        echo "FAIL: missing #![forbid(unsafe_code)] in $crate_entry" >&2
+        exit 1
+    fi
+done
+if grep -rnE '\bunsafe\b' crates/sirkaf-ffi/src/; then
+    echo "FAIL: hand-written unsafe keyword detected in crates/sirkaf-ffi/src/" >&2
+    exit 1
+fi
+echo "OK: forbid(unsafe_code) verified on logic crates; zero hand-written unsafe in sirkaf-ffi"
+
+echo "=== [2/7] Formatting check (cargo fmt) ==="
+cargo fmt --all -- --check
+
+echo "=== [3/7] Workspace & property tests (offline + --all-features) ==="
+cargo test --workspace
+cargo test --workspace --all-features
+cargo test -p sirkaf-safety -- --nocapture
+
+echo "=== [4/7] Clippy lints (-D warnings, offline + --all-features) ==="
+cargo clippy --workspace --all-targets -- -D warnings
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+echo "=== [5/7] Dependency license, ban & advisory checks (cargo deny) ==="
+cargo deny check
+
+echo "=== [6/7] RustSec vulnerability audit (cargo audit) ==="
+cargo audit
+
+echo "=== [7/7] Dual-ABI Android NDK check, rag-https build & 16 KB ELF alignment ==="
+if [[ -z "${ANDROID_NDK_HOME:-}" ]]; then
+    if [[ -n "${ANDROID_HOME:-}" && -d "${ANDROID_HOME}/ndk" ]]; then
+        LATEST_NDK="$(ls -1d "${ANDROID_HOME}/ndk"/* 2>/dev/null | sort -V | tail -n 1 || true)"
+        if [[ -n "$LATEST_NDK" ]]; then
+            export ANDROID_NDK_HOME="$LATEST_NDK"
+        fi
+    fi
+fi
+
+if [[ -z "${ANDROID_NDK_HOME:-}" || ! -d "${ANDROID_NDK_HOME}" ]]; then
+    echo "FAIL: ANDROID_NDK_HOME not found (set ANDROID_NDK_HOME or ANDROID_HOME with ndk/ installed)" >&2
+    exit 1
+fi
+echo "Using ANDROID_NDK_HOME=$ANDROID_NDK_HOME"
+
+# Exact AGENTS.md Section 4.1 dual-ABI check (default offline feature set)
+cargo ndk -t arm64-v8a -t armeabi-v7a check -p sirkaf-ffi
+
+# Full dual-ABI link check including ring + rustls + ureq + bundled SQLite3 at minSdk 26
+cargo ndk -t arm64-v8a -t armeabi-v7a --platform 26 build -p sirkaf-ffi --features rag-https
+
+ARM64_SO="target/aarch64-linux-android/debug/libsirkaf_ffi.so"
+if [[ ! -f "$ARM64_SO" ]]; then
+    echo "FAIL: expected $ARM64_SO after cargo ndk build" >&2
+    exit 1
+fi
+
+READELF_BIN=""
+if command -v llvm-readelf >/dev/null 2>&1; then
+    READELF_BIN="llvm-readelf"
+elif command -v readelf >/dev/null 2>&1; then
+    READELF_BIN="readelf"
+else
+    echo "FAIL: neither llvm-readelf nor readelf found on PATH" >&2
+    exit 1
+fi
+
+echo "Verifying >= 16 KB (0x4000) ELF LOAD segment alignment on $ARM64_SO ($READELF_BIN)..."
+LOAD_LINES="$("$READELF_BIN" -lW "$ARM64_SO" | awk '$1 == "LOAD" { print $NF }')"
+if [[ -z "$LOAD_LINES" ]]; then
+    echo "FAIL: no ELF LOAD segments found in $ARM64_SO" >&2
+    exit 1
+fi
+
+while IFS= read -r align_hex; do
+    align_dec=$((align_hex))
+    if (( align_dec < 16384 )); then
+        echo "FAIL: arm64-v8a LOAD segment alignment $align_hex ($align_dec) < 0x4000 (16384)" >&2
+        exit 1
+    fi
+done <<< "$LOAD_LINES"
+echo "OK: all arm64-v8a LOAD segments aligned to >= 0x4000 (16 KB)"
+
+echo "=== ALL SIRKAF PHASE 1 VERIFICATION GATES PASSED ==="

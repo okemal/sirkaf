@@ -1,0 +1,49 @@
+# Sirkaf supply-chain, license, and dependency-ban policy (cargo-deny v2)
+
+[graph]
+targets = [
+    { triple = "x86_64-unknown-linux-gnu" },
+    { triple = "aarch64-linux-android" },
+    { triple = "armv7-linux-androideabi" },
+]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+
+[licenses]
+version = 2
+confidence-threshold = 0.8
+allow = [
+    "GPL-3.0-only",
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "ISC",
+    "BSL-1.0",
+    "Unicode-3.0",
+    "MPL-2.0",
+    "CDLA-Permissive-2.0",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+deny = [
+    { crate = "serde_yaml", reason = "Deprecated (RUSTSEC-2024-0320); use serde_norway for YAML 1.2." },
+    { crate = "openssl", reason = "Forbidden; breaks 32-bit Android cross-compilation and GPL-3.0 compatibility." },
+    { crate = "openssl-sys", reason = "Forbidden; use rustls with ring." },
+    { crate = "aws-lc-rs", reason = "Forbidden; breaks 32-bit armeabi-v7a cross-compilation. Use rustls with ring." },
+    { crate = "aws-lc-sys", reason = "Forbidden; use rustls with ring." },
+    { crate = "tokio", reason = "Forbidden; Sirkaf core uses synchronous blocking I/O only." },
+    { crate = "hyper", reason = "Forbidden; Sirkaf core uses ureq synchronous blocking I/O only." },
+    { crate = "sqlite-wasm-rs", reason = "Forbidden; rusqlite must set default-features = false with bundled." },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

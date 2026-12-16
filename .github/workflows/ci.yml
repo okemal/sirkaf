@@ -1,0 +1,70 @@
+name: Sirkaf CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust-verify:
+    name: Rust Workspace, Supply-Chain & Dual-ABI NDK Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (Git SHA-256 compatible)
+        uses: actions/checkout@v7
+        env:
+          GIT_DEFAULT_HASH: sha256
+
+      - name: Install pinned Rust toolchain from rust-toolchain.toml
+        run: |
+          rustup show active-toolchain
+          rustc --version
+          cargo clippy --version
+          cargo fmt --version
+
+      - name: Cache Cargo registry and build artifacts
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/bin/cargo-ndk
+            ~/.cargo/bin/cargo-deny
+            ~/.cargo/bin/cargo-audit
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: ${{ runner.os }}-cargo-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: Install cargo-ndk, cargo-deny, and cargo-audit (if not cached)
+        run: |
+          command -v cargo-ndk >/dev/null 2>&1 || cargo install --locked cargo-ndk@4.1.2
+          command -v cargo-deny >/dev/null 2>&1 || cargo install --locked cargo-deny@0.22.3
+          command -v cargo-audit >/dev/null 2>&1 || cargo install --locked cargo-audit@0.23.0
+
+      - name: Ensure Android NDK r28+ is available
+        run: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          NDK_VER="28.2.13676358"
+          NDK_DIR="${SDK_ROOT}/ndk/${NDK_VER}"
+          if [[ -n "${ANDROID_NDK_LATEST_HOME:-}" && -d "${ANDROID_NDK_LATEST_HOME}" ]]; then
+            LATEST_MAJOR="$(basename "${ANDROID_NDK_LATEST_HOME}" | cut -d. -f1)"
+            if [[ "$LATEST_MAJOR" =~ ^[0-9]+$ ]] && (( LATEST_MAJOR >= 28 )); then
+              NDK_DIR="${ANDROID_NDK_LATEST_HOME}"
+            fi
+          fi
+          if [[ ! -d "$NDK_DIR" ]]; then
+            printf 'y\n%.0s' {1..20} | "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" "ndk;${NDK_VER}"
+          fi
+          echo "ANDROID_NDK_HOME=${NDK_DIR}" >> "$GITHUB_ENV"
+
+      - name: Run Sirkaf verification harness
+        run: ./scripts/verify.sh
