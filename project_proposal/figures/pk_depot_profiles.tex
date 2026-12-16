@@ -1,0 +1,57 @@
+% ==============================================================================
+% figures/pk_depot_profiles.tex — Illustrative Normalized 3-Compartment PK Curves
+% ==============================================================================
+% Plots exact analytical steady-state normalized 3-compartment Bateman responses
+% C(t)/C_mean over two 7-day cycles (tau = 7 d), contrasting rapid-absorption vs.
+% slow-depot ester kinetics plus an illustrative +/-35% inter-individual spread.
+\begin{tikzpicture}
+  \begin{axis}[
+    edplot,
+    width  = 0.90\textwidth,
+    height = 64mm,
+    xlabel = {Elapsed Time at Steady State, $t$ (\unit{\day})},
+    ylabel = {Normalized Serum Response, $E_2(t) / E_{2,\mathrm{mean}}$},
+    xmin   = 0,
+    xmax   = 14,
+    ymin   = 0,
+    ymax   = 2.75,
+    xtick  = {0, 2, 4, 7, 9, 11, 14},
+    ytick  = {0, 0.5, 1.0, 1.5, 2.0, 2.5},
+    legend pos = north east,
+    domain = 0:14,
+    samples = 220,
+    declare function = {
+      tcyc(\x) = \x - 7*floor(\x/7);
+      % Exact periodic steady-state normalized 3-compartment response (tau = 7 d)
+      pkss(\x,\ka,\kb,\kc) = \ka*\kb*\kc*7*(
+        exp(-\ka*tcyc(\x))/((1 - exp(-\ka*7))*(\kb-\ka)*(\kc-\ka)) +
+        exp(-\kb*tcyc(\x))/((1 - exp(-\kb*7))*(\ka-\kb)*(\kc-\kb)) +
+        exp(-\kc*tcyc(\x))/((1 - exp(-\kc*7))*(\ka-\kc)*(\kb-\kc))
+      );
+      fastester(\x) = pkss(\x, 0.72, 1.85, 3.20);
+      slowester(\x) = pkss(\x, 0.14, 1.25, 3.20);
+    },
+  ]
+    % Reference steady-state mean line (integral conservation invariant = 1.0)
+    \addplot[color=edRuleDark, line width=0.8pt, densely dotted, forget plot] coordinates {(0,1) (14,1)};
+    \node[font=\sffamily\scriptsize, text=edMuted, anchor=south west] at (axis cs:3.6,1.04) {Cycle Mean ($1.00\times$)};
+
+    % Injection bolus markers at t = 0 and t = 7 days
+    \draw[color=edRuleDark, dashed, line width=0.6pt] (axis cs:7,0) -- (axis cs:7,2.55);
+    \node[font=\sffamily\scriptsize, text=edMuted, anchor=south west] at (axis cs:7.1,0.14) {Cycle 2 bolus ($t = \tau = \qty{7}{\day}$)};
+
+    % Illustrative population variability band (+/-35% IQR envelope around slow depot)
+    \addplot[name path=slowHi, draw=none, forget plot] {1.35*slowester(x)};
+    \addplot[name path=slowLo, draw=none, forget plot] {0.65*slowester(x)};
+    \addplot[fill=edAccent, fill opacity=0.14] fill between[of=slowHi and slowLo];
+    \addlegendentry{Illustrative Population Spread ($\pm 35\%$)}
+
+    % Fast-absorption ester profile
+    \addplot[color=edPrimary, line width=1.35pt] {fastester(x)};
+    \addlegendentry{Fast-Release Depot ($k_1 = \qty{0.72}{\per\day}$)}
+
+    % Slow-absorption depot profile
+    \addplot[color=edAccent, line width=1.35pt, densely dashed] {slowester(x)};
+    \addlegendentry{Slow-Release Depot ($k_1 = \qty{0.14}{\per\day}$)}
+  \end{axis}
+\end{tikzpicture}

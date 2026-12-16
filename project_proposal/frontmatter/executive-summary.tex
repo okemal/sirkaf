@@ -1,0 +1,22 @@
+% ==============================================================================
+% frontmatter/executive-summary.tex — Executive Summary & Alpha KPI Strip
+% ==============================================================================
+\addchap{Executive Summary}
+
+\textbf{Sirkaf} (from \emph{Lubunca}, Türkiye's historic queer and transgender cant, meaning ``home'' or ``safe shelter'') is an open-source (\texttt{GPL-3.0}), offline-first, zero-cloud Android reference platform engineered for transgender and gender-diverse people—including users in restrictive jurisdictions and on legacy \qtyrange{2}{3}{\GB} RAM smartphones (\texttt{minSdk 26}, \texttt{arm64-v8a} and \texttt{armeabi-v7a}). Sirkaf combines a cryptographically verified \emph{Git-as-CDN} knowledge distribution pipeline, a memory-safe deterministic Rust calculation and safety core, and a thin native Android client with zero background network traffic and zero persisted \ac{phi}.
+
+\vspace{4pt}
+\edkpistrip
+  {Split APK Ceiling}{\textnormal{$\le$}\,\qty{15}{\MB} / ABI}
+  {Legacy Idle RAM}{\textnormal{$\le$}\,\qty{60}{\MB}}
+  {P95 FTS5 Latency}{\textnormal{$\le$}\,\qty{50}{\milli\second}}
+  {Offline Telemetry}{0 Packets}
+\vspace{4pt}
+
+Rather than authoring individualized prescriptions or acting as a regulated \ac{samd}, Sirkaf establishes a strict boundary between \textbf{deterministic platform engineering} and \textbf{clinical prescribing}:
+\begin{itemize}
+  \item \textbf{First-Principles Deterministic Calculators:} Pure \texttt{\#![forbid(unsafe\_code)]} Rust modules perform biochemical SI unit conversions, syringe-volume / concentration / ester molecular-weight calculations with $10\times$ decimal-typo guards, and numerically stable analytical 3-compartment \ac{pk} population curves with variability bands. Every equation and parameter set undergoes primary peer-reviewed literature verification and mandatory human sign-off—never blind reuse of third-party scripts.
+  \item \textbf{Multilingual Offline Reference \& Harm Reduction:} Signed read-only SQLite + \ac{fts5} packs serve attributed clinical monitoring standards, harm-reduction safety guides (strictly excluding grey-market vendor or sourcing links), and statutory legal procedures such as \ac{tmk} Article~40 across \textbf{English (\langtag{en}), Turkish (\langtag{tr}), Kurdish (\langtag{kmr} Kurmanji + \langtag{ckb} Sorani folding), and Arabic (\langtag{ar} \ac{rtl})}.
+  \item \textbf{Fail-Closed Guarded \ac{rag} (Opt-In Only):} Optional AI support is disabled by default (and omitted entirely from the air-gapped \texttt{offline} APK flavor). When explicitly enabled, models only help search and explain vetted reference chunks behind pre-LLM emergency interception, composite \ac{bm25} abstention, and a fail-closed \texttt{(value, unit)} verifier displayed beside verbatim source text.
+  \item \textbf{Solo-Viable, Team-Scalable Delivery:} Aggressive scope discipline bounds Alpha hand-written code to roughly \numrange{3500}{4500}~\ac{loc} across three decoupled crate workstreams—deliverable sequentially by a single lead engineer or in parallel by 2--3 teammates.
+\end{itemize}

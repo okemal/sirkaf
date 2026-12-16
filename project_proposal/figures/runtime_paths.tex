@@ -1,0 +1,45 @@
+% ==============================================================================
+% figures/runtime_paths.tex — Deterministic Runtime Execution & Fail-Closed Paths
+% ==============================================================================
+\begin{tikzpicture}[
+  scale         = 0.87,
+  transform shape,
+  node distance = 9mm and 9mm,
+  >=Stealth,
+]
+  % --- Top Row: Input -> Red Flag -> Emergency Card ---
+  \node[edblock primary, minimum width=40mm, minimum height=14mm] (input)
+    {\textbf{1. User Input}\\[1pt]\scriptsize Search Query or Calculator\\[-1pt]\scriptsize Locale (\texttt{en}/\texttt{tr}/\texttt{kmr}/\texttt{ar})};
+
+  \node[edblock warn, right=11mm of input, minimum width=44mm, minimum height=14mm] (redflag)
+    {\textbf{2. Red-Flag Check}\\[1pt]\scriptsize \texttt{sirkaf-safety} (Local)\\[-1pt]\scriptsize Pre-Retrieval / Pre-LLM};
+
+  \node[edblock danger, right=11mm of redflag, minimum width=44mm, minimum height=14mm] (crisis)
+    {\textbf{Emergency Card}\\[1pt]\scriptsize Hardcoded VTE / Crisis\\[-1pt]\scriptsize Zero Network Activity};
+
+  % --- Middle Row: Persistent Crisis UI | Local FTS5 / Calc | Offline Output ---
+  \node[edblock danger, below=12mm of input, minimum width=40mm, minimum height=14mm] (uibtn)
+    {\textbf{Persistent UI Action}\\[1pt]\scriptsize 1-Tap Crisis Resources\\[-1pt]\scriptsize Bypasses Search Routing};
+
+  \node[edblock accent, below=12mm of redflag, minimum width=44mm, minimum height=14mm] (local)
+    {\textbf{3. Local Engine}\\[1pt]\scriptsize Pure Calc OR FTS5 + Gate\\[-1pt]\scriptsize Staleness \& Clock-Skew Filter};
+
+  \node[edblock pass, below=12mm of crisis, minimum width=44mm, minimum height=14mm] (offline)
+    {\textbf{Offline Result / Abstain}\\[1pt]\scriptsize Tier, Citation, Staleness\\[-1pt]\scriptsize Deterministic PK / SI Output};
+
+  % --- Bottom Row: Opt-In HTTPS RAG -> Fail-Closed Verifier ---
+  \node[edblock warn, below=12mm of local, minimum width=44mm, minimum height=14mm] (rag)
+    {\textbf{4. Opt-In HTTPS RAG}\\[1pt]\scriptsize Explicit Consent + \texttt{ring}\\[-1pt]\scriptsize Extractive Chunks Only};
+
+  \node[edblock primary, below=12mm of offline, minimum width=44mm, minimum height=14mm] (verify)
+    {\textbf{5. Post-LLM Verifier}\\[1pt]\scriptsize \texttt{(Value,Unit)} + Ranges\\[-1pt]\scriptsize Pass: AI + Verbatim KB};
+
+  % --- Arrows ---
+  \draw[edflow] (input.east) -- (redflag.west);
+  \draw[eddangerarrow] (redflag.east) -- node[edlabel, above=2pt] {\scriptsize Match} (crisis.west);
+  \draw[edflow] (redflag.south) -- node[edlabel, right=2pt] {\scriptsize Clear} (local.north);
+  \draw[edflow] (local.east) -- node[edlabel, above=2pt, align=center] {\scriptsize Default /\\[-2pt]\scriptsize Low Conf.} (offline.west);
+  \draw[edwarnarrow, densely dashed] (local.south) -- node[edlabel, right=2pt] {\scriptsize Opt-In AI} (rag.north);
+  \draw[edflow] (rag.east) -- (verify.west);
+  \draw[eddangerarrow, densely dashed] (verify.north) -- node[edlabel, right=2pt, align=left] {\scriptsize Fail-Closed\\[-2pt]\scriptsize Fallback} (offline.south);
+\end{tikzpicture}

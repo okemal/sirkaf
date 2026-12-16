@@ -1,54 +1,48 @@
-% !TEX program = lualatex
-\documentclass[a4paper,10pt,parskip=half]{scrartcl}
+% ==============================================================================
+% main.tex — Sirkaf (Alpha) Software Engineering & Clinical Safety Specification
+% ==============================================================================
+\RequirePackage{pdfmanagement}
+\SetKeys[document/metadata]{
+  pdfversion = 2.0,
+  lang       = en-US,
+}
 
-\input{preamble}
+\documentclass[
+  status = review,
+]{sirkafreport}
 
+% --- Configuration, Nomenclature, Graphics & Bibliography ---------------------
+\input{config/metadata}
+\input{config/acronyms}
+\input{config/graphics-style}
+\addbibresource{bibliography/references.bib}
+
+% ==============================================================================
 \begin{document}
 
-% --- Title Block ---
-\thispagestyle{empty}
-\begin{flushleft}
-  {\footnotesize\sffamily\bfseries\color{accent} SOFTWARE ENGINEERING PROJECT PROPOSAL \hfill ALPHA SPECIFICATION}\par
-  \vspace{4pt}
-  {\color{rulegray}\rule{\textwidth}{0.8pt}}\par
-  \vspace{14pt}
-  {\Huge\sffamily\bfseries\color{ink} CompassKB (Alpha)}\par
-  \vspace{6pt}
-  {\Large\sffamily\color{muted} An Open-Source, Offline-First Mobile Reference Platform for Verified Transgender Healthcare and Legal Recognition Resources}\par
-  \vspace{14pt}
+% --- Swiss-Engineering Cover Page ---------------------------------------------
+\maketitle
 
-  % Metadata Strip
-  \renewcommand{\arraystretch}{1.25}
-  \begin{tabularx}{\textwidth}{@{}L{34mm} Y L{34mm} Y@{}}
-    \toprule
-    \textbf{\small Document Status} & {\small Engineering \& Safety Review Proposal} & \textbf{\small Target Release} & {\small Alpha (Android-First)} \\
-    \textbf{\small Engineering Team} & {\small 3 Core Engineers} & \textbf{\small Schedule Model} & {\small Independent / Gate-Driven} \\
-    \textbf{\small Target Platform} & {\small Android 8.0+ (\code{minSdk 26}), 2--3\,GB RAM} & \textbf{\small Distribution} & {\small Signed Split APKs (GitHub, Obtainium, F-Droid)} \\
-    \bottomrule
-  \end{tabularx}
-\end{flushleft}
+% --- Front Matter (Roman Folios) ----------------------------------------------
+\frontmatter
+\input{frontmatter/document-control}
+\input{frontmatter/executive-summary}
 
-\vspace{6pt}
+\tableofcontents
+\listoffigures
+\listoftables
 
-\begin{calloutbox}{Executive Summary}
-CompassKB is an open-source, offline-first, zero-cloud mobile reference platform designed to give transgender and gender-diverse people reliable, cryptographically verified access to clinical reference standards and statutory legal gender-recognition procedures---including in restrictive jurisdictions and on low-end legacy Android hardware. Rather than authoring original medical or legal advice, the engineering team builds a verifiable distribution pipeline (\emph{Git-as-CDN}), a deterministic memory-safe Rust safety engine, and a thin native Android client with zero background network traffic and zero persisted personal health information (PHI).
+\printnomenclaturechapter
 
-This proposal refines the initial Alpha design brief into a feasible, legally sound, and clinically safe engineering specification. All calendar timelines have been decoupled into dependency-ordered phase gates so the team can schedule execution independently. Key technical, licensing, and clinical-safety findings from fact-checking the brief---including upstream clinical guideline copyright constraints, Rust \code{\#![forbid(unsafe\_code)]} compatibility with Mozilla UniFFI, SQLite FTS5 BM25 score normalization, and post-LLM numeric/unit verification limits---are corrected directly in the proposed architecture.
-\end{calloutbox}
+% --- Main Matter (Arabic Page X of Y) -----------------------------------------
+\mainmatter
+\input{chapters/01-overview-and-scope}
+\input{chapters/02-system-architecture}
+\input{chapters/03-supply-chain-and-calculators}
+\input{chapters/04-safety-runtime-and-execution}
 
-\vspace{2pt}
-\setcounter{tocdepth}{1}
-{\small\tableofcontents}
-\clearpage
-
-% --- Modular Sections ---
-\input{sections/01_executive_overview}
-\input{sections/02_scope_cut_list}
-\input{sections/03_architecture}
-\input{sections/04_kb_supply_chain}
-\input{sections/05_safety_invariants}
-\input{sections/06_runtime_paths}
-\input{sections/07_execution_targets}
-\input{sections/08_governance_decisions}
+% --- References ---------------------------------------------------------------
+\backmatter
+\printbibliography[title={References}]
 
 \end{document}

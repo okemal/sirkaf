@@ -1,0 +1,123 @@
+% ==============================================================================
+% config/graphics-style.tex — Harmonized TikZ & PGFPlots Swiss Theme
+% ==============================================================================
+
+\tikzset{
+  edfont/.style = {font=\sffamily\footnotesize, text=edInk},
+  edblock/.style = {
+    rectangle,
+    draw            = edInk,
+    line width      = 0.65pt,
+    fill            = white,
+    rounded corners = 1.5pt,
+    minimum width   = 28mm,
+    minimum height  = 11mm,
+    align           = center,
+    inner sep       = 4.5pt,
+    font            = \sffamily\footnotesize,
+    text            = edInk,
+  },
+  edblock primary/.style = {
+    edblock,
+    draw       = edPrimary,
+    line width = 0.9pt,
+    fill       = edPrimaryTint,
+  },
+  edblock accent/.style = {
+    edblock,
+    draw       = edAccent,
+    line width = 0.8pt,
+    fill       = edAccentTint,
+  },
+  edblock warn/.style = {
+    edblock,
+    draw       = edWarn,
+    line width = 0.85pt,
+    fill       = edWarnTint,
+  },
+  edblock danger/.style = {
+    edblock,
+    draw       = edDanger,
+    line width = 0.85pt,
+    fill       = edDangerTint,
+  },
+  edblock pass/.style = {
+    edblock,
+    draw       = edPass,
+    line width = 0.85pt,
+    fill       = edPassTint,
+  },
+  edblock muted/.style = {
+    edblock,
+    draw       = edRuleDark,
+    fill       = edSurface,
+  },
+  edgroup/.style = {
+    rectangle,
+    draw         = edRuleDark,
+    dashed,
+    line width   = 0.6pt,
+    fill         = edSurface,
+    fill opacity = 0.42,
+    text opacity = 1,
+    inner sep    = 6pt,
+    rounded corners = 2pt,
+  },
+  edflow/.style = {
+    -{Stealth[length=2.1mm, width=1.5mm]},
+    line width = 0.95pt,
+    draw       = edPrimary,
+  },
+  edsignal/.style = {
+    -{Stealth[length=1.9mm, width=1.4mm]},
+    line width = 0.75pt,
+    draw       = edAccent,
+  },
+  edwarnarrow/.style = {
+    -{Stealth[length=2.0mm, width=1.4mm]},
+    line width = 0.9pt,
+    draw       = edWarn,
+  },
+  eddangerarrow/.style = {
+    -{Stealth[length=2.0mm, width=1.4mm]},
+    line width = 0.95pt,
+    draw       = edDanger,
+  },
+  edbi/.style = {
+    {Stealth[length=1.8mm, width=1.3mm]}-{Stealth[length=1.8mm, width=1.3mm]},
+    line width = 0.85pt,
+    draw       = edPrimary,
+  },
+  edlabel/.style = {
+    font      = \sffamily\scriptsize,
+    text      = edMuted,
+    fill      = white,
+    inner sep = 1.5pt,
+  },
+}
+
+\usepgfplotslibrary{fillbetween}
+
+\pgfplotsset{
+  edplot/.style = {
+    width              = 0.88\textwidth,
+    height             = 64mm,
+    scale only axis    = false,
+    tick style         = {color=edRuleDark, line width=0.45pt},
+    axis line style    = {color=edInk, line width=0.6pt},
+    grid               = major,
+    major grid style   = {color=edRule, line width=0.35pt, densely dashed},
+    tick label style   = {font=\sffamily\footnotesize, color=edMuted},
+    label style        = {font=\sffamily\small\bfseries, color=edInk},
+    legend style       = {
+      font             = \sffamily\footnotesize,
+      draw             = edRule,
+      fill             = white,
+      fill opacity     = 0.94,
+      text opacity     = 1,
+      inner sep        = 4pt,
+      cells            = {anchor=west},
+    },
+    every axis plot/.append style = {line width=1.25pt},
+  },
+}

@@ -1,0 +1,66 @@
+% ==============================================================================
+% figures/architecture_diagram.tex — Sirkaf Alpha Trust-Boundary Architecture
+% ==============================================================================
+\begin{tikzpicture}[
+  scale         = 0.88,
+  transform shape,
+  node distance = 8mm and 7mm,
+  >=Stealth,
+]
+  % --- Android Native Shell (Top Full-Width Layer) ---
+  \node[edblock primary, minimum width=152mm, minimum height=13mm] (android)
+    {\textbf{\texttt{android/} --- Thin Native Kotlin Shell (\texttt{minSdk 26}, \texttt{arm64-v8a} + \texttt{armeabi-v7a})}\\[1pt]
+     \scriptsize OS RTL (\texttt{ar}) \& TalkBack $\;\cdot\;$ Activity \texttt{FLAG\_SECURE} $\;\cdot\;$ \texttt{IME\_FLAG\_NO\_PERSONALIZED\_LEARNING} $\;\cdot\;$ Offline \texttt{.pack} Import $\;\cdot\;$ \texttt{offline}/\texttt{standard} Flavors};
+
+  % --- Isolated UniFFI Shim Layer ---
+  \node[edblock warn, below=8mm of android, minimum width=152mm, minimum height=12mm] (ffi)
+    {\textbf{\texttt{sirkaf-ffi} --- Isolated Mozilla UniFFI Binding Shim (Zero Hand-Written \texttt{unsafe})}\\[1pt]
+     \scriptsize Generated Kotlin (Alpha, \texttt{jna@aar} + R8 rules) \& Swift (Beta) FFI glue only $\;\cdot\;$ Invoked on \texttt{Dispatchers.IO}};
+
+  % --- Three Pure-Safe Rust Logic Crates ---
+  \node[edblock accent, below=10mm of ffi, minimum width=47mm, minimum height=18mm] (kb)
+    {\textbf{\texttt{sirkaf-kb}}\\[1pt]
+     \scriptsize\texttt{forbid(unsafe\_code)} $\cdot$ SQLite3\\[1pt]
+     \scriptsize Ed25519 + Anti-Rollback\\
+     \scriptsize Rust Locale Norm. + FTS5/BM25};
+
+  \node[edblock primary, left=5.5mm of kb, minimum width=47mm, minimum height=18mm] (safety)
+    {\textbf{\texttt{sirkaf-safety}}\\[1pt]
+     \scriptsize\texttt{forbid(unsafe\_code)} $\cdot$ Zero I/O\\[1pt]
+     \scriptsize SI Math, 3-Comp.\ PK, Volume\\
+     \scriptsize Red Flags, TTL, \texttt{(Val,Unit)} Gate};
+
+  \node[edblock accent, right=5.5mm of kb, minimum width=47mm, minimum height=18mm] (core)
+    {\textbf{\texttt{sirkaf-core}}\\[1pt]
+     \scriptsize\texttt{forbid(unsafe\_code)} $\cdot$ Sync I/O\\[1pt]
+     \scriptsize $< 150$\,LOC Deterministic Router\\
+     \scriptsize Feature-Gated \texttt{rag-https} Client};
+
+  % --- Storage & Optional External Boundary ---
+  \node[edblock muted, below=10mm of kb, minimum width=45mm, minimum height=12mm] (pack)
+    {\textbf{Signed Read-Only \texttt{.pack}}\\[1pt]
+     \scriptsize Atomic SQLite + FTS5 + \texttt{pack\_version}};
+
+  \node[edblock warn, below=10mm of core, minimum width=50mm, minimum height=12mm] (https)
+    {\textbf{Opt-In HTTPS (\texttt{rag-https})}\\[1pt]
+     \scriptsize \texttt{ureq}+\texttt{rustls}(\texttt{ring}), \texttt{max\_redirects(0)}};
+
+  \node[edblock muted, below=10mm of safety, minimum width=45mm, minimum height=12mm] (cli)
+    {\textbf{\texttt{sirkaf-kb-cli} (CI)}\\[1pt]
+     \scriptsize \texttt{serde\_norway} $\to$ \texttt{.pack}};
+
+  % --- Trust-Boundary Device Frame ---
+  \begin{scope}[on background layer]
+    \node[edgroup, fit=(android)(ffi)(safety)(kb)(core)(pack)(https), inner sep=8pt, label={[font=\sffamily\scriptsize\bfseries, text=edMuted, anchor=south west]north west:{ANDROID DEVICE BOUNDARY (OFFLINE BY DEFAULT --- ZERO BACKGROUND NETWORK TRAFFIC)}}] (devicebox) {};
+  \end{scope}
+
+  % --- Arrows ---
+  \draw[edbi] (android.south) -- (ffi.north);
+  \draw[edflow] (ffi.south -| core.north) -- (core.north);
+  \draw[edflow] (core.west) -- (kb.east);
+  \draw[edflow] (kb.west) -- (safety.east);
+  \draw[edsignal] (core.north west) to[out=155, in=25] node[edlabel, above=1pt] {\scriptsize router / verifier} (safety.north east);
+  \draw[edflow] (kb.south) -- (pack.north);
+  \draw[edwarnarrow, densely dashed] (core.south) -- node[edlabel, right=2pt] {\scriptsize explicit consent} (https.north);
+  \draw[edsignal, densely dashed] (cli.east) -- node[edlabel, above=1pt] {\scriptsize Ed25519} (pack.west);
+\end{tikzpicture}

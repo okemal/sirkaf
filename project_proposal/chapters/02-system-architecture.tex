@@ -1,0 +1,76 @@
+% ==============================================================================
+% chapters/02-system-architecture.tex — Rust Workspace, Crates & Multilingual IR
+% ==============================================================================
+\chapter[head={Architecture \& Multilingual IR}]{System Architecture and Multilingual Retrieval}
+\label{ch:architecture}
+\chapterlead{Minimal memory-safe Rust workspace boundaries, 2026 dependency contracts, dual-flavor Android packaging, and pure-Rust multilingual \acs{fts5} normalization.}
+
+\section{Workspace Trust Boundaries and Crate Budget}
+\label{sec:workspace}
+
+All domain math, cryptographic verification, full-text retrieval, and clinical safety checks reside in a minimal five-crate Rust workspace compiled to native shared libraries for \code{arm64-v8a} and \code{armeabi-v7a}. Synchronous, blocking I/O executes on Kotlin \code{Dispatchers.IO}, avoiding \code{tokio} or \code{hyper} async runtime overhead and keeping split APKs compact on legacy devices (\reqref{req:prf-legacy}).
+
+To honor Rust compiler semantics while isolating unavoidable macro-generated FFI glue, the workspace enforces a clean three-tier trust boundary (\zcref{fig:architecture}):
+\begin{itemize}
+  \item \textbf{Strict Safe Logic Crates (\code{\#![forbid(unsafe\_code)]}):} \crate{sirkaf-safety}, \crate{sirkaf-kb}, \crate{sirkaf-core}, and \crate{sirkaf-kb-cli} forbid all \code{unsafe} Rust at compile time.
+  \item \textbf{Isolated \ac{ffi} Shim (\crate{sirkaf-ffi}):} Because \code{uniffi::\allowbreak setup\_\allowbreak scaffolding!()} generates \code{unsafe} glue inside its host crate~\cite{MozillaUniFFI}, bindings live strictly in \crate{sirkaf-ffi} with zero hand-written \code{unsafe} blocks. On Android, bindings depend on \code{net.java.dev.jna:\allowbreak jna:<ver>@aar} (never desktop \code{jna.jar}) with explicit R8 keep-rules and verified \code{0x4000} (16\,KB) \ac{elf} segment alignment on \code{arm64-v8a} under \ac{ndk} r28+.
+  \item \textbf{Feature-Gated Networking \& Dual APK Flavors:} Outbound HTTPS support in \crate{sirkaf-core} lives behind an optional \code{rag-https} Cargo feature. Building the \code{offline} Android product flavor disables \code{rag-https} (stripping \code{ureq}, \code{rustls}, \code{ring}, and \code{webpki-roots} from the compiled \code{.so}) and omits \code{android.\allowbreak permission.\allowbreak INTERNET} from \code{Android\allowbreak Manifest.xml} altogether—giving high-risk users and F-Droid auditors an OS-enforced air-gapped binary alongside the opt-in \code{standard} flavor.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/architecture_diagram}
+  \caption{Sirkaf Alpha component architecture and trust boundaries. Pure safe Rust crates enforce \code{\#![forbid(unsafe\_code)]}; UniFFI scaffolding is isolated in \crate{sirkaf-ffi}, and outbound HTTPS traffic is feature-gated (\code{rag-https}) and disabled by default.}
+  \label{fig:architecture}
+\end{figure}
+
+\zcref{tab:crates} defines the allowed core dependencies for each workspace member, accounting for 2026 Rust ecosystem pitfalls audited against live crates.io manifests: \code{serde\_yaml} is deprecated (\code{RUSTSEC-2024-0320}) and replaced by YAML~1.2 \code{serde\_norway}; \code{ureq} 3.x defaults to \code{aws-lc-rs} and requires \code{default-features = false} with \code{rustls-no-provider} + \code{ring} for reliable 32-bit \code{armeabi-v7a} cross-compilation; \code{rusqlite} 0.44+ defaults to \code{ffi-sqlite-wasm-rs} and requires \code{default-features = false, features = ["bundled"]}; and \code{deny.toml} explicitly allows \code{MPL-2.0} (\code{uniffi}) and \code{CDLA-Permissive-2.0} (\code{webpki-roots}), both upstream-compatible with \code{GPL-3.0}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Sirkaf Rust workspace crate layout, safety policy, and audited 2026 dependency contracts.}
+  \label{tab:crates}
+  \begin{tblr}{
+    width       = \textwidth,
+    colspec     = {Q[l,wd=23mm] Q[l,wd=25mm] X[1.05,l] X[1.6,l]},
+    cells       = {font=\sffamily\scriptsize, valign=m},
+    row{1}      = {font=\sffamily\scriptsize\bfseries, bg=edSurface, fg=edInk},
+    column{1}   = {font=\ttfamily\scriptsize\bfseries, fg=edPrimary},
+    rowsep      = 2.8pt,
+    colsep      = 3.5pt,
+    hline{1}    = {0.9pt, fg=edInk},
+    hline{2}    = {0.5pt, fg=edRuleDark},
+    hline{Z}    = {0.9pt, fg=edInk},
+    hline{3-Y}  = {0.3pt, fg=edRule},
+  }
+    Crate / Module & Safety Policy & Allowed Core Dependencies & Responsibilities \& Key Invariants \\
+    sirkaf-safety & \code{forbid(unsafe)}, zero I/O, zero net & \code{serde} (dev: \code{proptest}) & Clinical SI conversions, 3-compartment \ac{pk} evaluator, vial/volume/MW math, pre-LLM red flags, explicit-date \code{today\_\allowbreak utc} \ac{ttl} + clock-skew status, post-LLM verifier. \\
+    sirkaf-kb & \code{forbid(unsafe)} (C SQLite3) & \code{rusqlite} (\code{bundled}, no default), \code{ed25519-dalek}, \code{sha2}, \code{serde\_\allowbreak json}, \crate{sirkaf-safety} & Ed25519 + SHA-256 + anti-rollback \code{pack\_\allowbreak version} verification, atomic read-only swaps, shared pure-Rust locale normalizer, sanitized \code{OR} \ac{fts5} queries, composite \ac{bm25} gate. \\
+    sirkaf-core & \code{forbid(unsafe)}, sync I/O only & \code{ureq} (\code{rustls-no-\allowbreak provider}), \code{rustls} (\code{ring}), \crate{sirkaf-safety}, \crate{sirkaf-kb} & Deterministic query router ($< 150$\,\acs{loc}), calculator/search orchestration, feature-gated (\code{rag-https}) extractive client (\code{https://} only, \code{max\_\allowbreak redirects(0)}, $\le \qty{64}{\KB}$ cap). \\
+    sirkaf-ffi & Zero hand-written \code{unsafe} & \code{uniffi}, \crate{sirkaf-core} & Thin Mozilla UniFFI boundary exposing synchronous Kotlin (Alpha) and Swift (Beta) APIs; zero domain logic. \\
+    sirkaf-kb-cli & \code{forbid(unsafe)} & \crate{sirkaf-kb}, \code{serde\_\allowbreak norway} & Deterministic Markdown + YAML~1.2 to SQLite+\ac{fts5} \code{.pack} compiler, license/numeric/zero-vendor CI gate, SHA-256 digester, Ed25519 manifest signer. \\
+    android/ & Thin Native Kotlin & Kotlin, Android SDK (\code{minSdk 26}) & OS \ac{rtl} (\langtag{ar}) \& TalkBack, Activity-wide \code{FLAG\_\allowbreak SECURE}, \code{IME} privacy, cleartext ban, stateless calculators, offline \code{.pack} import, \code{offline}/\code{standard} flavors. \\
+  \end{tblr}
+\end{table}
+
+\section{Multilingual \acs{fts5} Normalization and Composite \acs{bm25} Calibration}
+\label{sec:fts5}
+
+Empirical testing against SQLite~3.55.0~\cite{SQLiteFTS5} revealed two critical defects in naive \ac{fts5} setups for Sirkaf's four target languages (\langtag{en}, \langtag{tr}, \langtag{kmr}/\langtag{ckb}, and \langtag{ar}):
+
+\begin{enumerate}
+  \item \textbf{Built-In \code{unicode61} Locale Failures:} SQLite's \code{unicode61 remove\_diacritics 2} applies locale-independent case folding (\code{I} $\to$ \code{i}) while leaving Turkish dotless \code{ı} (\code{U+0131}) intact because \code{ı} has no canonical Unicode decomposition—so Turkish \textturkish{SAĞLIK} fails to match \textturkish{sağlık}, and \textturkish{Işık} fails to match \textturkish{ışık}. Likewise, Kurmanji queries mistyped on Turkish keyboards (\code{tenduristı} vs.\ \code{Tenduristî}) fail to match, German \code{ß} fails to fold to \code{ss}, and SQLite's diacritic table strips \emph{only Latin} marks—so Arabic harakat (\textarabic{صِحَّةٌ} vs.\ \textarabic{صحة}), alef/hamza variants (\textarabic{الإجراءات} vs.\ \textarabic{الاجراءات}), tatweel (\code{U+0640}), and Sorani Kurdish Arabic-script characters (\textarabic{تەندروستی} vs.\ \textarabic{تندروستي}, \textarabic{ی}/\textarabic{ێ}/\textarabic{ک}/\textarabic{ە}) all fail to match.
+  \item \textbf{Implicit-\code{AND} Failures, Syntax Errors, and the $10^{-6}$ \ac{idf} Floor:} Raw user questions containing punctuation (\code{?}, \code{:}, \code{-}, \code{()}) throw \ac{fts5} syntax errors, and implicit boolean \code{AND} returns zero rows whenever one conversational word is absent from a chunk—making a $\ge 50\%$ term-coverage gate unreachable. Furthermore, SQLite \ac{fts5} returns \emph{negative} \ac{bm25} scores (more negative = stronger match) and clamps \ac{idf} to $10^{-6}$ whenever a term appears in $\ge 50\%$ of table rows (e.g., ``estradiol'' in a small seed pack), causing naive $|\text{bm25}|/N \ge \tau\sub{cal}$ thresholds to falsely abstain on core medical queries.
+\end{enumerate}
+
+To resolve both issues while preserving \code{\#![forbid(unsafe\_code)]} (no \code{unsafe} C tokenizer registration), \crate{sirkaf-kb} and \crate{sirkaf-kb-cli} share a deterministic \textbf{pure-Rust locale pre-normalizer} (\reqref{req:loc-fts}) and a four-stage retrieval pipeline:
+\begin{enumerate}
+  \item \textbf{Shadow-Column Indexing:} At \code{.pack} build time, \crate{sirkaf-kb-cli} stores original passages in \code{UNINDEXED} columns (for verbatim UI display and post-LLM \code{(value, unit)} verification) alongside normalized \code{title\_norm} and \code{body\_norm} columns folded identically at index and query time: Turkish \code{İ/i/I/ı} $\to$ \code{i} plus \code{ğ/ş/ç/ö/ü} diacritic folding; Kurmanji \code{ê/î/û/ç/ş} + Turkish-keyboard \code{ı} resilience; Arabic harakat (\code{U+064B--U+065F}, \code{U+0670}) and tatweel removal plus alef (\textarabic{أ}/\textarabic{إ}/\textarabic{آ} $\to$ \textarabic{ا}), teh-marbuta, and Sorani/Persian \textarabic{ی}/\textarabic{ێ}/\textarabic{ک}/\textarabic{ە} folding.
+  \item \textbf{Staleness \& Clock-Skew Pre-Filtering:} Expired entries (\code{today\_\allowbreak utc} $>$ \code{last\_\allowbreak verified} $+$ \code{review\_\allowbreak cycle\_\allowbreak days}) and clock-skewed records are excluded from AI \ac{rag} candidates before ranking while remaining viewable offline with an amber provenance warning.
+  \item \textbf{Sanitized Literal \code{OR} Recall:} User queries are stripped of \ac{fts5} syntax operators, normalized via the shared Rust normalizer, wrapped as double-quoted literals, and joined with \code{OR} to retrieve partial-match candidates safely.
+  \item \textbf{Composite Coverage + Calibrated \ac{bm25} Gate:} For $N$ non-stopword query tokens, \crate{sirkaf-kb} computes exact matched-term coverage in Rust (requiring $\ge 50\%$ coverage) combined with column-weighted \code{bm25()} magnitude ($|\text{bm25}|/N \ge \tau\sub{cal}$) calibrated on a multi-topic evaluation corpus with title-match handling for high-document-frequency clinical terms.
+\end{enumerate}
+
+\begin{designnote}[Git SHA-256 Repository Object Format Compatibility]
+  This repository uses Git SHA-256 object format (\code{extensions.objectformat=sha256}, 64-character commit hashes). All CI scripts, release-manifest commit links, and build tooling avoid hardcoded 40-character SHA-1 regexes and legacy \code{libgit2} bindings lacking SHA-256 support.
+\end{designnote}

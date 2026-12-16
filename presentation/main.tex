@@ -1,0 +1,526 @@
+% ==============================================================================
+% presentation/main.tex — Sirkaf (Alpha) Project Proposal & Team Pitch (Dec 21)
+% ==============================================================================
+\RequirePackage{pdfmanagement}
+\SetKeys[document/metadata]{
+  pdfversion = 2.0,
+  lang       = en-US,
+}
+
+\documentclass[aspectratio=169,9pt,t,professionalfonts]{beamer}
+\usepackage{sirkafbeamer}
+
+\hypersetup{
+  pdftitle   = {Sirkaf (Alpha) — Engineering Proposal & Team Pitch},
+  pdfauthor  = {Onat Kemal Gede},
+  pdfsubject = {Offline-First Verified Healthcare, Harm-Reduction Pharmacology & Legal Reference},
+}
+
+\begin{document}
+
+% ==============================================================================
+% SLIDE 1 — COVER
+% ==============================================================================
+\begin{frame}[plain]
+  \vspace*{4mm}
+  {\srkkickerfont\fontsize{7.5}{9}\selectfont\color{edInk}SOFTWARE ENGINEERING PROJECT PROPOSAL
+   \hfill
+   \srkpill[edPrimary][edPrimaryTint]{GPL-3.0}\enskip
+   \srkpill[edPass][edPassTint]{OFFLINE-FIRST}\enskip
+   \srkpill[edAccent][edAccentTint]{EN / TR / KMR / AR}}
+  \vspace{3pt}
+  \noindent\textcolor{edPrimary}{\rule{\textwidth}{1.5pt}}
+
+  \vspace{6mm}
+  \noindent
+  \begin{tabular}{@{}!{\color{edPrimary}\vrule width 3pt}@{\hspace{11pt}}p{0.93\textwidth}@{}}
+    {\sffamilybold\fontsize{30}{34}\selectfont\color{edInk}Sirkaf}\enskip
+    {\sffamilylight\fontsize{15}{18}\selectfont\color{edMuted}(Alpha)}\\[5pt]
+    {\sffamily\fontsize{13}{17.5}\selectfont\color{edInk}An Open-Source, Offline-First Platform for Cryptographically Verified Transgender Healthcare, Harm-Reduction Pharmacology, and Legal Recognition Reference}\\[7pt]
+    {\sffamily\footnotesize\color{edMuted}\emph{Sirkaf} (\textturkish{Lubunca}: ``home / safe shelter'') \quad$\cdot$\quad Target: Android~8.0+ (\code{minSdk 26}, \code{arm64-v8a} + \code{armeabi-v7a}, \qtyrange{2}{3}{\GB} RAM)}
+  \end{tabular}
+
+  \vfill
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.235\textwidth}
+      \begin{kpicard}[edPrimary]
+        {\srkkickerfont\fontsize{6.2}{7.5}\selectfont\color{edMuted}SPLIT APK / ABI}\\[2pt]
+        {\sffamilybold\fontsize{12.5}{14}\selectfont\color{edInk}\textnormal{$\le$}\,\qty{15}{\MB}}
+      \end{kpicard}
+    \end{column}
+    \begin{column}{0.235\textwidth}
+      \begin{kpicard}[edAccent]
+        {\srkkickerfont\fontsize{6.2}{7.5}\selectfont\color{edMuted}LEGACY IDLE RAM}\\[2pt]
+        {\sffamilybold\fontsize{12.5}{14}\selectfont\color{edInk}\textnormal{$\le$}\,\qty{60}{\MB}}
+      \end{kpicard}
+    \end{column}
+    \begin{column}{0.235\textwidth}
+      \begin{kpicard}[edPass]
+        {\srkkickerfont\fontsize{6.2}{7.5}\selectfont\color{edMuted}OFFLINE TELEMETRY}\\[2pt]
+        {\sffamilybold\fontsize{12.5}{14}\selectfont\color{edInk}0 Packets}
+      \end{kpicard}
+    \end{column}
+    \begin{column}{0.235\textwidth}
+      \begin{kpicard}[edWarn]
+        {\srkkickerfont\fontsize{6.2}{7.5}\selectfont\color{edMuted}ALPHA SCOPE}\\[2pt]
+        {\sffamilybold\fontsize{12.5}{14}\selectfont\color{edInk}\textnormal{$<$}\,4.5k LOC}
+      \end{kpicard}
+    \end{column}
+  \end{columns}
+
+  \vspace{4.5mm}
+  {\sffamily\scriptsize\color{edMuted}
+    \textbf{\color{edInk}Onat Kemal Gede} \quad$\cdot$\quad Project Proposal \& Co-Lead Pitch \quad$\cdot$\quad December 21, 2026
+    \hfill \code{github.com/okemal/sirkaf}}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 2 — PROBLEM & CONTEXT
+% ==============================================================================
+\slidekicker{01 \enskip|\enskip Problem Context}
+\begin{frame}{Cloud health apps and raw chatbots fail under censorship, legacy phones, and clinical math}
+  \vspace{1mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{slidecard}[edDanger]{\faIcon{shield-halved}\enskip Surveillance, Censorship \& Seizure Exposure}
+        Accessing web-based medical or legal guides leaks TLS SNI/IPs, breaks under ISP blocking, and creates device-seizure hazards when cloud apps cache personal health logs (\textbf{PHI}).
+      \end{slidecard}
+      \vspace{2mm}
+      \begin{slidecard}[edWarn]{\faIcon{calculator}\enskip Clinical, Volumetric \& PK Hallucination Hazards}
+        Generic LLMs silently swap units (\unit{\pg\per\mL} vs.\ \unit{\pmol\per\liter}), fabricate hormone target ranges, or miscalculate syringe draw volumes (risking $10\times$ overdoses).
+      \end{slidecard}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{slidecard}[edPrimary]{\faIcon{mobile-screen}\enskip Legacy Hardware Exclusion (2--3\,GB RAM)}
+        On-device C++ LLMs (\code{llama.cpp}) and heavy cross-platform runtimes crash (OOM) or bloat APKs past \qty{50}{\MB} on 32-bit \code{armeabi-v7a} Android~8/9 phones.
+      \end{slidecard}
+      \vspace{2mm}
+      \begin{slidecard}[edAccent]{\faIcon{language}\enskip Multilingual \& Statutory Currency Gaps}
+        Users in Türkiye navigate health and legal procedures (\textturkish{TMK Madde 40}, amended by AYM~2018) across \langtag{en}, \langtag{tr}, \langtag{kmr} (Kurmanji), and \langtag{ar} (\textbf{RTL})—where stale chatbots cite repealed requirements.
+      \end{slidecard}
+    \end{column}
+  \end{columns}
+
+  \vspace{3.5mm}
+  \begin{tcolorbox}[enhanced, sharp corners, colback=edPrimaryTint, colframe=edPrimary, boxrule=0.5pt, left=7pt, right=7pt, top=4.5pt, bottom=4.5pt]
+    \sffamily\footnotesize\color{edInk}\textbf{\color{edPrimary}Core Design Thesis:}
+    Replace cloud accounts and probabilistic medical math with \textbf{signed read-only SQLite packs}, \textbf{first-principles deterministic Rust calculators}, and \textbf{fail-closed opt-in RAG} that only explains vetted sources.
+  \end{tcolorbox}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 3 — NON-SAMD BOUNDARY & CUT LIST
+% ==============================================================================
+\slidekicker{02 \enskip|\enskip Safety Boundary \& Scope Discipline}
+\begin{frame}{Non-SaMD boundaries and seven deliberate cuts keep Alpha safe and solo-deliverable}
+  \vspace{0.5mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.36\textwidth}
+      \begin{slidecard}[edPass]{\faIcon{check-double}\enskip What Sirkaf DOES}
+        \begin{itemize}
+          \setlength\itemsep{2.5pt}
+          \item Verifies signed clinical, harm-reduction \& legal reference packs
+          \item Runs pure SI, syringe-volume \& 3-comp.\ PK math on user inputs
+          \item Flags bloodwork panels, sterile IM/SubQ safety \& VTE red flags
+        \end{itemize}
+      \end{slidecard}
+      \vspace{1.5mm}
+      \begin{slidecard}[edDanger]{\faIcon{ban}\enskip Hard Exclusions (Non-SaMD)}
+        \begin{itemize}
+          \setlength\itemsep{2.5pt}
+          \item \textbf{Zero} individualized dose prescribing or diagnoses
+          \item \textbf{Zero} grey-market vendor names, purchase links, or customs evasion
+          \item \textbf{Zero} persisted user PHI on disk
+        \end{itemize}
+      \end{slidecard}
+    \end{column}
+    \begin{column}{0.61\textwidth}
+      {\sffamily\footnotesize\bfseries\color{edPrimary}Explicit Alpha Cut List (Bounds Core to $< 4.5\text{k}$ LOC)}\\[3pt]
+      \footnotesize\renewcommand{\arraystretch}{1.18}%
+      \begin{tabularx}{\linewidth}{@{}L{28mm} Y@{}}
+        \toprule
+        \textbf{Cut Capability} & \textbf{Deterministic Alpha Alternative} \\
+        \midrule
+        On-device C++ LLM & Off-by-default HTTPS adapter (stripped from \code{offline} APK) \\
+        ML query router & Pure-Rust deterministic rule router ($< 150$\,LOC) \\
+        Camera OCR labs & Structured manual input + $10\times$ extreme-value sanity prompts \\
+        SQLCipher / notes & Stateless in-memory calculators; read-only signed SQLite KB \\
+        Embedded Tor & Rely on OS-level VPN/Orbot; zero background traffic \\
+        Neural translation & Human-verified static packs (\langtag{en}, \langtag{tr}, \langtag{kmr}, \langtag{ar}) \\
+        iOS shell & Deferred to Beta (UniFFI keeps Rust core Swift-ready) \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 4 — ARCHITECTURE & CRYPTOGRAPHIC SUPPLY CHAIN
+% ==============================================================================
+\slidekicker{03 \enskip|\enskip System Architecture \& Supply Chain}
+\begin{frame}{Isolating UniFFI keeps 100\% of domain logic in \texttt{forbid(unsafe\_code)} Rust}
+  \vspace{-1mm}
+  \begin{center}
+  \begin{tikzpicture}[scale=0.74, transform shape, >=Stealth]
+    \node[sprimary, minimum width=152mm, minimum height=9.5mm] (android)
+      {\textbf{\code{android/} --- Thin Native Kotlin (\code{minSdk 26})} $\;\cdot\;$ OS RTL (\code{ar}) \& TalkBack $\;\cdot\;$ Activity \code{FLAG\_SECURE} $\;\cdot\;$ \code{offline} (no \code{INTERNET}) \& \code{standard} flavors};
+
+    \node[swarn, below=5.5mm of android, minimum width=152mm, minimum height=8.5mm] (ffi)
+      {\textbf{\code{sirkaf-ffi} --- Isolated Mozilla UniFFI Shim (Zero Hand-Written \code{unsafe})} $\;\cdot\;$ \code{jna@aar} + R8 rules + 16\,KB ELF alignment on \code{arm64-v8a}};
+
+    \node[saccent, below=6.5mm of ffi, minimum width=47mm, minimum height=14.5mm] (kb)
+      {\textbf{\code{sirkaf-kb}}\\[-1pt]\scriptsize\code{forbid(unsafe)} $\cdot$ C SQLite3\\Ed25519 + Anti-Rollback \code{pack\_version}\\Rust Locale Norm.\ + FTS5/BM25};
+
+    \node[sprimary, left=5.5mm of kb, minimum width=47mm, minimum height=14.5mm] (safety)
+      {\textbf{\code{sirkaf-safety}}\\[-1pt]\scriptsize\code{forbid(unsafe)} $\cdot$ Zero I/O\\SI Lab, Syringe Vol., 3-Comp.\ PK\\Red Flags, TTL, \code{(Val,Unit)} Gate};
+
+    \node[saccent, right=5.5mm of kb, minimum width=47mm, minimum height=14.5mm] (core)
+      {\textbf{\code{sirkaf-core}}\\[-1pt]\scriptsize\code{forbid(unsafe)} $\cdot$ Sync I/O\\$< 150$\,LOC Router $\cdot$ Feature \code{rag-https}\\\code{ureq}+\code{rustls}(\code{ring}), \code{max\_redirects(0)}};
+
+    \node[smuted, below=5.5mm of kb, minimum width=47mm, minimum height=9.5mm] (pack)
+      {\textbf{Signed Read-Only \code{.pack}}\\[-1pt]\scriptsize Atomic Swap + SHA-256};
+
+    \node[smuted, below=5.5mm of safety, minimum width=47mm, minimum height=9.5mm] (cli)
+      {\textbf{\code{sirkaf-kb-cli}} (CI Build)\\[-1pt]\scriptsize\code{serde\_norway} $\to$ Deterministic \code{.pack}};
+
+    \node[swarn, below=5.5mm of core, minimum width=47mm, minimum height=9.5mm] (https)
+      {\textbf{Opt-In HTTPS (\code{rag-https})}\\[-1pt]\scriptsize Consent + \code{max\_redirects(0)} + $\le \qty{64}{\KB}$};
+
+    \draw[{Stealth[length=1.7mm]}-{Stealth[length=1.7mm]}, line width=0.8pt, edPrimary] (android.south) -- (ffi.north);
+    \draw[sarrow] (ffi.south -| core.north) -- (core.north);
+    \draw[sarrow] (core.west) -- (kb.east);
+    \draw[sarrow] (kb.west) -- (safety.east);
+    \draw[sarrow] (kb.south) -- (pack.north);
+    \draw[swarrow, densely dashed] (core.south) -- (https.north);
+    \draw[sarrow, densely dashed] (cli.east) -- (pack.west);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-1mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.485\textwidth}
+      {\sffamily\scriptsize\color{edInk}\textbf{\color{edPrimary}Deterministic \emph{Git-as-CDN}:} \code{BTreeMap} order + \code{page\_size=4096} + \code{secure\_delete=ON} + \code{VACUUM} $\Rightarrow$ byte-identical SHA-256 across runs.}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      {\sffamily\scriptsize\color{edInk}\textbf{\color{edPrimary}Per-Document Licensing:} CI blocks verbatim copies of CC BY-NC-ND (WPATH~8) or closed sources (UCSF, TFS); MIT \code{estrannaise.js} \& public-domain \textturkish{TMK~40} tracked cleanly.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 5 — FIRST-PRINCIPLES DETERMINISTIC CALCULATORS
+% ==============================================================================
+\slidekicker{04 \enskip|\enskip First-Principles Deterministic Calculators}
+\begin{frame}{Clinical, volumetric, and 3-compartment PK tools require mathematical rigor and human sign-off}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.49\textwidth}
+      \begin{slidecard}[edPrimary]{\faIcon{flask}\enskip Three Pure-Rust Modules (Zero LLM Math)}
+        \begin{enumerate}
+          \setlength\itemsep{1pt}
+          \item \textbf{SI Lab Converter:} E2 ($1\,\text{pg/mL} \approx 3.6713\,\text{pmol/L}$), T ($1\,\text{ng/dL} \approx 0.03467\,\text{nmol/L}$), safety labs (Hct, K$^+$, Prolactin, ALT/AST).
+          \item \textbf{Volume \& Stoichiometry:} $V = d/c$, U-100 markings, dead-space waste, IUPAC active-E2 fractions (EV $76.4\%$, EEn $70.8\%$, EC $68.7\%$) + $10\times$ typo alerts.
+          \item \textbf{3-Comp.\ PK ODE ($D \xrightarrow{k_1} S_E \xrightarrow{k_2} E_2 \xrightarrow{k_3} \varnothing$):}
+            Confluent divided differences / $3\times 3$ matrix exp.\ (no $k_i \approx k_j$ cancellation) + \code{expm1} steady state + mass-conservation \code{proptest}.
+        \end{enumerate}
+      \end{slidecard}
+      \vspace{0.5mm}
+      \begin{slidecard}[edWarn]{\faIcon{user-shield}\enskip Mandatory Human Verification Gate}
+        Third-party scripts are secondary checks only; every equation and parameter requires primary trials (Kuhl~2005, Oriowo~1980, Recio~1986, Sierra-Ram{\'i}rez~2011) + human sign-off.
+      \end{slidecard}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \vspace{0.5mm}
+      \begin{tikzpicture}
+        \begin{axis}[
+          width=0.98\linewidth,
+          height=37mm,
+          xlabel={Steady-State Time, $t$ (\unit{\day})},
+          ylabel={$E_2(t)/E_{2,\mathrm{mean}}$},
+          xmin=0, xmax=14, ymin=0, ymax=2.75,
+          xtick={0,2,4,7,9,11,14},
+          ytick={0,0.5,1.0,1.5,2.0,2.5},
+          grid=major,
+          major grid style={color=edRule, line width=0.35pt, densely dashed},
+          tick label style={font=\sffamily\scriptsize, color=edMuted},
+          label style={font=\sffamily\scriptsize\bfseries, color=edInk},
+          legend style={font=\sffamily\fontsize{6.3}{7.5}\selectfont, draw=edRule, fill=white, fill opacity=0.94, inner sep=2.5pt, cells={anchor=west}},
+          legend pos=north east,
+          domain=0:14, samples=160,
+          declare function={
+            tcyc(\x) = \x - 7*floor(\x/7);
+            pkss(\x,\ka,\kb,\kc) = \ka*\kb*\kc*7*(
+              exp(-\ka*tcyc(\x))/((1 - exp(-\ka*7))*(\kb-\ka)*(\kc-\ka)) +
+              exp(-\kb*tcyc(\x))/((1 - exp(-\kb*7))*(\ka-\kb)*(\kc-\kb)) +
+              exp(-\kc*tcyc(\x))/((1 - exp(-\kc*7))*(\ka-\kc)*(\kb-\kc))
+            );
+            fastester(\x) = pkss(\x, 0.72, 1.85, 3.20);
+            slowester(\x) = pkss(\x, 0.14, 1.25, 3.20);
+          },
+        ]
+          \addplot[color=edRuleDark, line width=0.7pt, densely dotted, forget plot] coordinates {(0,1) (14,1)};
+          \draw[color=edRuleDark, dashed, line width=0.55pt] (axis cs:7,0) -- (axis cs:7,2.5);
+          \addplot[name path=hi, draw=none, forget plot] {1.35*slowester(x)};
+          \addplot[name path=lo, draw=none, forget plot] {0.65*slowester(x)};
+          \addplot[fill=edAccent, fill opacity=0.16] fill between[of=hi and lo];
+          \addlegendentry{Population spread ($\pm 35\%$)}
+          \addplot[color=edPrimary, line width=1.2pt] {fastester(x)};
+          \addlegendentry{Fast depot ($k_1=0.72\,\mathrm{d}^{-1}$)}
+          \addplot[color=edAccent, line width=1.2pt, densely dashed] {slowester(x)};
+          \addlegendentry{Slow depot ($k_1=0.14\,\mathrm{d}^{-1}$)}
+        \end{axis}
+      \end{tikzpicture}
+      \vspace{-2mm}
+      {\sffamily\fontsize{6.5}{8}\selectfont\color{edMuted}\emph{Illustrative normalized Bateman ODE curves ($\tau = 7\,\text{d}$); production ester constants lock only after Phase~2 human literature dossier approval.}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 6 — MULTILINGUAL IR & FAIL-CLOSED GUARDED RAG
+% ==============================================================================
+\slidekicker{05 \enskip|\enskip Empirical Multilingual IR \& Fail-Closed AI}
+\begin{frame}{Pure-Rust normalization fixes SQLite FTS5 across \texttt{en/tr/kmr/ar}; AI gates fail closed}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.485\textwidth}
+      {\sffamily\footnotesize\bfseries\color{edPrimary}Empirical SQLite 3.55 \code{unicode61} Failures Found}\\[3pt]
+      \scriptsize\renewcommand{\arraystretch}{1.22}%
+      \begin{tabularx}{\linewidth}{@{}L{15mm} L{24mm} Y@{}}
+        \toprule
+        \textbf{Locale} & \textbf{Failed Query} & \textbf{Pure-Rust Fix (\code{sirkaf-kb})} \\
+        \midrule
+        \langtag{tr} & \textturkish{SAĞLIK} $\neq$ \textturkish{sağlık} & Fold \textturkish{İ/i/I/ı} $\to$ \code{i} on shadow col. \\
+        \langtag{kmr/ckb} & \code{tenduristı} $\neq$ \code{Tenduristî} & Cross-keyboard \code{ı} + Sorani \textarabic{ی}/\textarabic{ێ}/\textarabic{ک}/\textarabic{ە} \\
+        \langtag{ar} & \textarabic{صِحَّةٌ} $\neq$ \textarabic{صحة} & Strip harakat, tatweel, alef/hamza \\
+        All & \code{bm25() = -1e-6} & Literal \code{OR} tokens + calibrated gate \\
+        \bottomrule
+      \end{tabularx}
+      \vspace{1mm}
+      \begin{slidecard}[edAccent]{\faIcon{clock}\enskip Offline Clock-Skew Safety}
+        Pure TTL takes explicit \code{today\_utc}. If a battery-drained phone clock resets before \code{last\_verified}, signed math flags \code{ClockSkewSuspected} fail-closed and excludes the record from RAG.
+      \end{slidecard}
+    \end{column}
+    \begin{column}{0.495\textwidth}
+      {\sffamily\footnotesize\bfseries\color{edPrimary}Fail-Closed Runtime Pipeline}\\[1pt]
+      \begin{center}
+      \begin{tikzpicture}[scale=0.64, transform shape, >=Stealth]
+        \node[sprimary, minimum width=37mm, minimum height=8.5mm] (q) {\textbf{1. Query / Locale}\\(\code{en}/\code{tr}/\code{kmr}/\code{ar})};
+        \node[swarn, right=6.5mm of q, minimum width=37mm, minimum height=8.5mm] (rf) {\textbf{2. Red-Flag Check}\\Local Pre-LLM};
+        \node[sdanger, below=4.5mm of q, minimum width=37mm, minimum height=8.5mm] (btn) {\textbf{1-Tap Crisis UI}\\Always Accessible};
+        \node[saccent, below=4.5mm of rf, minimum width=37mm, minimum height=8.5mm] (fts) {\textbf{3. Local FTS5 + Gate}\\Coverage + BM25};
+        \node[spass, below=4.5mm of btn, minimum width=37mm, minimum height=8.5mm] (off) {\textbf{Verbatim KB Output}\\Tier + Source + TTL};
+        \node[swarn, below=4.5mm of fts, minimum width=37mm, minimum height=8.5mm] (rag) {\textbf{4. Opt-In HTTPS RAG}\\Consent + Extractive};
+        \node[sprimary, below=4.5mm of off, minimum width=37mm, minimum height=8.5mm] (ver) {\textbf{5. (Val,Unit) Verifier}\\Ranges + Citations};
+
+        \draw[sarrow] (q.east) -- (rf.west);
+        \draw[sarrow] (rf.south) -- (fts.north);
+        \draw[sarrow] (fts.south west) -- node[above left=-1pt, font=\sffamily\tiny, text=edMuted]{Default} (off.north east);
+        \draw[swarrow, densely dashed] (fts.south) -- node[right, font=\sffamily\tiny, text=edWarn]{Opt-In} (rag.north);
+        \draw[sarrow] (rag.south west) -- (ver.east);
+        \draw[sdarrow, densely dashed] (ver.north) -- node[left, font=\sffamily\tiny, text=edDanger]{Fail-Closed} (off.south);
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 7 — ROADMAP & QUANTITATIVE ACCEPTANCE GATES
+% ==============================================================================
+\slidekicker{06 \enskip|\enskip Gate-Driven Delivery \& Acceptance Scorecard}
+\begin{frame}{Five schedule-independent phases enforce hard footprint, safety, and privacy gates}
+  \vspace{-0.5mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.53\textwidth}
+      {\sffamily\footnotesize\bfseries\color{edPrimary}Dependency-Ordered Delivery Phases}\\[2.5pt]
+      \scriptsize\renewcommand{\arraystretch}{1.12}%
+      \begin{tabularx}{\linewidth}{@{}L{22mm} Y@{}}
+        \toprule
+        \textbf{Phase} & \textbf{Deliverables \& Objective Exit Gate} \\
+        \midrule
+        \textbf{1. Foundation} & \code{rust-toolchain.toml}, 5 \code{sirkaf-*} crates, \code{deny}/\code{audit} CI, dual-ABI NDK check (\code{forbid(unsafe)}). \\
+        \textbf{2. Core \& KB} & Human PK/lab provenance sign-off; \code{sirkaf-kb-cli} deterministic \code{.pack}; \code{sirkaf-safety} \code{proptest} + bounded fuzz (\code{-runs=50000}). \\
+        \textbf{3. Offline MVP} & Zero-\code{INTERNET} Kotlin shell (\code{offline} flavor), \code{en/tr/kmr/ar} search, stateless calculators, \code{FLAG\_SECURE}, AVD \code{-tcpdump} PCAP. \\
+        \textbf{4. Guarded RAG} & \code{rag-https} in \code{standard} flavor, $< 150$\,LOC router, consent UI, 100\% mock-LLM \code{(value, unit)} blocking. \\
+        \textbf{5. Audit/Alpha} & 100+ adversarial clinical/PK/emergency cases, physical Android~8/9 sign-off, reproducible split APKs. \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      {\sffamily\footnotesize\bfseries\color{edPrimary}Hard Quantitative Alpha Targets}\\[1pt]
+      \begin{tikzpicture}
+        \begin{axis}[
+          xbar,
+          width=0.98\linewidth,
+          height=32mm,
+          bar width=5.5pt,
+          xlabel={Ceiling (\unit{\MB})},
+          xmin=0, xmax=195,
+          symbolic y coords={Idle RAM, Seed Pack, Split APK},
+          ytick=data,
+          enlarge y limits=0.32,
+          grid=major,
+          major grid style={color=edRule, line width=0.35pt, densely dashed},
+          tick label style={font=\sffamily\scriptsize, color=edMuted},
+          label style={font=\sffamily\scriptsize\bfseries, color=edInk},
+          nodes near coords,
+          nodes near coords align={horizontal},
+          every node near coord/.append style={font=\sffamily\tiny, color=edInk},
+          legend style={font=\sffamily\fontsize{6.2}{7.2}\selectfont, draw=edRule, fill=white, inner sep=2pt},
+          legend pos=north east,
+        ]
+          \addplot[fill=edPrimary, draw=edPrimary] coordinates {(15,Split APK) (15,Seed Pack) (60,Idle RAM)};
+          \addlegendentry{Sirkaf Alpha Ceiling}
+          \addplot[fill=edRule, draw=edRuleDark] coordinates {(45,Split APK) (50,Seed Pack) (165,Idle RAM)};
+          \addlegendentry{Typical Cross-Platform}
+        \end{axis}
+      \end{tikzpicture}
+      \vspace{0.5mm}
+      \begin{slidecard}[edPass]{\faIcon{bullseye}\enskip 100\% Hard Pass Invariants}
+        P95 FTS5 $\le \qty{50}{\milli\second}$ $\;\cdot\;$ 100\% tamper \& rollback reject $\;\cdot\;$ 100\% curated red-flag \& mock \code{(val,unit)} gate $\;\cdot\;$ \textbf{0} offline PCAP packets.
+      \end{slidecard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 8 — EXECUTION MODEL & OPEN CO-LEAD TRACKS
+% ==============================================================================
+\slidekicker{07 \enskip|\enskip Execution Model \& Joining the Team}
+\begin{frame}{Three decoupled crate workstreams make Sirkaf solo-shippable and plug-in ready for co-leads}
+  \vspace{0.5mm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.32\textwidth}
+      \begin{slidecard}[edPrimary]{\faIcon{database}\enskip Workstream A: KB \& Crypto}
+        \textbf{Owns:} \crate{sirkaf-kb}, \crate{sirkaf-kb-cli}, \code{kb/}\\[3pt]
+        \begin{itemize}
+          \setlength\itemsep{2pt}
+          \item Deterministic SQLite + FTS5 \code{.pack} compiler
+          \item Ed25519 + anti-rollback swap
+          \item Pure-Rust \langtag{en}/\langtag{tr}/\langtag{kmr}/\langtag{ar} normalizer \& CI license gates
+        \end{itemize}
+      \end{slidecard}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{slidecard}[edAccent]{\faIcon{shield-virus}\enskip Workstream B: Safety \& PK}
+        \textbf{Owns:} \crate{sirkaf-safety}, \crate{sirkaf-core}\\[3pt]
+        \begin{itemize}
+          \setlength\itemsep{2pt}
+          \item 3-comp.\ PK ODE, SI \& syringe math (\code{proptest} + fuzz)
+          \item Primary-literature dossiers
+          \item $< 150$\,LOC router, \code{rag-https} \& \code{(val,unit)} verifier
+        \end{itemize}
+      \end{slidecard}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{slidecard}[edPass]{\faIcon{mobile-screen-button}\enskip Workstream C: Android}
+        \textbf{Owns:} \crate{sirkaf-ffi}, \code{android/}\\[3pt]
+        \begin{itemize}
+          \setlength\itemsep{2pt}
+          \item Thin Kotlin UI (Compose/XML), OS RTL (\langtag{ar}) \& TalkBack
+          \item \code{FLAG\_SECURE} \& \code{offline} flavor
+          \item AVD \code{-tcpdump} PCAP \& RAM QA (\textbf{zero Rust needed})
+        \end{itemize}
+      \end{slidecard}
+    \end{column}
+  \end{columns}
+
+  \vspace{3.5mm}
+  \begin{tcolorbox}[enhanced, sharp corners, colback=edSurface, colframe=edPrimary, boxrule=0.5pt, borderline west={2.8pt}{0pt}{edPrimary}, left=8pt, right=8pt, top=5pt, bottom=5pt]
+    \sffamily\footnotesize\color{edInk}
+    \textbf{\color{edPrimary}Why This De-Risks Delivery:}
+    The specification, PR-gated CI contract, and 2026 crate audit are already live on \code{github.com/okemal/sirkaf}. With $< 4.5\text{k}$ LOC total scope, Sirkaf is \textbf{executable solo sequentially}—and \textbf{1--2 students} interested in applied cryptography/Rust, numerical pharmacology, or privacy-hardened Android systems can claim a self-contained co-lead track immediately.
+  \end{tcolorbox}
+\end{frame}
+
+% ==============================================================================
+% APPENDIX BACKUP SLIDES (Q&A DEEP DIVES)
+% ==============================================================================
+\appendix
+
+% --- APPENDIX A1 ---
+\slidekicker{Appendix A1 \enskip|\enskip Regulatory, Harm-Reduction \& Copyright Matrix}
+\begin{frame}{Per-document YAML licensing and zero-sourcing boundaries keep Sirkaf legally compliant}
+  \footnotesize\renewcommand{\arraystretch}{1.24}%
+  \begin{tabularx}{\textwidth}{@{}L{30mm} L{38mm} Y@{}}
+    \toprule
+    \textbf{Source / Domain} & \textbf{License / Status} & \textbf{Sirkaf Compliance Policy (Enforced in CI)} \\
+    \midrule
+    WPATH SoC~8 (2022) & CC BY-NC-ND 4.0 & Never copy/translate verbatim; original \code{cited\_summary} + canonical DOI only. \\
+    UCSF (2016) \& TFS & All Rights Reserved & Never copy verbatim; cite primary peer-reviewed pharmacology papers + URLs. \\
+    \code{estrannaise.js} & MIT License & GPLv3-compatible; used as secondary cross-check behind primary clinical trials. \\
+    \textturkish{TMK Art.\ 40} \& AYM 2018 & Public-Domain Law & Verbatim statutory text + 2018 sterility annulment; 180-day legal TTL decay. \\
+    DIY Harm Reduction & \code{tier\_3\_harm\_reduction} & Bloodwork monitoring, sterile IM/SubQ safety, controlled-substance warnings; \textbf{zero vendor/purchasing links}. \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{3mm}
+  {\sffamily\footnotesize\color{edMuted}\textbf{\color{edInk}Code License:} Uniform \code{GPL-3.0} across all crates and Android client (dual \code{MIT OR Apache-2.0} on core libraries reserved strictly if ever needed for Beta iOS App Store distribution).}
+\end{frame}
+
+% --- APPENDIX A2 ---
+\slidekicker{Appendix A2 \enskip|\enskip 3-Compartment Pharmacokinetic Numerical Rigor}
+\begin{frame}{Confluent divided differences and exact \texttt{expm1} series prevent IEEE-754 PK failures}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.51\textwidth}
+      \begin{slidecard}[edPrimary]{\faIcon{square-root-variable}\enskip Analytical 3-Compartment Linear ODE}
+        \[
+          \begin{aligned}
+            \frac{\dd D}{\dd t} &= -k_1 D + \sum_i d_i\delta(t-t_i), \\
+            \frac{\dd S_E}{\dd t} &= k_1 D - k_2 S_E, \qquad
+            \frac{\dd E_2}{\dd t} = k_2 S_E - k_3 E_2.
+          \end{aligned}
+        \]
+        For distinct rates, naive partial fractions divide by $(k_j - k_m)$, causing catastrophic cancellation or \code{NaN} when $|k_i - k_j| \to 0$.
+      \end{slidecard}
+      \vspace{1.5mm}
+      \begin{slidecard}[edPass]{\faIcon{check}\enskip Exact Periodic Steady-State Superposition}
+        Instead of truncating finite sums (inaccurate for slow undecylate depots), sum every decay mode analytically:
+        \[
+          \sum_{n=0}^{\infty} \ee^{-k_m(t + n\tau)} = \frac{\ee^{-k_m t}}{-\operatorname{expm1}(-k_m \tau)}, \quad t \in [0,\tau).
+        \]
+      \end{slidecard}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{slidecard}[edAccent]{\faIcon{vial-circle-check}\enskip Property-Based Verification (\code{proptest})}
+        \begin{itemize}
+          \setlength\itemsep{3pt}
+          \item \textbf{Confluent Smoothness:} Evaluate via $3\times 3$ bidiagonal matrix exponential / divided differences across all $k_1, k_2, k_3 > 0$.
+          \item \textbf{Non-Negativity:} $E_2(t) \ge 0$ for all $t \ge 0$ and finite inputs (reject \code{NaN}/$\pm\infty$/negative).
+          \item \textbf{Mass Conservation:}
+            \[
+              k_3 \int_0^{\tau} E_{2,\mathrm{ss}}(t)\,\dd t = \frac{F}{V_d}\,d\sub{active}
+            \]
+            checked to machine tolerance.
+        \end{itemize}
+      \end{slidecard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- APPENDIX A3 ---
+\slidekicker{Appendix A3 \enskip|\enskip Restrictive-Jurisdiction Threat Model}
+\begin{frame}{Honest device-seizure mitigations and residual risk disclosures avoid security theater}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.485\textwidth}
+      \begin{slidecard}[edPrimary]{\faIcon{lock}\enskip Enforced Technical Controls}
+        \begin{itemize}
+          \setlength\itemsep{3pt}
+          \item \textbf{Zero Persisted PHI:} Lab inputs, PK schedules, and search queries exist strictly in RAM.
+          \item \textbf{Activity-Wide \code{FLAG\_SECURE}:} Blocks OS screenshots and Android Recents thumbnails across search, calculator, and reader views.
+          \item \textbf{Keyboard \& Transport:} \code{IME\_FLAG\_NO\_PERSONALIZED\_LEARNING}; \code{cleartextTrafficPermitted="false"}.
+          \item \textbf{Air-Gapped \code{offline} Flavor:} Omits \code{INTERNET} permission and strips \code{ureq}/\code{rustls} at compile time.
+        \end{itemize}
+      \end{slidecard}
+    \end{column}
+    \begin{column}{0.485\textwidth}
+      \begin{slidecard}[edWarn]{\faIcon{triangle-exclamation}\enskip Documented Residual Risks}
+        \begin{itemize}
+          \setlength\itemsep{3pt}
+          \item \textbf{Physical Device Inspection:} Installed app package name and launcher icon remain visible unless isolated via Android Private Space or Work Profile.
+          \item \textbf{Opt-In Network Crossing:} Enabling \code{rag-https} or manual pack downloads exposes TLS SNI and destination IP unless routed through OS-level VPN/Orbot.
+          \item \textbf{Clock Tampering / Battery Drain:} Offline clock reset triggers fail-closed \code{ClockSkewSuspected} warning rather than trusting stale guidance.
+        \end{itemize}
+      \end{slidecard}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

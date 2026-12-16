@@ -1,0 +1,57 @@
+% ==============================================================================
+% frontmatter/document-control.tex — Revision History, Sign-Off & Standards
+% ==============================================================================
+\addchap{Document Control}
+
+\section*{Revision History}
+
+\begin{revtable}
+  Rev. & Date & Author & Status & Summary of Changes \\
+  0.1 & 2026-12-15 & O.~K.~Gede & \statusbadge{DRAFT} & Initial offline-first Alpha engineering brief (working codename CompassKB). \\
+  1.0 & 2026-12-16 & O.~K.~Gede & \statusbadge{VERIFIED} & Fact-check audit: WPATH/UCSF copyright fixes, UniFFI shim isolation, SQLite FTS5 locale/IDF findings, anti-rollback manifests, and agentic workflow alignment (PR~\#1). \\
+  1.1 & 2026-12-16 & O.~K.~Gede & \statusbadge{REVIEW} & Official rebrand to \textbf{Sirkaf} (\textturkish{Lubunca}: ``home / safe shelter''); locked \texttt{GPL-3.0}; expanded to 4 languages (\langtag{en}, \langtag{tr}, \langtag{kmr}, \langtag{ar}), harm-reduction pharmacology, first-principles 3-compartment \ac{pk} engine, and Swiss \texttt{sirkafreport.cls} specification. \\
+\end{revtable}
+
+\section*{Approval Sign-Off}
+
+\begin{tblr}{
+  width       = \textwidth,
+  colspec     = {Q[l,wd=36mm] X[l] Q[l,wd=24mm] Q[c,wd=22mm]},
+  cells       = {font=\sffamily\footnotesize, valign=m},
+  row{1}      = {font=\sffamily\footnotesize\bfseries, bg=edSurface, fg=edInk},
+  rowsep      = 3.5pt,
+  colsep      = 5pt,
+  hline{1}    = {0.9pt, fg=edInk},
+  hline{2}    = {0.5pt, fg=edRuleDark},
+  hline{Z}    = {0.9pt, fg=edInk},
+  hline{3-Y}  = {0.3pt, fg=edRule},
+}
+  Role & Name & Date & Sign-Off \\
+  Project Lead \& Author & \getedauthor & 2026-12-16 & \statusbadge{VERIFIED} \\
+  Academic Supervisor & Project Supervisor (Dec~21 Review) & Pending & \statusbadge{REVIEW} \\
+  Clinical/Math Gate Reviewer & Human Lead Oversight (Phase~2 Gate) & Pending & \statusbadge{TBD} \\
+\end{tblr}
+
+\section*{Applicable Clinical, Legal, and Technical Standards}
+
+\begin{tblr}{
+  width       = \textwidth,
+  colspec     = {Q[l,wd=28mm] X[l] Q[l,wd=28mm]},
+  cells       = {font=\sffamily\footnotesize, valign=m},
+  row{1}      = {font=\sffamily\footnotesize\bfseries, bg=edSurface, fg=edInk},
+  column{1}   = {font=\ttfamily\footnotesize\bfseries, fg=edPrimary},
+  rowsep      = 3.2pt,
+  colsep      = 5pt,
+  hline{1}    = {0.9pt, fg=edInk},
+  hline{2}    = {0.5pt, fg=edRuleDark},
+  hline{Z}    = {0.9pt, fg=edInk},
+  hline{3-Y}  = {0.3pt, fg=edRule},
+}
+  Reference ID & Title / Primary Source & Role in Sirkaf \\
+  WPATH SoC~8 & Standards of Care, Version~8 (CC BY-NC-ND~4.0)~\cite{Coleman2022} & Cited clinical summaries \\
+  Endocrine~2017 & Endocrine Society Clinical Practice Guideline~\cite{Hembree2017} & Lab ranges \& monitoring \\
+  Kuhl~2005 & Pharmacology of Estrogens and Progestogens~\cite{Kuhl2005} & Primary \ac{pk} pharmacology \\
+  TMK~Art.~40 & \textturkish{Türk Medeni Kanunu} Law No.~4721 \& \ac{aym}~2018~\cite{TMK4721,AYM2018} & Statutory \langtag{TR} seed corpus \\
+  SQLite~FTS5 & SQLite Full-Text Search v5 Specification~\cite{SQLiteFTS5} & Offline retrieval engine \\
+  UniFFI & Mozilla UniFFI Multi-Language Bindings~\cite{MozillaUniFFI} & Rust--Kotlin \ac{ffi} boundary \\
+\end{tblr}

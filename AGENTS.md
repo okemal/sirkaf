@@ -1,19 +1,21 @@
-# AGENTS.md — CompassKB (Alpha)
+# AGENTS.md — Sirkaf (Alpha)
 
-> **Scope:** Repository operating rules for **Google Antigravity CLI Orchestrator mode** (**Gemini 4 Carbon** as Planner/Reviewer; **Gemini 4 Neon** as Executor) working on **CompassKB (Alpha)**.
+> **Scope:** Repository operating rules for **Google Antigravity CLI Orchestrator mode** (**Gemini 4 Carbon** as Planner/Reviewer; **Gemini 4 Neon** as Executor) working on **Sirkaf (Alpha)** (*Lubunca*: "home / safe shelter").
 
 ---
 
 ## 1. Mission & Non-Negotiable Boundaries
 
-**CompassKB** is an open-source, offline-first, zero-cloud Android reference platform (`minSdk 26`, `arm64-v8a` + `armeabi-v7a`, 2–3 GB RAM legacy hardware) providing cryptographically verified clinical care references and statutory legal gender-recognition procedures.
+**Sirkaf** is an open-source (`GPL-3.0`), offline-first, zero-cloud Android reference platform (`minSdk 26`, `arm64-v8a` + `armeabi-v7a`, 2–3 GB RAM legacy hardware) providing cryptographically verified clinical care references, deterministic pharmacology & harm-reduction calculators, and statutory legal gender-recognition procedures across **English (`en`), Turkish (`tr`), Kurdish (`kmr` Kurmanji + `ckb` Sorani normalization), and Arabic (`ar`)**.
 
-1. **Platform Engineering, Not Clinical Authorship:** Never invent dosing rules, diagnostic criteria, or treatment recommendations. Lab tools are strictly informational (exact SI unit conversion + verbatim published reference ranges with non-diagnostic disclaimers) to remain outside Software as a Medical Device (SaMD) scope.
-2. **Per-Document Licensing Compliance:**
+1. **Platform Engineering & Educational Harm-Reduction Modeling, Not Clinical Prescribing (Non-SaMD):** Never invent personalized dosing recommendations, diagnostic criteria, or treatment plans. Deterministic calculators (clinical lab SI unit converter, analytical 3-compartment pharmacokinetic population curve evaluator with variability bands, and vial concentration / syringe volume / dead-space / ester molecular-weight calculator with 10x typo guards) operate strictly on user-entered inputs with prominent non-diagnostic disclaimers. Optional LLMs only help search and explain existing vetted reference passages and never perform clinical math.
+2. **First-Principles Medical & Mathematical Verification (Human-in-the-Loop):** Never adopt constants, parameter sets, or equations blindly from third-party or community scripts. Every calculator equation, numerical method (e.g., confluent rate-constant stability, mass conservation), pharmacokinetic parameter ($k_1, k_2, k_3, F/V_d$), ester molecular weight, unit conversion factor, sanity-alert bound, and clinical reference range must be verified against **primary peer-reviewed medical/chemical literature** (using open-source tools such as MIT-licensed `estrannaise.js` strictly as secondary cross-validation benchmarks) and receive **explicit human review and approval** before production merge.
+3. **Per-Document Licensing & Harm-Reduction Content Boundary:**
    - **WPATH Standards of Care, Version 8 (SoC 8)** is licensed **CC BY-NC-ND 4.0** (forbids derivatives/translations; incompatible with CC BY-SA 4.0).
-   - **UCSF Transgender Care Guidelines (2nd ed., 2016)** are all-rights-reserved (The Regents of the University of California).
-   - **Rule:** Never commit verbatim excerpts or translations of NC-ND or all-rights-reserved guidelines into CC BY-SA 4.0 packs without written permission. Every Markdown KB entry must declare `license` and `content_mode` (`verbatim_open` vs. `cited_summary`) in YAML frontmatter.
-3. **Offline-First & Zero-PHI:** Never add analytics, telemetry, crash-reporting SDKs, background network jobs, or persistent on-disk storage of user lab inputs or search history.
+   - **UCSF Transgender Care Guidelines (2nd ed., 2016)** and **Transfeminine Science (`transfemscience.org`)** are all-rights-reserved (forbid verbatim copying/translations without explicit written permission).
+   - **Rule:** Never commit verbatim excerpts or translations of NC-ND or all-rights-reserved guidelines into CC BY-SA 4.0 packs without written permission. Every Markdown KB entry must declare ISO-3166-1 `jurisdiction` (`GLOBAL`, `TR`, etc.), BCP-47 `language` (`en`, `tr`, `kmr`, `ar`), `license`, and `content_mode` (`verbatim_open` vs. `cited_summary`) in YAML 1.2 frontmatter.
+   - **Harm-Reduction Scope:** Vetted harm-reduction guides (`tier_3_harm_reduction`: self-ordered bloodwork monitoring panels, sterile IM/SubQ injection technique, needle/dead-space specs, and controlled-substance legal risk disclosures) are explicitly supported with clear non-prescriptive badging. **Grey-market vendor names, purchasing links, and customs-evasion instructions are strictly forbidden.**
+4. **Offline-First & Zero-PHI:** Never add analytics, telemetry, crash-reporting SDKs, background network jobs, or persistent on-disk storage of user lab values, calculator schedules, or search history.
 
 ---
 
@@ -23,7 +25,7 @@ Orchestrator mode runs a fixed planner/executor reasoning configuration; agents 
 
 - **Planner (Gemini 4 Carbon):**
   - Explore the codebase read-only before proposing changes; surface ambiguities, edge cases, and missing decisions upfront.
-  - Design crate interfaces, threat-model boundaries, and file-level plans with concrete pass/fail verification commands for every step.
+  - Design crate interfaces, mathematical/clinical provenance dossiers, threat-model boundaries, and file-level plans with concrete pass/fail verification commands for every step.
   - Review completed executor diffs against the acceptance gates and safety invariants before approving a phase.
 - **Executor (Gemini 4 Neon):**
   - Implement the approved plan cleanly across files without redundant reads or unrequested refactors.
@@ -40,12 +42,14 @@ Orchestrator mode runs a fixed planner/executor reasoning configuration; agents 
 
 | Path / Crate | Safety Contract | Allowed Core Dependencies | Responsibilities & Key Invariants |
 | :--- | :--- | :--- | :--- |
-| `crates/compass-safety/` | `#![forbid(unsafe_code)]`, zero I/O, zero network, workspace `overflow-checks = true` in release | `serde` (`proptest` dev-only) | Pure deterministic clinical SI math (E2 `1 pg/mL ≈ 3.6713 pmol/L`, T `1 ng/dL ≈ 0.03467 nmol/L`; reject `NaN`/`±Inf`/negative inputs), extensible safety-lab schema (hematocrit/hemoglobin, potassium/creatinine), pre-LLM red-flag rules, explicit-date (`today_utc`) TTL + clock-skew fail-closed status, fail-closed `(value, unit)` + range/locale/standalone-number + citation verifier. |
-| `crates/compass-kb/` | `#![forbid(unsafe_code)]` (links bundled C SQLite3) | `rusqlite` (`default-features = false`, `bundled` + FTS5), `ed25519-dalek`, `sha2`, `serde_json`, `compass-safety` | Ed25519 + SHA-256 verification against pinned pubkey (with test-only key injection), monotonic `pack_version` anti-rollback checks, atomic read-only SQLite swaps, shared pure-Rust locale normalization (Turkish/German/Arabic), sanitized `OR`-tokenized FTS5 queries, composite BM25 confidence gate. |
-| `crates/compass-core/` | `#![forbid(unsafe_code)]`, synchronous blocking I/O only | `ureq` (`default-features = false`, `rustls-no-provider`), `rustls` (`ring`), `compass-safety`, `compass-kb` | Deterministic query router (`<150` LOC), offline search/lab orchestration, isolated opt-in HTTPS extractive RAG client (`https://`-only, `max_redirects(0)`, strict timeouts, `<= 64 KB` response cap). **No `tokio`, `hyper`, OpenSSL, or `aws-lc-rs`.** |
-| `crates/compass-ffi/` | Zero hand-written `unsafe` (isolates UniFFI macro glue) | `uniffi`, `compass-core` | Thin Mozilla UniFFI shim for Kotlin (Alpha) and Swift (Beta). No business logic here. |
-| `crates/compass-kb-cli/` | `#![forbid(unsafe_code)]` | `compass-kb`, `serde_norway` | Deterministic Markdown + YAML 1.2 to SQLite+FTS5 `.pack` compiler (`BTreeMap` order, `page_size=4096`, `secure_delete=ON`, FTS5 `optimize`, `VACUUM`), SHA-256 digester, and Ed25519 manifest signer with `pack_version`/`schema_version`. |
-| `android/` | Thin Native Kotlin (`minSdk 26`) | Kotlin, Android SDK | Calls Rust on `Dispatchers.IO`; inherits OS RTL and TalkBack; enforces Activity-wide `FLAG_SECURE`, `IME_FLAG_NO_PERSONALIZED_LEARNING`, `network_security_config.xml` (`cleartextTrafficPermitted="false"`), persistent one-tap Emergency/Crisis button, explicit network-boundary consent dialogs, and zero `INTERNET` permission in Phase 3 offline MVP (or dedicated `offline` flavor). |
+| `crates/sirkaf-safety/` | `#![forbid(unsafe_code)]`, zero I/O, zero network, workspace `overflow-checks = true` in release | `serde` (`proptest` dev-only) | Pure deterministic clinical SI math (E2 `1 pg/mL ≈ 3.6713 pmol/L`, T `1 ng/dL ≈ 0.03467 nmol/L`; reject `NaN`/`±Inf`/negative inputs), extensible safety labs (Prolactin, SHBG, LH/FSH, DHT, Hct/Hgb, K+/Creatinine, ALT/AST), numerically stable analytical 3-compartment PK ester curve evaluator (confluent divided-difference / $3\times 3$ matrix exponential + `expm1` closed-form steady state + variability bands), vial concentration/syringe-volume/dead-space/ester-MW calculator with 10x typo guards, pre-LLM red-flag rules, explicit-date (`today_utc`) TTL + clock-skew fail-closed status, fail-closed `(value, unit)` + range/locale/standalone-number + citation verifier. |
+| `crates/sirkaf-kb/` | `#![forbid(unsafe_code)]` (links bundled C SQLite3) | `rusqlite` (`default-features = false`, `bundled` + FTS5), `ed25519-dalek`, `sha2`, `serde_json`, `sirkaf-safety` | Ed25519 + SHA-256 verification against pinned pubkey (with test-only key injection), monotonic `pack_version` anti-rollback checks, atomic read-only SQLite swaps, shared pure-Rust locale normalization (`en`, `tr`, `kmr`/`ckb`, `ar`), sanitized `OR`-tokenized FTS5 queries, composite BM25 confidence gate. |
+| `crates/sirkaf-core/` | `#![forbid(unsafe_code)]`, synchronous blocking I/O only | `ureq` (`default-features = false`, `rustls-no-provider`), `rustls` (`ring`), `sirkaf-safety`, `sirkaf-kb` | Deterministic query router (`<150` LOC), offline search/calculator orchestration, isolated opt-in HTTPS extractive RAG client behind optional `rag-https` Cargo feature (`https://`-only, `max_redirects(0)`, strict timeouts, `<= 64 KB` response cap). **No `tokio`, `hyper`, OpenSSL, or `aws-lc-rs`.** |
+| `crates/sirkaf-ffi/` | Zero hand-written `unsafe` (isolates UniFFI macro glue) | `uniffi`, `sirkaf-core` | Thin Mozilla UniFFI shim for Kotlin (Alpha) and Swift (Beta). No business logic here. |
+| `crates/sirkaf-kb-cli/` | `#![forbid(unsafe_code)]` | `sirkaf-kb`, `serde_norway` | Deterministic Markdown + YAML 1.2 to SQLite+FTS5 `.pack` compiler (`BTreeMap` order, `page_size=4096`, `secure_delete=ON`, FTS5 `optimize`, `VACUUM`), license/numeric-diff validator, SHA-256 digester, and Ed25519 manifest signer with `pack_version`/`schema_version`. |
+| `kb/` & `tests/fixtures/` | Version-controlled data & fixtures | Markdown + YAML 1.2, JSON/TOML | Jurisdiction/language-scoped seed entries (`GLOBAL`, `TR` *TMK Madde 40* + 2018 AYM ruling; `en`, `tr`, `kmr`, `ar`) and declarative safety/PK/locale/adversarial test vectors. |
+| `android/` | Thin Native Kotlin (`minSdk 26`) | Kotlin, Android SDK | Calls Rust on `Dispatchers.IO`; inherits OS RTL (`ar`) and TalkBack; enforces Activity-wide `FLAG_SECURE`, `IME_FLAG_NO_PERSONALIZED_LEARNING`, `network_security_config.xml` (`cleartextTrafficPermitted="false"`), persistent one-tap Emergency/Crisis button, explicit network-boundary consent dialogs, and zero `INTERNET` permission in Phase 3 offline MVP (and dedicated `offline` flavor). |
+| `project_proposal/` & `presentation/` | Reproducible LuaLaTeX docs | `sirkafreport.cls`, `sirkafbeamer.sty`, `biber` | Swiss-engineering technical specification report and matching 16:9 Beamer presentation deck (`STIX Two` + `IBM Plex` + `Noto Sans Arabic` + `polyglossia`). |
 
 ---
 
@@ -53,19 +57,16 @@ Orchestrator mode runs a fixed planner/executor reasoning configuration; agents 
 
 ### 4.1 Closed-Loop Verification Commands
 
-Record a baseline before editing and iterate until every applicable check passes with zero regressions. Cargo gates apply once the workspace is scaffolded in Phase 1; edits under `project_proposal/` must pass the 2-pass `lualatex` check below, and fuzz targets must always run with bounded iteration limits (e.g., `-- -runs=50000`) so non-interactive agent sessions never hang:
+Record a baseline before editing and iterate until every applicable check passes with zero regressions. Cargo gates apply once the workspace is scaffolded in Phase 1; edits under `project_proposal/` or `presentation/` must pass their `make check` audit (and `make distclean` before committing), and fuzz targets must always run with bounded iteration limits (e.g., `-- -runs=50000`) so non-interactive agent sessions never hang:
 
 ```bash
-# Proposal LaTeX verification (for edits under project_proposal/)
-TMPD=$(mktemp -d) && (cd project_proposal && \
-  lualatex -interaction=nonstopmode -halt-on-error -output-directory="$TMPD" main.tex >/dev/null && \
-  lualatex -interaction=nonstopmode -halt-on-error -output-directory="$TMPD" main.tex >/dev/null) && \
-  ! grep -iE 'LaTeX Error|Undefined control sequence|Reference .* undefined|Missing character|scrlayer-scrpage Warning' "$TMPD/main.log" && \
-  rm -rf "$TMPD"
+# Technical report & Beamer deck verification (for edits under project_proposal/ or presentation/)
+(cd project_proposal && make check && make distclean)
+(cd presentation && make check && make distclean)
 
 # Workspace tests & property tests (Phase 1+)
 cargo test --workspace
-cargo test -p compass-safety -- --nocapture
+cargo test -p sirkaf-safety -- --nocapture
 
 # Lints, dependency licenses & RustSec advisories (Phase 1+)
 cargo clippy --workspace --all-targets -- -D warnings
@@ -73,10 +74,10 @@ cargo deny check
 cargo audit
 
 # Dual-ABI Android cross-compilation (Phase 1+)
-cargo ndk -t arm64-v8a -t armeabi-v7a check -p compass-ffi
+cargo ndk -t arm64-v8a -t armeabi-v7a check -p sirkaf-ffi
 
 # Tamper-rejection & bounded fuzz suites (Phase 2+)
-cargo test -p compass-kb tamper
+cargo test -p sirkaf-kb tamper
 # Example bounded fuzz run: cargo +nightly fuzz run <target> -- -runs=50000
 ```
 
@@ -85,29 +86,31 @@ For Android UI, performance, and privacy changes, separate automated headless ag
 - **Automated Headless Agent Gates:**
   - **Footprint:** Split APK `<= 15 MB` per ABI; baseline seed `.pack <= 15 MB`.
   - **Headless Legacy AVD & PCAP:** Boot an API 26/27 AVD (`hw.ramSize=2048`) with `-tcpdump` host PCAP capture (assert 0 app-originated outbound packets in offline flows) and `adb shell dumpsys meminfo` (`<= 60 MB` idle RAM).
-  - **Accessibility & Visual QA:** Inspect `uiautomator dump` TalkBack hierarchies plus non-release debug/instrumentation RTL/light/dark screenshot checks (release builds enforce Activity-wide `FLAG_SECURE`, which blanks `adb screencap`).
+  - **Accessibility & Visual QA:** Inspect `uiautomator dump` TalkBack hierarchies plus non-release debug/instrumentation RTL (`ar`)/light/dark screenshot checks (release builds enforce Activity-wide `FLAG_SECURE`, which blanks `adb screencap`).
 - **Human Physical-Device Sign-Off Gate:** Re-verify P95 FTS5 latency (`<= 50 ms`), idle RAM (`<= 60 MB`), and visual/TalkBack usability on physical 2–3 GB RAM Android 8/9 hardware before milestone sign-off.
 
 ### 4.2 Human-Confirmation Stop Gates
 
 Pause and request explicit user approval before:
 
-1. Modifying any `tier_1_clinical` KB document, numeric constant, unit conversion factor, or clinical reference range.
+1. Implementing, modifying, or locking any `tier_1_clinical` / harm-reduction medical parameter, calculator formula, pharmacokinetic rate constant ($k_1, k_2, k_3, F/V_d$), ester molecular weight, unit conversion factor, sanity-alert bound, or clinical reference range (**must first present a Mathematical & Primary-Literature Provenance Dossier for human review**).
 2. Rotating, replacing, or adding compile-time pinned Ed25519 public keys.
-3. Adding crates to `Cargo.toml` outside the pre-approved Allowed Core Dependencies table in Section 3, adding Android manifest permissions, or modifying published `crates/compass-ffi/` FFI signatures.
+3. Adding crates to `Cargo.toml` outside the pre-approved Allowed Core Dependencies table in Section 3, adding Android manifest permissions, or modifying published `crates/sirkaf-ffi/` FFI signatures.
 4. Running destructive git commands, publishing release tags, or changing CI branch-protection / `CODEOWNERS` rules.
 
 ---
 
 ## 5. Known Repo Quirks & Post-Run Reflection
 
-Keep this section updated after complex sessions when non-obvious build, tokenizer, or platform quirks are discovered (and package repeatable multi-step workflows into reusable project skills when warranted):
+Keep this section updated after complex sessions when non-obvious build, tokenizer, numerical, or platform quirks are discovered (and package repeatable multi-step workflows into reusable project skills when warranted):
 
-- **UniFFI vs. `#![forbid(unsafe_code)]`:** Do not place `#![forbid(unsafe_code)]` in `crates/compass-ffi/src/lib.rs`; `uniffi::setup_scaffolding!()` emits `unsafe` glue that fails under `forbid`. Keep `forbid` strictly on the pure-logic crates.
+- **UniFFI vs. `#![forbid(unsafe_code)]`:** Do not place `#![forbid(unsafe_code)]` in `crates/sirkaf-ffi/src/lib.rs`; `uniffi::setup_scaffolding!()` emits `unsafe` glue that fails under `forbid`. Keep `forbid` strictly on the pure-logic crates.
 - **SQLite FTS5 `bm25()` Sign Convention:** FTS5 returns **negative** floats where more negative values indicate stronger matches. Evaluate abstention using query-length-normalized `|bm25()|` combined with minimum query-term coverage ratio.
-- **32-Bit `armeabi-v7a` TLS:** Use `rustls` with `ring` (no OpenSSL) and run dual-ABI NDK checks on every dependency update.
+- **32-Bit `armeabi-v7a` TLS:** Use `rustls` with `ring` (no OpenSSL or `aws-lc-rs`) and run dual-ABI NDK checks on every dependency update.
 - **Large-Diff Sanity Checks:** After multi-file runs spanning 10+ files, summarize boundary changes (or provide a concise architecture walkthrough) for human review before merging.
 - **Git SHA-256 Object Format (`extensions.objectformat=sha256`):** This repository uses 64-character SHA-256 Git OIDs. Never hardcode 40-character SHA-1 commit-hash regexes or introduce CI/build tools linking older `libgit2` versions lacking SHA-256 support.
-- **SQLite FTS5 `unicode61` Locale Limits & `1e-6` IDF Floor:** Built-in `unicode61 remove_diacritics 2` does not fold Turkish `I`/`ı` (`SAĞLIK` vs. `sağlık`, `Işık` vs. `ışık`), German `ß` -> `ss`, or non-Latin (Arabic) diacritics/alef-hamza/tatweel, and clamps BM25 IDF to `1e-6` whenever a term appears in `>= 50%` of corpus rows. Always pair FTS5 with shared pure-Rust locale pre-normalization on shadow columns and double-quoted literal `OR`-joined query tokenization.
+- **SQLite FTS5 `unicode61` Locale Limits (`tr`/`kmr`/`ckb`/`ar`) & `1e-6` IDF Floor:** Built-in `unicode61 remove_diacritics 2` does not fold Turkish `I`/`ı` (`SAĞLIK` vs. `sağlık`, `Işık` vs. `ışık`), Turkish-keyboard Kurmanji cross-typing (`tenduristı` vs. `Tenduristî`), German `ß` -> `ss`, or non-Latin Arabic/Sorani diacritics, alef-hamza, tatweel, or `ی`/`ێ`/`ک`/`ە` variants, and clamps BM25 IDF to `1e-6` whenever a term appears in `>= 50%` of corpus rows. Always pair FTS5 with shared pure-Rust locale pre-normalization on shadow columns and double-quoted literal `OR`-joined query tokenization.
+- **3-Compartment Bateman Confluent Cancellation:** When two pharmacokinetic rate constants are equal or nearly equal ($|k_i - k_j| \to 0$), naive partial-fraction Bateman formulas suffer IEEE-754 catastrophic cancellation or divide-by-zero (`NaN`). Always evaluate via confluent divided differences or the exact $3\times 3$ bidiagonal matrix exponential + `f64::exp_m1` closed-form steady-state geometric series, verified with `proptest` mass-conservation invariants.
 - **2026 Rust Crate Feature & Advisory Traps:** `serde_yaml` is officially deprecated (`RUSTSEC-2024-0320`; use `serde_norway`); `ureq 3.x` defaults to `aws-lc-rs` (must set `default-features = false` with `rustls-no-provider` + `ring`); `rusqlite 0.44+` defaults to `ffi-sqlite-wasm-rs` (must set `default-features = false, features = ["bundled"]`); allow `MPL-2.0` (`uniffi`) and `CDLA-Permissive-2.0` (`webpki-roots`) in `deny.toml`.
 - **Android UniFFI JNA `@aar`, R8 & 16 KB ELF Page Alignment:** Always depend on `net.java.dev.jna:jna:<version>@aar` (never desktop `jna.jar`), configure JNA/UniFFI R8 `-keep` rules when minification is enabled, and verify `0x4000` (16 KB) ELF segment alignment on `arm64-v8a` `.so` outputs under NDK r28+.
+- **LuaLaTeX `polyglossia` + Beamer `unicode-math` & Arabic/`mathtools`:** Always pass `professionalfonts` to `beamer` when using `unicode-math`, place `polyglossia` + `\arabicfont` after `fontspec` setup, and avoid Turkish `babel` active `=` shorthands which break `tikz`/`pgfplots`/`tabularray` key-value syntax. Under TeX Live 2026, `polyglossia`'s Arabic module loads `luabidi`, which breaks `mathtools`'s `align` (`\MH_let:NwN` undefined); keep `polyglossia` on `english` + `turkish` and render inline Arabic/Sorani RTL via native LuaHBTeX HarfBuzz (`\textdir TRT\arabicfont`, keeping ASCII `/` outside `\textarabic{...}`).
