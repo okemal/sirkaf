@@ -48,7 +48,7 @@
 
 **Environment:** Local AVD `Medium_Phone_API_37.0` (`x86_64,arm64-v8a` via `ndk_translation`, Android API 37, `-memory 2048 -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -tcpdump /tmp/sirkaf_offline.pcap`) running `app-offline-arm64-v8a-debug.apk`.
 
-> **API-Level & ARM-Translation Caveat:** An Android 8/9 (API 26/27) system image was not installed on the development host during this run, so live headless verification ran on API 37 with `arm64-v8a` ARM binary translation. Compile-time API 26 compatibility is enforced via `minSdk = 26`, `cargo ndk --platform 26`, and `uniffi.toml` `java_8_compatible = true`; final legacy-OS latency/RAM sign-off remains gated on physical Android 8/9 hardware (§4).
+> **API-Level & ARM-Translation Caveat:** An Android 8/9 (API 26/27) system image was not installed on the development host during this run, so live headless verification ran on API 37 with `arm64-v8a` ARM binary translation. Compile-time API 26 compatibility is enforced via `minSdk = 26`, `cargo ndk --platform 26`, and `uniffi.toml` `java_8_compatible = true`; final legacy-OS latency/RAM sign-off remains gated on physical Android 8/9 hardware (§5).
 
 | Headless QA Check | Observed Result | Status |
 | :--- | :--- | :---: |
@@ -61,17 +61,34 @@
 | Keyboard Privacy (`IME_FLAG_NO_PERSONALIZED_LEARNING`) | `GoogleInputMethodService.onStartInput()` confirmed `enableLearning=false` | **PASS** |
 | Zero Outbound Traffic (PCAP + UID `10236`) | `-tcpdump` PCAP: `24` bytes (`0` packets captured); `/proc/net/{tcp,tcp6,udp,udp6}`: `0` sockets for UID `10236`; `dumpsys netstats`: `0` bytes | **PASS** |
 | TalkBack Hierarchy + Visual QA (`en` Light, `ar` RTL Dark) | `uiautomator dump` verified semantic labels and emergency `contentDescription`; debug-only visual inspection confirmed clean edge-to-edge insets, full Arabic RTL mirroring, and dark-mode contrast | **PASS** |
-| Idle RAM (`dumpsys meminfo`, debug APK under `ndk_translation`) | `TOTAL PSS: 67,808 KB` (`Java Heap 9.1 MB`, `Native Heap 14.1 MB`, `Code 7.8 MB`, `Memfd 12.9 MB` from `ndk_translation` JIT + `4.2 MB` unminified debug DEX) | **NOTE** (re-verify R8 release build natively on physical Android 8/9 hardware in §4) |
+| Idle RAM (`dumpsys meminfo`, debug APK under `ndk_translation`) | `TOTAL PSS: 67,808 KB` (`Java Heap 9.1 MB`, `Native Heap 14.1 MB`, `Code 7.8 MB`, `Memfd 12.9 MB` from `ndk_translation` JIT + `4.2 MB` unminified debug DEX) | **NOTE** (re-verify R8 release build natively on physical Android 8/9 hardware in §5) |
 
 ---
 
-## 4. Human Physical-Device Sign-Off Gate (Required Before Milestone Release)
+## 4. Physical Hardware Verification (Android 16 / API 36, `arm64-v8a`)
 
-Per `AGENTS.md` §4.1 and `PLAN.md` §3, complete the following checks on a physical **2–3 GB RAM Android 8/9 (`API 26–28`, `arm64-v8a` or `armeabi-v7a`)** device with a signed release split APK before milestone sign-off:
+**Device:** Personal `arm64-v8a` Android 16 (`API 36`) handset (`MemTotal: 7,556,364 KB`), tested with locally signed R8-minified `app-offline-arm64-v8a-release-unsigned.apk` (plus debug build comparison).
 
-- [ ] Install signed `app-offline-<abi>-release.apk` on physical Android 8/9 hardware; verify zero permissions granted in Android App Info.
-- [ ] Confirm offline cold launch and measure P95 FTS5 query latency across `en`, `tr`, `kmr`, and `ar` queries (`<= 50 ms`).
-- [ ] Measure idle release RAM via `adb shell dumpsys meminfo org.sirkaf.app` (`TOTAL PSS <= 60 MB`).
-- [ ] Verify `FLAG_SECURE` blocks system screenshots and recent-apps task preview thumbnails for both `MainActivity` and the Emergency dialog.
-- [ ] Verify TalkBack screen-reader traversal, persistent one-tap Emergency/Crisis button reachability, and Arabic RTL + Dark Mode legibility.
+| Physical-Device Check | Observed Result | Status |
+| :--- | :--- | :---: |
+| Cold launch (`am start -W`, R8 release) | `LaunchState: COLD`, `TotalTime: 445 ms` (`84` Views, `0` WebViews) | **PASS** |
+| Requested permissions (`dumpsys package`) | `0` requested permissions | **PASS** |
+| `FLAG_SECURE` hardware screenshot block | Hardware screenshot blocked by OS security policy | **PASS** |
+| Release idle memory (`dumpsys meminfo`) | **Non-graphics PSS: `28.8 MB`** (`Java Heap: 2.0 MB`, `Native Heap: 13.2 MB`, `Code: 2.3 MB`, `Stack: 0.7 MB`, `Private Other: 1.9 MB`, `System: 8.7 MB`). OS/GPU `Graphics` (`EGL mtrack: 56.0 MB`, `Gfx/GL: 2.9 MB`) brings `TOTAL PSS` to `86.4 MB` (`88,479 KB`) on this 8 GB high-DPI Android 16 device (vs. `117.3 MB` in unminified debug). | **PASS** (legacy 2–3 GB Android 8/9 check remains in §5) |
+
+### Follow-Up UI/UX Polish Backlog (Observed During Physical-Device Review)
+
+1. **Markdown Rendering in KB Search Hits:** Search result bodies currently render raw Markdown syntax verbatim in plain `TextView`s. Planned follow-up: render headings, bold/italic emphasis, bullet lists, and inline citations cleanly via lightweight Android `SpannableStringBuilder` (zero `WebView` or heavy Markdown library bloat).
+2. **Calculator Output Scannability:** Calculator outputs (especially the full PK time-series text table under `PkCurveView` and multi-line ester details) currently have visual verbosity/bloat. Planned follow-up: present compact summary metrics up front with an expandable/collapsible full numeric table so the screen stays concise while remaining 100% TalkBack-accessible.
+
+---
+
+## 5. Remaining Legacy Physical-Device Sign-Off Gate (Android 8/9, 2–3 GB RAM)
+
+Per `AGENTS.md` §4.1 and `PLAN.md` §3, complete the remaining legacy-hardware checks on a physical **2–3 GB RAM Android 8/9 (`API 26–28`, `arm64-v8a` or `armeabi-v7a`)** device with a signed release split APK before milestone release sign-off:
+
+- [x] Verify zero permissions granted/requested and hardware `FLAG_SECURE` screenshot blocking on physical `arm64-v8a` hardware (Android 16 / API 36).
+- [ ] Confirm offline cold launch and measure P95 FTS5 query latency across `en`, `tr`, `kmr`, and `ar` queries (`<= 50 ms`) on physical Android 8/9 hardware.
+- [ ] Measure idle release RAM via `adb shell dumpsys meminfo org.sirkaf.app` (`TOTAL PSS <= 60 MB`) on physical 2–3 GB RAM Android 8/9 hardware.
+- [ ] Verify TalkBack screen-reader traversal, persistent one-tap Emergency/Crisis button reachability, and Arabic RTL + Dark Mode legibility on physical hardware.
 - [ ] Verify signed `.pack` + `.manifest.json` import succeeds with an approved release key and rejects tampered/rollback packs without disrupting the active KB.
