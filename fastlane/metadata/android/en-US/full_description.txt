@@ -1,0 +1,12 @@
+Sirkaf ("home / safe shelter" in Lubunca) is an open-source (GPL-3.0), offline-first, zero-cloud, non-diagnostic mobile reference platform for cryptographically verified transgender healthcare standards, deterministic harm-reduction pharmacology calculators, and statutory legal gender-recognition procedures.
+
+Built in memory-safe Rust + native Kotlin for legacy Android hardware (Android 8.0+ / minSdk 26, arm64-v8a & armeabi-v7a):
+
+• Offline Multilingual Knowledge Search: Full-text search across English (en), Turkish (tr), Kurmanji Kurdish (kmr / Sorani folding), and Arabic (ar RTL) with explicit staleness/clock-skew warnings and Ed25519 + SHA-256 anti-rollback pack verification.
+• Deterministic Calculators (Non-Diagnostic): Clinical lab SI unit converter (13 analytes, exact IUPAC 2021 constants), syringe draw-volume / hub dead-space / ester molecular-weight calculator with 10x decimal-error guards, and educational 3-compartment estradiol PK population curves with variability bands.
+• Privacy & Operational Security: Zero analytics, zero telemetry, zero on-disk user history (Zero-PHI), Activity & Dialog FLAG_SECURE screenshot blocking, and IME_FLAG_NO_PERSONALIZED_LEARNING keyboard privacy.
+• Two Flavors:
+  - offline: Declares ZERO Android permissions (no INTERNET permission; networking compiled out).
+  - standard: Adds optional, disabled-by-default HTTPS extractive AI summaries behind an explicit network-boundary consent dialog and fail-closed citation/numeric verifier.
+
+Educational harm-reduction reference only. Not a diagnosis, prescription, or substitute for a qualified clinician.

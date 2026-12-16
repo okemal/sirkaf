@@ -18,6 +18,9 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 ## [Unreleased]
 
 ### Added
+- **Phase 5 — Security Audit, Adversarial QA & Alpha Release Readiness:**
+  - Added 125-case declarative adversarial safety/clinical/PK/emergency/verifier fixture (`tests/fixtures/adversarial_vectors.json`) and executable integration suite (`crates/sirkaf-core/tests/phase5_adversarial_100.rs`), achieving 100% pass rate across both `offline` and `rag-https` builds.
+  - Added F-Droid Fastlane metadata (`fastlane/metadata/android/en-US/`), reproducible split APK signing & Obtainium release guide (`docs/release-signing-and-obtainium.md`), and the pre-release Phase 5 Security Audit & Master Alpha Acceptance Scorecard (`docs/phase5-alpha-audit.md`).
 - **Community Governance & Transparency:**
   - Added [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) with strict zero-tolerance prohibitions against transphobia, misgendering/deadnaming, homophobia, queerphobia, racism, xenophobia, sexism, ableism, harassment, doxxing, and grey-market sourcing/prescribing.
   - Added [CONTRIBUTING.md](CONTRIBUTING.md) documenting contributor workflow, honest AI-assistance disclosure expectations, clinical/legal provenance rules, verification harnesses, and private security vulnerability reporting.
@@ -33,7 +36,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - **Android Calculator Outputs:** Styled Lab Converter, Syringe Volume, and 3-Compartment PK results inside clean tinted result boxes with trailing-zero-free compact decimals (`formatCompactDecimal`), bold headline values, Peak/Trough/Mean PK summary cards, and a collapsed-by-default expandable PK data table (`Show data points (13)` / `Hide data points`) preserving TalkBack accessibility.
 
 ### Planned
-- Phase 5: Comprehensive adversarial security/clinical audit (100+ cases), legacy physical Android 8/9 sign-off, and reproducible signed split APK release (`offline` and `standard` flavors).
+- Post-Alpha / Beta: Physical legacy Android 8/9 hardware benchmark sign-off, signed GitHub Release (`v0.1.0-alpha.1` + `offline`/`standard` split APKs), testosterone ester clinical PK fit verification, expanded jurisdictions/languages, and SwiftUI iOS shell via existing UniFFI bindings.
 
 ---
 
