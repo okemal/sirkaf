@@ -66,9 +66,8 @@ We understand that much of the Free and Open Source Software (FOSS) community ho
    # and seed.pack digest parity
    ./scripts/verify-android.sh
 
-   # If editing LaTeX specification or Beamer presentation slides:
+   # If editing the LaTeX technical specification:
    (cd project_proposal && make check && make distclean)
-   (cd presentation && make check && make distclean)
    ```
 
 5. **Open a Pull Request against `main`:**

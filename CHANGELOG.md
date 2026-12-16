@@ -35,6 +35,9 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 - **Android KB Search Cards:** Added a zero-dependency pure-Kotlin Markdown parser and Android `SpannableStringBuilder` renderer (`MarkdownFormatter.kt`) so KB search results render headings, nested bullet/numbered lists, bold/italic emphasis, inline code, links, and muted disclaimers cleanly without raw Markdown syntax or `WebView` overhead; replaced raw snake_case metadata headers (`tier_1_clinical`, `verbatim_open`) with compact localized labels.
 - **Android Calculator Outputs:** Styled Lab Converter, Syringe Volume, and 3-Compartment PK results inside clean tinted result boxes with trailing-zero-free compact decimals (`formatCompactDecimal`), bold headline values, Peak/Trough/Mean PK summary cards, and a collapsed-by-default expandable PK data table (`Show data points (13)` / `Hide data points`) preserving TalkBack accessibility.
 
+### Removed
+- Removed the course-specific `presentation/` Beamer deck and speaker notes from the repository so the project tree stays focused on Sirkaf's software, verification suites, and technical specification.
+
 ### Planned
 - Post-Alpha / Beta: Physical legacy Android 8/9 hardware benchmark sign-off, signed GitHub Release (`v0.1.0-alpha.1` + `offline`/`standard` split APKs), testosterone ester clinical PK fit verification, expanded jurisdictions/languages, and SwiftUI iOS shell via existing UniFFI bindings.
 

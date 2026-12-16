@@ -42,7 +42,6 @@ In the interest of complete transparency with the Free and Open Source Software 
 - [fastlane/metadata/android/](fastlane/metadata/android/) — F-Droid & Obtainium store metadata.
 - [scripts/verify.sh](scripts/verify.sh), [scripts/verify-android.sh](scripts/verify-android.sh) & [.github/workflows/ci.yml](.github/workflows/ci.yml) — Closed-loop verification harnesses (`fmt`, `test`, `proptest`, `clippy -D warnings`, `cargo deny`, `cargo audit`, dual-ABI `arm64-v8a`/`armeabi-v7a` NDK build, dual-flavor Android `offline`/`standard` APK/permission/Zero-PHI checks, and 16 KB ELF alignment audit).
 - [project_proposal/](project_proposal/) — Swiss-engineering LuaLaTeX Alpha Technical Specification (`sirkafreport.cls`, IEEE `biblatex`, `polyglossia`, `TikZ`/`PGFPlots`).
-- [presentation/](presentation/) — Matching 16:9 LuaLaTeX Beamer presentation deck (`sirkafbeamer.sty`) + bilingual English/Turkish [SPEAKER_NOTES.md](presentation/SPEAKER_NOTES.md).
 - [LICENSE](LICENSE) — GNU General Public License v3.0.
 
 ## Running Verification Gates
@@ -55,19 +54,16 @@ In the interest of complete transparency with the Free and Open Source Software 
 ./scripts/verify-android.sh
 ```
 
-## Building the Specification Report & Presentation Slides
+## Building the Technical Specification Report
 
 Requires TeX Live 2024–2026 with `lualatex`, `biber`, `latexmk`, and `STIX Two` / `IBM Plex` / `Noto Sans Arabic` fonts:
 
 ```bash
 # Technical Specification Report (outputs project_proposal/main.pdf)
 cd project_proposal && make check
-
-# 16:9 Beamer Presentation Deck (outputs presentation/main.pdf)
-cd presentation && make check
 ```
 
-Run `make distclean` inside either directory to remove generated build files and PDFs.
+Run `make distclean` inside `project_proposal/` to remove generated build files and PDFs.
 
 ## Development Workflow
 
