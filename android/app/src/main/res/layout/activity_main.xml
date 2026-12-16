@@ -1,0 +1,704 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/sirkaf_background"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:id="@+id/content_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:padding="14dp">
+
+        <LinearLayout
+            android:id="@+id/content_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:textAlignment="viewStart"
+                android:id="@+id/text_app_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textColor="@color/sirkaf_on_surface"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:textAlignment="viewStart"
+                android:id="@+id/text_app_tagline"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/app_tagline"
+                android:textColor="@color/sirkaf_accent"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:textAlignment="viewStart"
+                android:id="@+id/text_disclaimer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="16dp"
+                android:lineSpacingExtra="2dp"
+                android:text="@string/disclaimer_main"
+                android:textColor="@color/sirkaf_on_surface_muted"
+                android:textSize="13sp" />
+
+            <!-- Search -->
+            <LinearLayout
+                android:id="@+id/section_search"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/section_search"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <EditText
+                    android:textAlignment="viewStart"
+                    android:id="@+id/input_query"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:hint="@string/search_hint"
+                    android:imeOptions="actionSearch|flagNoPersonalizedLearning"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textColorHint="@color/sirkaf_on_surface_muted" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingStart="0dp"
+                        android:paddingEnd="6dp">
+
+                        <TextView
+                            android:textAlignment="viewStart"
+                            android:id="@+id/label_jurisdiction"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:labelFor="@+id/spinner_jurisdiction"
+                            android:text="@string/filter_jurisdiction_label"
+                            android:textColor="@color/sirkaf_on_surface"
+                            android:textSize="13sp" />
+
+                        <Spinner
+                            android:id="@+id/spinner_jurisdiction"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:minHeight="48dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="0dp">
+
+                        <TextView
+                            android:textAlignment="viewStart"
+                            android:id="@+id/label_language"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:labelFor="@+id/spinner_language"
+                            android:text="@string/filter_language_label"
+                            android:textColor="@color/sirkaf_on_surface"
+                            android:textSize="13sp" />
+
+                        <Spinner
+                            android:id="@+id/spinner_language"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:minHeight="48dp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/button_search"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:minHeight="48dp"
+                    android:text="@string/button_search" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:id="@+id/text_search_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:textColor="@color/sirkaf_on_surface_muted"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:id="@+id/search_results_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- Calculators -->
+            <TextView
+                android:textAlignment="viewStart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="2dp"
+                android:text="@string/section_calculators"
+                android:textColor="@color/sirkaf_on_surface"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:textAlignment="viewStart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:lineSpacingExtra="2dp"
+                android:text="@string/calculators_disclaimer"
+                android:textColor="@color/sirkaf_amber_fg"
+                android:textSize="13sp" />
+
+            <!-- Lab converter -->
+            <LinearLayout
+                android:id="@+id/section_lab"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/section_lab"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:labelFor="@+id/spinner_lab_analyte"
+                    android:text="@string/label_lab_analyte"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="13sp" />
+
+                <Spinner
+                    android:id="@+id/spinner_lab_analyte"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:minHeight="48dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingStart="0dp"
+                        android:paddingEnd="6dp">
+
+                        <TextView
+                            android:textAlignment="viewStart"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:labelFor="@+id/spinner_lab_from"
+                            android:text="@string/label_lab_from"
+                            android:textColor="@color/sirkaf_on_surface"
+                            android:textSize="13sp" />
+
+                        <Spinner
+                            android:id="@+id/spinner_lab_from"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:minHeight="48dp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="0dp">
+
+                        <TextView
+                            android:textAlignment="viewStart"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:labelFor="@+id/spinner_lab_to"
+                            android:text="@string/label_lab_to"
+                            android:textColor="@color/sirkaf_on_surface"
+                            android:textSize="13sp" />
+
+                        <Spinner
+                            android:id="@+id/spinner_lab_to"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:minHeight="48dp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:labelFor="@+id/input_lab_value"
+                    android:text="@string/label_lab_value"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:textAlignment="viewStart"
+                    android:id="@+id/input_lab_value"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/hint_lab_value"
+                    android:imeOptions="flagNoPersonalizedLearning"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal|numberSigned"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textColorHint="@color/sirkaf_on_surface_muted" />
+
+                <Button
+                    android:id="@+id/button_lab_convert"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:minHeight="48dp"
+                    android:text="@string/button_convert" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:id="@+id/text_lab_result"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="15sp" />
+            </LinearLayout>
+
+            <!-- Volume calculator -->
+            <LinearLayout
+                android:id="@+id/section_volume"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/section_volume"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:labelFor="@+id/input_dose_mg"
+                    android:text="@string/label_dose_mg"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:textAlignment="viewStart"
+                    android:id="@+id/input_dose_mg"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/hint_dose_mg"
+                    android:imeOptions="flagNoPersonalizedLearning"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal|numberSigned"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textColorHint="@color/sirkaf_on_surface_muted" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:labelFor="@+id/input_concentration_mg_ml"
+                    android:text="@string/label_concentration"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:textAlignment="viewStart"
+                    android:id="@+id/input_concentration_mg_ml"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/hint_concentration"
+                    android:imeOptions="flagNoPersonalizedLearning"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal|numberSigned"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textColorHint="@color/sirkaf_on_surface_muted" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:labelFor="@+id/spinner_dead_space"
+                    android:text="@string/label_dead_space"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="13sp" />
+
+                <Spinner
+                    android:id="@+id/spinner_dead_space"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:minHeight="48dp" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:labelFor="@+id/spinner_ester"
+                    android:text="@string/label_ester"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="13sp" />
+
+                <Spinner
+                    android:id="@+id/spinner_ester"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:minHeight="48dp" />
+
+                <Button
+                    android:id="@+id/button_volume"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:minHeight="48dp"
+                    android:text="@string/button_volume" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:id="@+id/text_volume_result"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:id="@+id/text_volume_alert"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_amber_banner"
+                    android:padding="10dp"
+                    android:textColor="@color/sirkaf_amber_fg"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- PK curve -->
+            <LinearLayout
+                android:id="@+id/section_pk"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/section_pk"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="@string/pk_disclaimer"
+                    android:textColor="@color/sirkaf_on_surface_muted"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:labelFor="@+id/spinner_pk_preset"
+                    android:text="@string/label_pk_preset"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="13sp" />
+
+                <Spinner
+                    android:id="@+id/spinner_pk_preset"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:minHeight="48dp" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:labelFor="@+id/input_pk_dose_mg"
+                    android:text="@string/label_pk_dose"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:textAlignment="viewStart"
+                    android:id="@+id/input_pk_dose_mg"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/hint_dose_mg"
+                    android:imeOptions="flagNoPersonalizedLearning"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal|numberSigned"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textColorHint="@color/sirkaf_on_surface_muted" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:labelFor="@+id/input_pk_interval_days"
+                    android:text="@string/label_pk_interval"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:textAlignment="viewStart"
+                    android:id="@+id/input_pk_interval_days"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/hint_pk_interval"
+                    android:imeOptions="flagNoPersonalizedLearning"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal|numberSigned"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textColorHint="@color/sirkaf_on_surface_muted" />
+
+                <CheckBox
+                    android:id="@+id/checkbox_pk_steady_state"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:minHeight="48dp"
+                    android:saveEnabled="false"
+                    android:text="@string/label_pk_steady_state"
+                    android:textColor="@color/sirkaf_on_surface" />
+
+                <Button
+                    android:id="@+id/button_pk"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:minHeight="48dp"
+                    android:text="@string/button_pk" />
+
+                <org.sirkaf.app.PkCurveView
+                    android:id="@+id/view_pk_curve"
+                    android:layout_width="match_parent"
+                    android:layout_height="200dp"
+                    android:layout_marginTop="10dp"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:id="@+id/text_pk_result"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:fontFamily="monospace"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <!-- Pack import -->
+            <LinearLayout
+                android:id="@+id/section_pack"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/section_pack"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:id="@+id/text_pack_info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="@string/pack_loading"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/button_pick_pack"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:minHeight="48dp"
+                    android:text="@string/button_pick_pack" />
+
+                <Button
+                    android:id="@+id/button_pick_manifest"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:minHeight="48dp"
+                    android:text="@string/button_pick_manifest" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:id="@+id/text_import_files"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="@string/import_files_none"
+                    android:textColor="@color/sirkaf_on_surface_muted"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/button_import_pack"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:minHeight="48dp"
+                    android:text="@string/button_import_pack" />
+
+                <TextView
+                    android:textAlignment="viewStart"
+                    android:id="@+id/text_import_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/emergency_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/sirkaf_surface"
+        android:elevation="8dp"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <Button
+            android:id="@+id/button_emergency"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="@color/sirkaf_emergency"
+            android:contentDescription="@string/emergency_button_content_description"
+            android:minHeight="50dp"
+            android:text="@string/emergency_button"
+            android:textColor="@color/sirkaf_emergency_on"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+</LinearLayout>

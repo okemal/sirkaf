@@ -5,14 +5,19 @@ plugins {
 }
 
 val repoRoot = rootProject.projectDir.parentFile
-val kbVerifyingKeyHex = providers.gradleProperty("sirkaf.kb.verifyingKeyHex").orElse("").get()
+val kbVerifyingKeyHex = providers.gradleProperty("sirkaf.kb.verifyingKeyHex")
+    .orElse("")
+    .get()
+    .trim()
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
 
 val generatedJniLibsDir = layout.buildDirectory.dir("generated/jniLibs")
 val generatedAssetsDir = layout.buildDirectory.dir("generated/assets")
 
 val buildRustNativeLibs = tasks.register<Exec>("buildRustNativeLibs") {
     group = "sirkaf"
-    description = "Build dual-ABI sirkaf-ffi native libraries without rag-https (minSdk 26)."
+    description = "Build dual-ABI sirkaf-ffi native libraries with the offline feature set (minSdk 26)."
     workingDir = repoRoot
     commandLine(
         "cargo", "ndk",
@@ -104,6 +109,17 @@ android {
         }
     }
 
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+        }
+    }
+
     buildFeatures {
         buildConfig = true
     }
@@ -136,5 +152,6 @@ android {
 
 dependencies {
     implementation("net.java.dev.jna:jna:5.19.1@aar")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     testImplementation("junit:junit:4.13.2")
 }

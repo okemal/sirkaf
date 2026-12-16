@@ -5,13 +5,11 @@
     <color name="sirkaf_on_surface">#FF1E1B18</color>
     <color name="sirkaf_on_surface_muted">#FF5C554D</color>
     <color name="sirkaf_accent">#FF006A6A</color>
-    <color name="sirkaf_accent_on">#FFFFFFFF</color>
     <color name="sirkaf_border">#FFD8D1C7</color>
     <color name="sirkaf_amber_bg">#FFFFF1CC</color>
     <color name="sirkaf_amber_fg">#FF6B4300</color>
     <color name="sirkaf_amber_border">#FFD9A400</color>
-    <color name="sirkaf_error">#FFB3261E</color>
-    <color name="sirkaf_error_bg">#FFFFE4E1</color>
     <color name="sirkaf_emergency">#FFB3261E</color>
     <color name="sirkaf_emergency_on">#FFFFFFFF</color>
+    <color name="ic_launcher_background">#0F766E</color>
 </resources>

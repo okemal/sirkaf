@@ -1,0 +1,12 @@
+[bindings.kotlin]
+# Sirkaf supports Android 8.0 (API 26). Use UniFFI's Java 8 / JNA-only
+# object cleaner and volatile reachability workaround instead of
+# java.lang.ref.Cleaner (API 33) and Reference.reachabilityFence (API 28).
+java_8_compatible = true
+package_name = "uniffi.sirkaf"
+
+# Allows `uniffi-bindgen generate --config crates/sirkaf-ffi/uniffi.toml`
+# (without the `cargo-metadata` feature) to resolve this crate's root and
+# reload the `[bindings.kotlin]` table above.
+[crate-roots]
+sirkaf_ffi = "."

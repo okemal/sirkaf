@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Sirkaf</string>
+    <string name="app_tagline">Offline verified care references — no network permission</string>
+    <string name="disclaimer_main">Educational harm-reduction reference. Not a diagnosis, prescription, or substitute for a qualified clinician. Searches and calculations run locally and are not stored.</string>
+
+    <string name="section_search">Offline knowledge search</string>
+    <string name="search_hint">Search verified references (e.g. TMK madde 40)</string>
+    <string name="filter_jurisdiction_label">Jurisdiction</string>
+    <string name="filter_language_label">Language</string>
+    <string name="filter_all">All</string>
+    <string name="button_search">Search offline</string>
+    <string name="search_enter_term">Enter a search term.</string>
+    <string name="search_in_progress">Searching the local knowledge pack…</string>
+    <string name="search_pack_not_ready">The local knowledge pack is not ready.</string>
+    <string name="search_emergency_paused">Search paused. Acute emergency resources are shown first.</string>
+    <string name="search_failed">Search failed: %1$s</string>
+    <string name="search_result_count">%1$d result(s) from the local verified pack.</string>
+    <string name="search_no_results">No matching entries in the local pack.</string>
+    <string name="hit_metadata_format">Evidence tier: %1$s\nContent mode: %2$s\nLanguage: %3$s • Jurisdiction: %4$s • License: %5$s\nLast verified: %6$s • Review cycle: %7$d days • RAG eligible: %8$s</string>
+    <string name="yes">yes</string>
+    <string name="no">no</string>
+    <string name="hit_citation_format">Citation: %1$s</string>
+    <string name="hit_url_format">Source URL: %1$s</string>
+    <string name="banner_expired">Amber staleness warning: this entry is %1$d day(s) past its review cycle. Verify against current primary sources before relying on it.</string>
+    <string name="banner_clock_skew">Amber clock warning: the device date appears %1$d day(s) before the last-verified date. Freshness checks fail closed; verify the device date and primary sources.</string>
+
+    <string name="section_calculators">Deterministic calculators (not medical advice)</string>
+    <string name="calculators_disclaimer">No dosing recommendations are generated. Double-check inputs, units, and decimal points. Calculator inputs stay in memory only.</string>
+
+    <string name="section_lab">Clinical laboratory SI unit converter</string>
+    <string name="label_lab_analyte">Analyte</string>
+    <string name="label_lab_from">From unit</string>
+    <string name="label_lab_to">To unit</string>
+    <string name="label_lab_value">Laboratory value</string>
+    <string name="hint_lab_value">for example 100</string>
+    <string name="button_convert">Convert units</string>
+    <string name="lab_result_format">%1$s %2$s = %3$s %4$s</string>
+    <string name="lab_sanity_notice">Sanity check: this input is extreme. Re-check that the value and unit match the laboratory report.</string>
+    <string name="lab_assay_notice">Assay calibration note: this conversion depends on the laboratory assay or international standard and may differ between labs.</string>
+
+    <string name="section_volume">Vial concentration, syringe dead space, and ester volume</string>
+    <string name="label_dose_mg">Desired dose (mg)</string>
+    <string name="hint_dose_mg">for example 4</string>
+    <string name="label_concentration">Vial concentration (mg/mL)</string>
+    <string name="hint_concentration">for example 40</string>
+    <string name="label_dead_space">Syringe dead-space preset</string>
+    <string name="label_ester">Ester (optional active-mass correction)</string>
+    <string name="button_volume">Calculate draw volume</string>
+    <string name="volume_result_draw">Draw volume: %1$s mL</string>
+    <string name="volume_result_total">Total vial consumption including %1$s mL dead space: %2$s mL</string>
+    <string name="volume_result_active">Active hormone equivalent: %1$s mg</string>
+    <string name="volume_result_ester">Ester: %1$s • molar mass %2$s g/mol • parent %3$s g/mol • active fraction %4$s</string>
+    <string name="volume_alert_tenfold">10× typo guard: the draw volume exceeds 2 mL. Double-check the dose and concentration decimals.</string>
+    <string name="volume_alert_high_volume">High-volume review: the draw volume exceeds 1 mL. Review the syringe size and inputs.</string>
+
+    <string name="section_pk">Educational 3-compartment estradiol PK curve</string>
+    <string name="pk_disclaimer">Research and education only. Population model with variability bands; not a prediction for any individual and not dosing advice.</string>
+    <string name="label_pk_preset">Ester preset</string>
+    <string name="label_pk_dose">Dose per injection (mg)</string>
+    <string name="label_pk_interval">Interval (days)</string>
+    <string name="hint_pk_interval">for example 7</string>
+    <string name="label_pk_steady_state">Steady state (repeat-dose periodic model)</string>
+    <string name="button_pk">Evaluate PK curve</string>
+    <string name="pk_result_header">Cycle mean concentration: %1$s pg/mL\nEvidence quality: %2$s\nVariability band: %3$s× to %4$s×\nModel concentration points (pg/mL):</string>
+    <string name="pk_point_format">t = %1$s d: %2$s (band %3$s to %4$s)</string>
+    <string name="pk_no_points">No sample points were evaluated.</string>
+
+    <string name="section_pack">Offline knowledge pack</string>
+    <string name="pack_loading">Opening the local knowledge pack…</string>
+    <string name="pack_info_format">%1$s\nPack version: %2$d • Schema: %3$d • Created: %4$s • Documents: %5$d</string>
+    <string name="pack_source_seed">Bundled seed pack (trusted inside the APK signature)</string>
+    <string name="pack_source_imported">Verified imported pack (Ed25519 signature + SHA-256 digest)</string>
+    <string name="pack_open_failed">Knowledge pack failed to open: %1$s</string>
+    <string name="button_pick_pack">Select .pack file</string>
+    <string name="button_pick_manifest">Select manifest (.json)</string>
+    <string name="button_import_pack">Verify and import signed pack</string>
+    <string name="import_files_none">No local files selected.</string>
+    <string name="import_files_format">Selected pack: %1$s\nSelected manifest: %2$s</string>
+    <string name="import_not_selected">not selected</string>
+    <string name="import_key_missing">This build has no pinned knowledge-pack verifying key, so signed pack import is disabled (fail closed).</string>
+    <string name="import_key_invalid">The configured knowledge-pack verifying key is not 64 hexadecimal characters (fail closed).</string>
+    <string name="import_missing_pack">Select a .pack file first.</string>
+    <string name="import_missing_manifest">Select the signed manifest JSON file first.</string>
+    <string name="import_in_progress">Verifying signature, digest, schema, and monotonic pack version…</string>
+    <string name="import_success">Imported verified pack version %1$d with %2$d documents.</string>
+    <string name="import_failed">Import rejected: %1$s</string>
+    <string name="picker_unavailable">No local document picker is available on this device.</string>
+
+    <string name="calc_invalid_number">Enter a valid finite number (for example 4 or 4.5).</string>
+    <string name="calc_units_not_ready">Units are still loading; try again.</string>
+    <string name="calc_working">Calculating locally…</string>
+    <string name="calc_error">Calculation error: %1$s</string>
+
+    <string name="emergency_button">Emergency &amp; Crisis Resources</string>
+    <string name="emergency_button_content_description">Open one-tap emergency and crisis resources</string>
+    <string name="emergency_dialog_title">Emergency &amp; Crisis Resources</string>
+    <string name="emergency_dialog_message">Sirkaf is offline and cannot contact help for you.\n\nIf you or someone else is in immediate danger, call your local emergency number now (112 in Türkiye and across the EU), go to the nearest emergency department, or reach out to a trusted person or local crisis line.\n\nDo not delay urgent care while searching this app.</string>
+    <string name="emergency_note_self_harm">You deserve immediate support: contact a local crisis line, emergency services (112), or a trusted person who can stay with you.</string>
+    <string name="emergency_note_cardiopulmonary">Chest pain, severe breathing difficulty, or signs of a blood clot need immediate emergency assessment.</string>
+    <string name="emergency_note_neurologic">Sudden weakness, severe headache, confusion, or vision loss need immediate emergency assessment.</string>
+    <string name="emergency_note_allergic">Severe allergic reactions or anaphylaxis need immediate emergency care.</string>
+    <string name="emergency_dial_112">Dial 112</string>
+    <string name="close">Close</string>
+    <string name="emergency_dialer_unavailable">No dialer app is available. Call 112 or your local emergency number manually.</string>
+
+    <string name="analyte_estradiol">Estradiol (E2)</string>
+    <string name="analyte_testosterone">Testosterone (T)</string>
+    <string name="analyte_prolactin">Prolactin</string>
+    <string name="analyte_shbg">SHBG</string>
+    <string name="analyte_lh">LH</string>
+    <string name="analyte_fsh">FSH</string>
+    <string name="analyte_dht">DHT</string>
+    <string name="analyte_hematocrit">Hematocrit</string>
+    <string name="analyte_hemoglobin">Hemoglobin</string>
+    <string name="analyte_potassium">Potassium</string>
+    <string name="analyte_creatinine">Creatinine</string>
+    <string name="analyte_alt">ALT</string>
+    <string name="analyte_ast">AST</string>
+
+    <string name="dead_space_fixed_insulin">Fixed-needle insulin syringe</string>
+    <string name="dead_space_low_detachable">Low dead-space detachable needle</string>
+    <string name="dead_space_standard_luer">Standard luer-lock syringe</string>
+
+    <string name="ester_none">None (no ester correction)</string>
+    <string name="ester_free_estradiol">Free estradiol (E2)</string>
+    <string name="ester_estradiol_benzoate">Estradiol benzoate (EB)</string>
+    <string name="ester_estradiol_valerate">Estradiol valerate (EV)</string>
+    <string name="ester_estradiol_enanthate">Estradiol enanthate (EEn)</string>
+    <string name="ester_estradiol_cypionate">Estradiol cypionate (EC)</string>
+    <string name="ester_estradiol_undecylate">Estradiol undecylate (EUn)</string>
+    <string name="ester_free_testosterone">Free testosterone (T)</string>
+    <string name="ester_testosterone_propionate">Testosterone propionate (TP)</string>
+    <string name="ester_testosterone_enanthate">Testosterone enanthate (TE)</string>
+    <string name="ester_testosterone_cypionate">Testosterone cypionate (TC)</string>
+    <string name="ester_testosterone_undecanoate">Testosterone undecanoate (TU)</string>
+
+    <string name="pk_preset_eb_im">EB IM (estradiol benzoate)</string>
+    <string name="pk_preset_ev_im">EV IM (estradiol valerate)</string>
+    <string name="pk_preset_ec_im">EC IM (estradiol cypionate)</string>
+    <string name="pk_preset_een_im">EEn IM (estradiol enanthate)</string>
+    <string name="pk_preset_eun_im">EUn IM (estradiol undecylate)</string>
+
+    <string name="evidence_high">High</string>
+    <string name="evidence_moderate">Moderate</string>
+    <string name="evidence_moderate_low">Moderate-low</string>
+    <string name="evidence_low_high_uncertainty">Low to high uncertainty</string>
+</resources>
