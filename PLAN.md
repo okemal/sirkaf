@@ -1,18 +1,18 @@
 # PLAN.md — Sirkaf (Alpha) Agentic Execution Plan
 
 > **Schedule Model:** Dependency-ordered, gate-driven phases (schedule-independent). Assign calendar dates externally without altering phase entry/exit invariants.
-> **Execution Mode:** **Google Antigravity CLI Orchestrator** (**Gemini 4 Carbon** as Planner/Reviewer; **Gemini 4 Neon** as Executor), governed by the safety invariants and stop gates in `AGENTS.md`.
+> **Execution Mode:** Model-agnostic, PR-gated engineering workflow (supports single-model sequential sessions, multi-agent setups, or manual contributors), governed by the safety invariants and stop gates in `AGENTS.md`.
 > **Team Scaling:** Designed to be **100% solo-deliverable** (~3.5k–4.5k LOC total Alpha hand-written code) by 1 lead engineer executing workstreams sequentially, while scaling cleanly to **2–3 engineers** across decoupled crate boundaries.
 
 ---
 
-## 1. Orchestrator Workflow Pattern
+## 1. Engineering Workflow Pattern
 
-Each phase follows the same four-step, PR-gated cadence across three decoupled, crate-isolated workstreams (**Workstream A:** KB Supply Chain, Cryptography & Multilingual FTS5; **Workstream B:** First-Principles Pharmacology/Safety Engine & Guarded RAG; **Workstream C:** Native Android Shell, UniFFI & Legacy/Privacy QA). Shared root manifests (`Cargo.toml`, `rust-toolchain.toml`) and cross-crate schema/trait contracts merge first before parallel crate branches or worktree subagents fan out:
+Each phase follows the same four-step, PR-gated cadence across three decoupled, crate-isolated workstreams (**Workstream A:** KB Supply Chain, Cryptography & Multilingual FTS5; **Workstream B:** First-Principles Pharmacology/Safety Engine & Guarded RAG; **Workstream C:** Native Android Shell, UniFFI & Legacy/Privacy QA). Shared root manifests (`Cargo.toml`, `rust-toolchain.toml`, `deny.toml`) and cross-crate schema/trait contracts merge first before parallel crate branches or worktree subagents fan out:
 
-1. **Plan (Carbon Planner):** Read relevant crates/specs read-only, produce Mathematical & Primary-Literature Provenance Dossiers for any clinical/PK logic, surface open edge cases, and lock file-level work slices with concrete pass/fail commands.
-2. **Execute (Neon Executor):** Implement each scoped slice on a dedicated feature branch (in parallel via isolated worktrees where independent), running closed-loop verification commands after each change.
-3. **Verify, PR & Audit (Carbon Reviewer + Automated Gates + Human Approval):** Audit completed diffs against phase exit gates and `AGENTS.md` stop gates, then open a GitHub Pull Request against `main` for human review and approval. If an issue stalls after 2–3 debugging attempts, pause and surface a minimal reproducer for human intervention (or standalone Carbon / Neon `xhigh` debugging).
+1. **Plan & Design:** Read relevant crates/specs read-only, produce Mathematical & Primary-Literature Provenance Dossiers for any clinical/PK logic, surface open edge cases, and lock file-level work slices with concrete pass/fail commands.
+2. **Implement:** Execute each scoped slice on a dedicated feature branch (sequentially or in parallel via isolated worktrees where independent), running closed-loop verification commands after each meaningful change.
+3. **Verify, PR & Audit:** Audit completed diffs against phase exit gates and `AGENTS.md` stop gates, then open a GitHub Pull Request against `main` for human review and approval. If an issue stalls after 2–3 debugging attempts, pause and surface a minimal reproducer for human intervention.
 4. **Reflect:** Distill any newly discovered build, NDK, FTS5, numerical, or Android quirks into `AGENTS.md` Section 5 before starting the next phase.
 
 ---
