@@ -4,6 +4,7 @@ import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.abs
 import uniffi.sirkaf.LabUnitFfi
+import uniffi.sirkaf.PkPointFfi
 import uniffi.sirkaf.SearchHitFfi
 import uniffi.sirkaf.TtlStatusFfi
 
@@ -31,6 +32,42 @@ fun parseDecimalInput(raw: String): Double? {
 fun formatDecimal(value: Double, decimals: Int = 2): String {
     val safe = if (value.isFinite()) value else 0.0
     return String.format(Locale.US, "%.${decimals.coerceAtLeast(0)}f", safe)
+}
+
+/**
+ * Formats a finite number up to [maxDecimals] places without trailing zeroes
+ * or negative zero (e.g., 100.0000 -> "100", 0.2500 -> "0.25", 367.1234 -> "367.1234").
+ */
+fun formatCompactDecimal(value: Double, maxDecimals: Int = 4): String {
+    val raw = formatDecimal(value, maxDecimals)
+    val stripped = if ('.' in raw) raw.trimEnd('0').trimEnd('.') else raw
+    return if (stripped == "-0" || stripped.isEmpty()) "0" else stripped
+}
+
+data class PkCurveSummary(
+    val peakConcentration: Double,
+    val peakTimeDays: Double,
+    val troughConcentration: Double,
+    val troughTimeDays: Double,
+)
+
+fun summarizePkCurve(points: List<PkPointFfi>): PkCurveSummary? {
+    val finite = points.filter { it.timeDays.isFinite() && it.medianConcentration.isFinite() }
+    if (finite.isEmpty()) return null
+    val peak = finite.maxBy { it.medianConcentration }
+    // For repeat-dose steady state, trough is the minimum across the cycle; for
+    // single-dose curves starting at 0 at t=0, use the end-of-interval trough if available.
+    val trough = if (finite.size > 1 && finite.first().medianConcentration == 0.0 && finite.last().medianConcentration > 0.0) {
+        finite.last()
+    } else {
+        finite.minBy { it.medianConcentration }
+    }
+    return PkCurveSummary(
+        peakConcentration = peak.medianConcentration,
+        peakTimeDays = peak.timeDays,
+        troughConcentration = trough.medianConcentration,
+        troughTimeDays = trough.timeDays,
+    )
 }
 
 fun ttlBannerSpec(status: TtlStatusFfi): TtlBannerSpec? = when (status) {

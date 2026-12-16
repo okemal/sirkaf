@@ -16,6 +16,12 @@
     <string name="search_result_count">عدد النتائج: %1$d من حزمة المعرفة المحلية الموثقة.</string>
     <string name="search_no_results">لا توجد إدخالات مطابقة في الحزمة المحلية.</string>
     <string name="hit_metadata_format">مستوى الأدلة: %1$s\nنمط المحتوى: %2$s\nاللغة: %3$s • الاختصاص القضائي: %4$s • الترخيص: %5$s\nآخر تحقق: %6$s • دورة المراجعة: %7$d يوم • مؤهَّل لـ RAG: %8$s</string>
+    <string name="hit_metadata_compact">%1$s • %2$s • %3$s/%4$s\nتم التحقق %5$s • %6$s</string>
+    <string name="tier_clinical">مرجع سريري</string>
+    <string name="tier_specialist">دليل تخصصي</string>
+    <string name="tier_harm_reduction">الحد من الضرر</string>
+    <string name="mode_verbatim_open">نص حرفي</string>
+    <string name="mode_cited_summary">ملخص موثق</string>
     <string name="yes">نعم</string>
     <string name="no">لا</string>
     <string name="hit_citation_format">الاستشهاد: %1$s</string>
@@ -42,10 +48,10 @@
     <string name="label_dead_space">إعداد الفراغ الميت للمحقنة</string>
     <string name="label_ester">الإستر (تصحيح اختياري لكتلة المادة الفعالة)</string>
     <string name="button_volume">احسب حجم السحب</string>
-    <string name="volume_result_draw">حجم السحب: %1$s mL</string>
-    <string name="volume_result_total">إجمالي استهلاك القارورة شاملاً %1$s mL من الفراغ الميت: %2$s mL</string>
-    <string name="volume_result_active">ما يعادل الهرمون الفعال: %1$s mg</string>
-    <string name="volume_result_ester">الإستر: %1$s • الكتلة المولية %2$s g/mol • المركب الأم %3$s g/mol • الكسر الفعال %4$s</string>
+    <string name="volume_result_draw">السحب: %1$s mL</string>
+    <string name="volume_result_total">إجمالي سحب القارورة: %2$s mL (يشمل %1$s mL فراغاً ميتاً)</string>
+    <string name="volume_result_active">المكافئ الفعال: %1$s mg</string>
+    <string name="volume_result_ester">%1$s • %2$s / %3$s g/mol • %4$s%% فعال</string>
     <string name="volume_alert_tenfold">حماية من الخطأ العشري 10×: يتجاوز حجم السحب 2 mL. أعد التحقق من الفواصل العشرية للجرعة والتركيز.</string>
     <string name="volume_alert_high_volume">مراجعة الحجم المرتفع: يتجاوز حجم السحب 1 mL. راجع حجم المحقنة والمدخلات.</string>
     <string name="section_pk">منحنى حرائك دوائية تعليمي ثلاثي الحجرات للإستراديول</string>
@@ -57,7 +63,13 @@
     <string name="label_pk_steady_state">الحالة المستقرة (نموذج دوري للجرعات المتكررة)</string>
     <string name="button_pk">احسب منحنى الحرائك</string>
     <string name="pk_result_header">متوسط التركيز خلال الدورة: %1$s pg/mL\nجودة الأدلة: %2$s\nنطاق التباين: %3$s× إلى %4$s×\nنقاط تركيز النموذج (pg/mL):</string>
-    <string name="pk_point_format">t = %1$s يوم: %2$s (النطاق من %3$s إلى %4$s)</string>
+    <string name="pk_summary_metrics">المتوسط %1$s • الذروة %2$s (يوم %3$s) • الحضيض %4$s pg/mL</string>
+    <string name="pk_summary_meta">الأدلة: %1$s • النطاق: %2$s×–%3$s×</string>
+    <string name="pk_show_table">إظهار نقاط البيانات</string>
+    <string name="pk_show_table_count">إظهار نقاط البيانات (%1$d)</string>
+    <string name="pk_hide_table">إخفاء نقاط البيانات</string>
+    <string name="pk_table_header">اليوم | الوسيط (النطاق، pg/mL)</string>
+    <string name="pk_point_format">%1$s ي | %2$s (%3$s–%4$s)</string>
     <string name="pk_no_points">لم تُقيَّم أي نقاط عينة.</string>
     <string name="section_pack">حزمة المعرفة دون اتصال</string>
     <string name="pack_loading">جارٍ فتح حزمة المعرفة المحلية…</string>

@@ -16,6 +16,12 @@
     <string name="search_result_count">%1$d encam ji pakêta pejirandî ya herêmî.</string>
     <string name="search_no_results">Di pakêta herêmî de qeydên li hev tînin tune.</string>
     <string name="hit_metadata_format">Asta delîlan: %1$s\nModa naverokê: %2$s\nZiman: %3$s • Dadwerî: %4$s • Lîsans: %5$s\nDawî piştrastkirin: %6$s • Çerxa vekolînê: %7$d roj • Guncavî ji RAG: %8$s</string>
+    <string name="hit_metadata_compact">%1$s • %2$s • %3$s/%4$s\nPiştrastkirin: %5$s • %6$s</string>
+    <string name="tier_clinical">Referansa klînîkî</string>
+    <string name="tier_specialist">Rêbernameya pispor</string>
+    <string name="tier_harm_reduction">Kêmkirina zirarê</string>
+    <string name="mode_verbatim_open">Nivîsa rasterast</string>
+    <string name="mode_cited_summary">Kurteya bi çavkanî</string>
     <string name="yes">erê</string>
     <string name="no">na</string>
     <string name="hit_citation_format">Çavkanî: %1$s</string>
@@ -42,10 +48,10 @@
     <string name="label_dead_space">Pêşdana cihê mirî yê şiringê</string>
     <string name="label_ester">Ester (serrastkirina girseya çalak a vebijarkî)</string>
     <string name="button_volume">Qebareya kişandinê hesab bike</string>
-    <string name="volume_result_draw">Qebareya kişandinê: %1$s mL</string>
-    <string name="volume_result_total">Bikaranîna giştî ya fiyolê tevî %1$s mL cihê mirî: %2$s mL</string>
+    <string name="volume_result_draw">Kişandin: %1$s mL</string>
+    <string name="volume_result_total">Bikaranîna fiyolê: %2$s mL (%1$s mL cihê mirî tê de)</string>
     <string name="volume_result_active">Hevberiya hormona çalak: %1$s mg</string>
-    <string name="volume_result_ester">Ester: %1$s • girseya molî %2$s g/mol • hormona bingehîn %3$s g/mol • pişka çalak %4$s</string>
+    <string name="volume_result_ester">%1$s • %2$s / %3$s g/mol • %4$s%% çalak</string>
     <string name="volume_alert_tenfold">Parastina xeletiya dehanî ya 10×: qebareya kişandinê ji 2 mL derbas dibe. Xalên dehanî yên doz û konsantrasyonê dupat bike.</string>
     <string name="volume_alert_high_volume">Vekolîna qebareya bilind: qebareya kişandinê ji 1 mL derbas dibe. Mezinahiya şiringê û têketinan binêre.</string>
     <string name="section_pk">Kurva PK ya perwerdehî ya trîkompartmanî ya estradiyolê</string>
@@ -57,7 +63,13 @@
     <string name="label_pk_steady_state">Rewşa aram (modela dewrî ya doza dubare)</string>
     <string name="button_pk">Kurva PK binirxîne</string>
     <string name="pk_result_header">Navînî konsantrasyona çerxê: %1$s pg/mL\nKalîteya delîlan: %2$s\nBanda guherbar: %3$s× heta %4$s×\nXalên konsantrasyona modelê (pg/mL):</string>
-    <string name="pk_point_format">t = %1$s roj: %2$s (band %3$s heta %4$s)</string>
+    <string name="pk_summary_metrics">Navînî %1$s • Bilind %2$s (roj %3$s) • Nizm %4$s pg/mL</string>
+    <string name="pk_summary_meta">Delîl: %1$s • Band: %2$s×–%3$s×</string>
+    <string name="pk_show_table">Xalên daneyan nîşan bide</string>
+    <string name="pk_show_table_count">Xalên daneyan nîşan bide (%1$d)</string>
+    <string name="pk_hide_table">Xalên daneyan veşêre</string>
+    <string name="pk_table_header">Roj | Medyan (Band, pg/mL)</string>
+    <string name="pk_point_format">%1$s r | %2$s (%3$s–%4$s)</string>
     <string name="pk_no_points">Tu xala nimûneyê nehat nirxandin.</string>
     <string name="section_pack">Pakêta zanîna negirêdayî</string>
     <string name="pack_loading">Pakêta zanîna herêmî tê vekirin…</string>

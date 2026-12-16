@@ -18,6 +18,12 @@
     <string name="search_result_count">%1$d result(s) from the local verified pack.</string>
     <string name="search_no_results">No matching entries in the local pack.</string>
     <string name="hit_metadata_format">Evidence tier: %1$s\nContent mode: %2$s\nLanguage: %3$s • Jurisdiction: %4$s • License: %5$s\nLast verified: %6$s • Review cycle: %7$d days • RAG eligible: %8$s</string>
+    <string name="hit_metadata_compact">%1$s • %2$s • %3$s/%4$s\nVerified %5$s • %6$s</string>
+    <string name="tier_clinical">Clinical reference</string>
+    <string name="tier_specialist">Specialist guideline</string>
+    <string name="tier_harm_reduction">Harm reduction</string>
+    <string name="mode_verbatim_open">Verbatim</string>
+    <string name="mode_cited_summary">Cited summary</string>
     <string name="yes">yes</string>
     <string name="no">no</string>
     <string name="hit_citation_format">Citation: %1$s</string>
@@ -47,10 +53,10 @@
     <string name="label_dead_space">Syringe dead-space preset</string>
     <string name="label_ester">Ester (optional active-mass correction)</string>
     <string name="button_volume">Calculate draw volume</string>
-    <string name="volume_result_draw">Draw volume: %1$s mL</string>
-    <string name="volume_result_total">Total vial consumption including %1$s mL dead space: %2$s mL</string>
-    <string name="volume_result_active">Active hormone equivalent: %1$s mg</string>
-    <string name="volume_result_ester">Ester: %1$s • molar mass %2$s g/mol • parent %3$s g/mol • active fraction %4$s</string>
+    <string name="volume_result_draw">Draw: %1$s mL</string>
+    <string name="volume_result_total">Total vial draw: %2$s mL (incl. %1$s mL dead space)</string>
+    <string name="volume_result_active">Active hormone equiv.: %1$s mg</string>
+    <string name="volume_result_ester">%1$s • %2$s / %3$s g/mol • %4$s%% active</string>
     <string name="volume_alert_tenfold">10× typo guard: the draw volume exceeds 2 mL. Double-check the dose and concentration decimals.</string>
     <string name="volume_alert_high_volume">High-volume review: the draw volume exceeds 1 mL. Review the syringe size and inputs.</string>
 
@@ -63,7 +69,13 @@
     <string name="label_pk_steady_state">Steady state (repeat-dose periodic model)</string>
     <string name="button_pk">Evaluate PK curve</string>
     <string name="pk_result_header">Cycle mean concentration: %1$s pg/mL\nEvidence quality: %2$s\nVariability band: %3$s× to %4$s×\nModel concentration points (pg/mL):</string>
-    <string name="pk_point_format">t = %1$s d: %2$s (band %3$s to %4$s)</string>
+    <string name="pk_summary_metrics">Mean %1$s • Peak %2$s (d %3$s) • Trough %4$s pg/mL</string>
+    <string name="pk_summary_meta">Evidence: %1$s • Band: %2$s×–%3$s×</string>
+    <string name="pk_show_table">Show data points</string>
+    <string name="pk_show_table_count">Show data points (%1$d)</string>
+    <string name="pk_hide_table">Hide data points</string>
+    <string name="pk_table_header">Day | Median (Band, pg/mL)</string>
+    <string name="pk_point_format">%1$s d | %2$s (%3$s–%4$s)</string>
     <string name="pk_no_points">No sample points were evaluated.</string>
 
     <string name="section_pack">Offline knowledge pack</string>
