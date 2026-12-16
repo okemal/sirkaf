@@ -529,7 +529,7 @@ mod tests {
                 bioavailability_over_vd: 300.0,
                 active_fraction: 1.0,
             };
-            let n = 200_usize;
+            let n = 2000_usize;
             let dt = tau / (n as f64);
             let times: Vec<f64> = (0..n).map(|i| (i as f64 + 0.5) * dt).collect();
             let out = evaluate_three_compartment_curve(
