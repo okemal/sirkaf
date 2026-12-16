@@ -129,9 +129,9 @@
     <string name="calc_working">Calculating locally…</string>
     <string name="calc_error">Calculation error: %1$s</string>
 
-    <string name="emergency_button">Emergency &amp; Crisis Resources</string>
-    <string name="emergency_button_content_description">Open one-tap emergency and crisis resources</string>
-    <string name="emergency_dialog_title">Emergency &amp; Crisis Resources</string>
+    <string name="emergency_button">Urgent help</string>
+    <string name="emergency_button_content_description">Open urgent medical and crisis support numbers</string>
+    <string name="emergency_dialog_title">Urgent &amp; Crisis Support</string>
     <string name="emergency_dialog_message">Sirkaf is offline and cannot contact help for you.\n\nIf you or someone else is in immediate danger, call your local emergency number now (112 in Türkiye and across the EU), go to the nearest emergency department, or reach out to a trusted person or local crisis line.\n\nDo not delay urgent care while searching this app.</string>
     <string name="emergency_note_self_harm">You deserve immediate support: contact a local crisis line, emergency services (112), or a trusted person who can stay with you.</string>
     <string name="emergency_note_cardiopulmonary">Chest pain, severe breathing difficulty, or signs of a blood clot need immediate emergency assessment.</string>
@@ -177,6 +177,24 @@
     <string name="pk_preset_ec_im">EC IM (estradiol cypionate)</string>
     <string name="pk_preset_een_im">EEn IM (estradiol enanthate)</string>
     <string name="pk_preset_eun_im">EUn IM (estradiol undecylate)</string>
+
+    <string name="tab_search">Search</string>
+    <string name="tab_calculators">Calculators</string>
+    <string name="tab_pack">Pack</string>
+    <string name="subtab_lab">Lab SI</string>
+    <string name="subtab_volume">Volume</string>
+    <string name="subtab_pk">PK Curve</string>
+    <string name="button_swap_units">⇄ Swap units</string>
+    <string name="pk_legend_median">Median</string>
+    <string name="pk_legend_band">Band</string>
+    <string name="help_show">How this works ▾</string>
+    <string name="help_hide">Hide explanation ▴</string>
+    <string name="help_pk_show">How this works &amp; reading the chart ▾</string>
+    <string name="help_pk_hide">Hide explanation ▴</string>
+    <string name="help_lab_body">- **Exact SI math:** Converts lab numbers between conventional and SI units using verified IUPAC 2021 molar masses.\n- **Assay note:** Some tests (such as prolactin, LH, or FSH) depend on the laboratory\'s calibration standard, so converted values are approximate.\n- **Sanity check:** Extreme numbers trigger an amber reminder to double-check the value and unit printed on your lab report.\n- **Reference only:** Always compare results against your own laboratory\'s reference interval with a clinician.</string>
+    <string name="help_volume_body">- **Draw volume:** Calculated as `dose (mg) ÷ vial concentration (mg/mL)` — the volume drawn to deliver the entered dose.\n- **Dead space:** Fluid left inside the syringe hub and needle after injection. It increases **total vial draw** (how fast the vial runs out), not the delivered dose.\n- **Ester correction (optional):** Shows the active parent-hormone mass equivalent using exact IUPAC 2021 ester molecular-weight ratios.\n- **Safety guards:** Volumes over 1 mL trigger a high-volume review; volumes over 2 mL trigger a 10× decimal-error warning.</string>
+    <string name="help_pk_body">- **Solid line (Median):** Modeled population median estradiol concentration (`pg/mL`) from a deterministic 3-compartment injection model.\n- **Shaded band:** Inter-individual population variability range (for example `0.6×–1.65×`). Individual blood levels often fall anywhere across or outside this band.\n- **Axes &amp; summary:** Horizontal axis shows days (`d`) across one dosing interval. **Peak** is the highest modeled point, **Trough** is the lowest point right before the next dose, and **Mean** is the cycle average.\n- **Steady state:** Unchecked models a single first injection; checked models repeated identical injections after several cycles.\n- **Not a prediction:** Educational model only — blood tests are the only way to measure individual hormone levels.</string>
+    <string name="help_pack_body">- **Bundled seed pack:** Compiled into this APK and protected by Android\'s APK signature so Sirkaf works fully offline on first launch.\n- **Signed pack import:** Selecting a local `.pack` file and `.json` manifest checks the Ed25519 signature, SHA-256 digest, schema version, and monotonic version (blocking rollbacks) before replacing the active pack.</string>
 
     <string name="evidence_high">High</string>
     <string name="evidence_moderate">Moderate</string>

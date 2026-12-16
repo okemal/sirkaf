@@ -22,6 +22,7 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
@@ -66,7 +67,31 @@ import uniffi.sirkaf.syringeDeadSpaceMl
 
 class MainActivity : Activity() {
 
+    private lateinit var contentScroll: ScrollView
     private lateinit var textAppTagline: TextView
+    private lateinit var navTabSearch: Button
+    private lateinit var navTabCalculators: Button
+    private lateinit var navTabPack: Button
+    private lateinit var tabPanelSearch: LinearLayout
+    private lateinit var tabPanelCalculators: LinearLayout
+    private lateinit var tabPanelPack: LinearLayout
+
+    private lateinit var subtabCalcLab: Button
+    private lateinit var subtabCalcVolume: Button
+    private lateinit var subtabCalcPk: Button
+    private lateinit var sectionLab: LinearLayout
+    private lateinit var sectionVolume: LinearLayout
+    private lateinit var sectionPk: LinearLayout
+
+    private lateinit var buttonHelpLab: Button
+    private lateinit var textHelpLab: TextView
+    private lateinit var buttonHelpVolume: Button
+    private lateinit var textHelpVolume: TextView
+    private lateinit var buttonHelpPk: Button
+    private lateinit var textHelpPk: TextView
+    private lateinit var buttonHelpPack: Button
+    private lateinit var textHelpPack: TextView
+
     private lateinit var inputQuery: EditText
     private lateinit var spinnerJurisdiction: Spinner
     private lateinit var spinnerLanguage: Spinner
@@ -87,6 +112,7 @@ class MainActivity : Activity() {
     private lateinit var spinnerLabAnalyte: Spinner
     private lateinit var spinnerLabFrom: Spinner
     private lateinit var spinnerLabTo: Spinner
+    private lateinit var buttonLabSwap: Button
     private lateinit var inputLabValue: EditText
     private lateinit var buttonLabConvert: Button
     private lateinit var textLabResult: TextView
@@ -134,6 +160,8 @@ class MainActivity : Activity() {
     private var pkBusy = false
     private var pkTableExpanded = false
     private var pkTablePointCount = 0
+    private var activeMainTab = MainTab.SEARCH
+    private var activeCalculatorTab = CalculatorTab.LAB
     private var ragAvailable = false
     private var ragConsented = false
 
@@ -206,7 +234,10 @@ class MainActivity : Activity() {
         hardenImeOptions(window.decorView)
         configureRagAvailability()
         configureSpinners()
+        configureHelpPanels()
         configureListeners()
+        selectMainTab(MainTab.SEARCH)
+        selectCalculatorTab(CalculatorTab.LAB)
         updateImportFileStatus()
         updateButtons()
         loadInitialPack()
@@ -237,7 +268,31 @@ class MainActivity : Activity() {
     }
 
     private fun bindViews() {
+        contentScroll = findViewById(R.id.content_scroll)
         textAppTagline = findViewById(R.id.text_app_tagline)
+        navTabSearch = findViewById(R.id.nav_tab_search)
+        navTabCalculators = findViewById(R.id.nav_tab_calculators)
+        navTabPack = findViewById(R.id.nav_tab_pack)
+        tabPanelSearch = findViewById(R.id.tab_panel_search)
+        tabPanelCalculators = findViewById(R.id.tab_panel_calculators)
+        tabPanelPack = findViewById(R.id.tab_panel_pack)
+
+        subtabCalcLab = findViewById(R.id.subtab_calc_lab)
+        subtabCalcVolume = findViewById(R.id.subtab_calc_volume)
+        subtabCalcPk = findViewById(R.id.subtab_calc_pk)
+        sectionLab = findViewById(R.id.section_lab)
+        sectionVolume = findViewById(R.id.section_volume)
+        sectionPk = findViewById(R.id.section_pk)
+
+        buttonHelpLab = findViewById(R.id.button_help_lab)
+        textHelpLab = findViewById(R.id.text_help_lab)
+        buttonHelpVolume = findViewById(R.id.button_help_volume)
+        textHelpVolume = findViewById(R.id.text_help_volume)
+        buttonHelpPk = findViewById(R.id.button_help_pk)
+        textHelpPk = findViewById(R.id.text_help_pk)
+        buttonHelpPack = findViewById(R.id.button_help_pack)
+        textHelpPack = findViewById(R.id.text_help_pack)
+
         inputQuery = findViewById(R.id.input_query)
         spinnerJurisdiction = findViewById(R.id.spinner_jurisdiction)
         spinnerLanguage = findViewById(R.id.spinner_language)
@@ -258,6 +313,7 @@ class MainActivity : Activity() {
         spinnerLabAnalyte = findViewById(R.id.spinner_lab_analyte)
         spinnerLabFrom = findViewById(R.id.spinner_lab_from)
         spinnerLabTo = findViewById(R.id.spinner_lab_to)
+        buttonLabSwap = findViewById(R.id.button_lab_swap)
         inputLabValue = findViewById(R.id.input_lab_value)
         buttonLabConvert = findViewById(R.id.button_lab_convert)
         textLabResult = findViewById(R.id.text_lab_result)
@@ -358,7 +414,90 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun configureHelpPanels() {
+        textHelpLab.text = renderMarkdown(this, getString(R.string.help_lab_body))
+        textHelpVolume.text = renderMarkdown(this, getString(R.string.help_volume_body))
+        textHelpPk.text = renderMarkdown(this, getString(R.string.help_pk_body))
+        textHelpPack.text = renderMarkdown(this, getString(R.string.help_pack_body))
+        pkCurveView.setLegendLabels(
+            medianLabel = getString(R.string.pk_legend_median),
+            bandLabel = getString(R.string.pk_legend_band),
+            unitLabel = "pg/mL",
+        )
+    }
+
+    private fun toggleHelpPanel(
+        button: Button,
+        body: TextView,
+        showLabelRes: Int,
+        hideLabelRes: Int,
+    ) {
+        val nextVisible = body.visibility != View.VISIBLE
+        body.visibility = if (nextVisible) View.VISIBLE else View.GONE
+        button.text = getString(if (nextVisible) hideLabelRes else showLabelRes)
+    }
+
+    private fun applyTabStyle(button: Button, selected: Boolean) {
+        button.isSelected = selected
+        button.setBackgroundResource(
+            if (selected) R.drawable.bg_tab_selected else R.drawable.bg_tab_unselected,
+        )
+        button.setTextColor(
+            getColor(if (selected) R.color.sirkaf_on_accent else R.color.sirkaf_on_surface),
+        )
+    }
+
+    private fun selectMainTab(tab: MainTab) {
+        activeMainTab = tab
+        tabPanelSearch.visibility = if (tab == MainTab.SEARCH) View.VISIBLE else View.GONE
+        tabPanelCalculators.visibility = if (tab == MainTab.CALCULATORS) View.VISIBLE else View.GONE
+        tabPanelPack.visibility = if (tab == MainTab.PACK) View.VISIBLE else View.GONE
+
+        applyTabStyle(navTabSearch, tab == MainTab.SEARCH)
+        applyTabStyle(navTabCalculators, tab == MainTab.CALCULATORS)
+        applyTabStyle(navTabPack, tab == MainTab.PACK)
+        contentScroll.scrollTo(0, 0)
+    }
+
+    private fun selectCalculatorTab(tab: CalculatorTab) {
+        activeCalculatorTab = tab
+        sectionLab.visibility = if (tab == CalculatorTab.LAB) View.VISIBLE else View.GONE
+        sectionVolume.visibility = if (tab == CalculatorTab.VOLUME) View.VISIBLE else View.GONE
+        sectionPk.visibility = if (tab == CalculatorTab.PK) View.VISIBLE else View.GONE
+
+        applyTabStyle(subtabCalcLab, tab == CalculatorTab.LAB)
+        applyTabStyle(subtabCalcVolume, tab == CalculatorTab.VOLUME)
+        applyTabStyle(subtabCalcPk, tab == CalculatorTab.PK)
+        contentScroll.scrollTo(0, 0)
+    }
+
     private fun configureListeners() {
+        navTabSearch.setOnClickListener { selectMainTab(MainTab.SEARCH) }
+        navTabCalculators.setOnClickListener { selectMainTab(MainTab.CALCULATORS) }
+        navTabPack.setOnClickListener { selectMainTab(MainTab.PACK) }
+
+        subtabCalcLab.setOnClickListener { selectCalculatorTab(CalculatorTab.LAB) }
+        subtabCalcVolume.setOnClickListener { selectCalculatorTab(CalculatorTab.VOLUME) }
+        subtabCalcPk.setOnClickListener { selectCalculatorTab(CalculatorTab.PK) }
+
+        buttonHelpLab.setOnClickListener {
+            toggleHelpPanel(buttonHelpLab, textHelpLab, R.string.help_show, R.string.help_hide)
+        }
+        buttonHelpVolume.setOnClickListener {
+            toggleHelpPanel(
+                buttonHelpVolume,
+                textHelpVolume,
+                R.string.help_show,
+                R.string.help_hide,
+            )
+        }
+        buttonHelpPk.setOnClickListener {
+            toggleHelpPanel(buttonHelpPk, textHelpPk, R.string.help_pk_show, R.string.help_pk_hide)
+        }
+        buttonHelpPack.setOnClickListener {
+            toggleHelpPanel(buttonHelpPack, textHelpPack, R.string.help_show, R.string.help_hide)
+        }
+
         buttonEmergency.setOnClickListener { showEmergencyDialog(null) }
         checkboxEnableRag.setOnClickListener {
             if (!ragAvailable) {
@@ -398,6 +537,15 @@ class MainActivity : Activity() {
                 override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
             },
         )
+        buttonLabSwap.setOnClickListener {
+            val swapped = swappedIndices(
+                spinnerLabFrom.selectedItemPosition,
+                spinnerLabTo.selectedItemPosition,
+                labCurrentUnits.size,
+            ) ?: return@setOnClickListener
+            spinnerLabFrom.setSelection(swapped.first)
+            spinnerLabTo.setSelection(swapped.second)
+        }
         buttonLabConvert.setOnClickListener { runLabConversion() }
         buttonVolume.setOnClickListener { runVolumeCalculation() }
         buttonPk.setOnClickListener { runPkEvaluation() }
@@ -416,6 +564,7 @@ class MainActivity : Activity() {
         buttonPickPack.isEnabled = !packBusy
         buttonPickManifest.isEnabled = !packBusy
         buttonImportPack.isEnabled = !packBusy
+        buttonLabSwap.isEnabled = labUnitsReady && labCurrentUnits.size > 1 && !labBusy
         buttonLabConvert.isEnabled = labUnitsReady && !labBusy
         buttonVolume.isEnabled = !volumeBusy
         buttonPk.isEnabled = !pkBusy

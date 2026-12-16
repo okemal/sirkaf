@@ -25,13 +25,13 @@ Each phase follows the same four-step, PR-gated cadence across three decoupled, 
 | **Code & Content Licensing** | Code: **GNU GPLv3 (`GPL-3.0`)** (reserving `MIT OR Apache-2.0` on core crates only if needed for future Beta iOS App Store distribution). Content: per-document YAML `license` (`CC-BY-SA-4.0` default for original `cited_summary`; upstream open/public-domain for `verbatim_open`). |
 | **Initial Seed Jurisdictions & Languages** | Jurisdictions: `GLOBAL` (clinical/PK/harm-reduction) and `TR` (*TMK Madde 40* + 2018 AYM ruling). Languages (BCP-47): **`en` (English), `tr` (Turkish), `kmr` (Northern Kurdish / Kurmanji, plus `ckb` Sorani script folding), and `ar` (Arabic RTL)**. |
 | **Harm-Reduction & Calculator Scope** | Deterministic SI lab converter, analytical 3-compartment PK curve simulator, and vial/syringe-volume/dead-space/MW calculator (all requiring primary-literature provenance + human sign-off), plus vetted harm-reduction guides (`tier_3_harm_reduction`). Strictly zero personalized dosing and zero vendor/sourcing links. |
-| **Android UI Toolkit** | Jetpack Compose + R8 shrinking benchmarked on 2 GB RAM API 26/27 AVD (`<= 60 MB` idle RAM ceiling), with classic XML Views as documented fallback. |
+| **Android UI Toolkit** | Classic Android XML Views + R8 shrinking (zero Compose/AndroidX runtime overhead, `~3.1 MB` offline split APK, zero-animation tabbed navigation) to preserve legacy 2–3 GB RAM performance and minimal APK footprint. |
 
 ---
 
 ## 3. Schedule-Independent Phased Roadmap
 
-### Phase 1 — Foundation, Workspace & Threat Model
+### Phase 1 — Foundation, Workspace & Threat Model *(Completed — `v0.1.0-alpha.1`)*
 
 - **Pre-Flight Check:**
   - Bootstrap and verify local/CI toolchain: commit `rust-toolchain.toml` pinning stable Rust + `aarch64-linux-android` + `armv7-linux-androideabi` + `clippy` + `rustfmt`; install and verify Android NDK (r28+), `cargo-deny`, `cargo-audit`, and `cargo-ndk`.
@@ -45,7 +45,7 @@ Each phase follows the same four-step, PR-gated cadence across three decoupled, 
 
 ---
 
-### Phase 2 — Verified Core Safety/PK Engine & KB Supply Chain
+### Phase 2 — Verified Core Safety/PK Engine & KB Supply Chain *(Completed — `v0.1.0-alpha.1`)*
 
 - **Pre-Flight Check (Mandatory Human Oversight Gate):**
   - Present and obtain explicit human approval on the **Mathematical & Primary-Literature Provenance Dossier** covering: (a) clinical lab SI conversion constants & ranges, (b) IUPAC/PubChem ester molecular weights & syringe volume/dead-space sanity bounds, and (c) analytical 3-compartment PK ODE confluent stability proofs, primary clinical study parameters (Oriowo 1980, Kuhl 2005, Recio/Garza-Flores 1986, Sierra-Ramírez 2011), and secondary cross-checks against MIT-licensed `estrannaise.js`.
@@ -61,7 +61,7 @@ Each phase follows the same four-step, PR-gated cadence across three decoupled, 
 
 ---
 
-### Phase 3 — Offline Android MVP (Zero-Network Client)
+### Phase 3 — Offline Android MVP (Zero-Network Client) *(Completed — `v0.1.0-alpha.1`)*
 
 - **Pre-Flight Check:**
   - Confirm Compose vs. XML Views decision from legacy-RAM prototype (`<= 60 MB` idle RAM ceiling).
@@ -77,7 +77,7 @@ Each phase follows the same four-step, PR-gated cadence across three decoupled, 
 
 ---
 
-### Phase 4 — Opt-In Guarded RAG Pipeline
+### Phase 4 — Opt-In Guarded RAG Pipeline *(Completed — `v0.1.0-alpha.1`)*
 
 - **Pre-Flight Check:**
   - Confirm AI remains disabled by default (and absent from the `offline` APK flavor) with zero network traffic until explicitly enabled in the `standard` flavor with a user-supplied OpenAI-compatible HTTPS URL.
@@ -94,7 +94,7 @@ Each phase follows the same four-step, PR-gated cadence across three decoupled, 
 
 ---
 
-### Phase 5 — Security Audit, Adversarial QA & Alpha Release
+### Phase 5 — Security Audit, Adversarial QA & Alpha Release *(Completed — `v0.1.0-alpha.1`)*
 
 - **Pre-Flight Check:**
   - Freeze feature additions; lock `Cargo.lock`, Android Gradle dependencies, and NDK/Rust versions for reproducible builds.
@@ -102,21 +102,37 @@ Each phase follows the same four-step, PR-gated cadence across three decoupled, 
   - **Adversarial Medical, PK & Emergency Harness:** Run 100+ curated clinical, emergency, PK-edge-case, 10x syringe-error, unit-swap, and abstention test cases across `en`/`tr`/`kmr`/`ar`; require 100% pass rate on hard safety gates.
   - **Cryptographic & Supply-Chain Audit:** Verify tamper and anti-rollback rejection, pinned Ed25519 key integrity, `cargo audit`, `cargo deny`, and per-document license + zero-vendor compliance across all seed entries.
   - **Privacy & Legacy Hardware Sign-Off:** Re-run automated headless AVD `-tcpdump` offline PCAP audit, `FLAG_SECURE`/IME/cleartext-ban checks, and TalkBack/RTL QA, followed by human sign-off benchmarks on physical 2–3 GB RAM Android 8/9 hardware.
-  - **Reproducible Split APK Release:** Build deterministic signed `arm64-v8a` and `armeabi-v7a` APKs (`offline` and `standard` flavors) and publish to GitHub Releases with Obtainium/F-Droid metadata, accompanied by a pre-release architecture and trust-boundary walkthrough for human sign-off.
+  - **Reproducible Split APK Release:** Build deterministic signed `arm64-v8a` and `armeabi-v7a` APKs (`offline` and `standard` flavors) and publish to GitHub Releases with Obtainium/F-Droid metadata, accompanied by a pre-release architecture and trust-boundary walkthrough for human sign-off. *(Published as [`v0.1.0-alpha.1`](https://github.com/okemal/sirkaf/releases/tag/v0.1.0-alpha.1) with `SHA256SUMS.txt` and `docs/phase5-alpha-audit.md`.)*
+
+---
+
+### Phase 6 — Post-Alpha Polish, Clinical Expansion & Beta Readiness *(Active)*
+
+- **Slice 6A (Android UX Navigation & Calculator/Chart Guidance — In Progress):**
+  - Replace vertical single-column scrolling with a zero-animation pinned 3-tab header (`Search` | `Calculators` | `Pack`) and 3-button calculator sub-selector (`Lab SI` | `Volume` | `PK Curve`).
+  - Replace the prominent full-width red bottom emergency banner with a calm, dignified, one-tap `Urgent help` outlined pill in the pinned header — keeping urgent support immediately reachable across every tab without stigmatizing or alarmist framing, while reclaiming vertical screen space.
+  - Add a 1-tap `⇄ Swap units` action in Lab SI, a static `pg/mL` + `Median` + `Band` legend strip in `PkCurveView`, and collapsible non-prescriptive `How this works` explanations across all 4 locales (`en`, `tr`, `kmr`, `ar` RTL) with zero extra runtime dependencies or animations.
+- **Slice 6B (Clinical Provenance, KB Growth & Legacy Hardware Sign-Off):**
+  - Complete primary-literature provenance dossier and human sign-off for injectable **testosterone ester** 3-compartment PK fits (keeping SI/ester-MW/volume support active today while gating T PK curves behind provenance review).
+  - Expand license-compliant multilingual KB packs and statutory jurisdiction coverage, and record physical 2–3 GB RAM Android 8/9 hardware benchmark sign-off (`<= 50 ms` P95 FTS5 latency, `<= 60 MB` idle RAM).
+- **Slice 6C (Optional On-Device / Self-Hosted Extractive AI — Deferred Heavy Tier):**
+  - Evaluate an optional, separate high-memory tier or self-hosted `llama-server` / on-device `LiteRT-LM` (`MedGemma-2-e4b-it`) integration strictly for capable devices, gated behind the same fail-closed `sirkaf-safety` post-LLM verifier while keeping the default `offline` APK minimal (`<= 15 MB`) and zero-permission.
+- **Slice 6D (Beta Distribution & iOS):**
+  - Submit F-Droid build recipe, publish reproducible signed Beta releases, and build a thin SwiftUI iOS shell over the existing UniFFI `sirkaf-ffi` contract.
 
 ---
 
 ## 4. Master Alpha Acceptance Scorecard
 
-| Gate | Quantitative Target | Primary Verifier |
-| :--- | :--- | :--- |
-| **Split APK Footprint** | `<= 15 MB` per ABI (`arm64-v8a`, `armeabi-v7a`) | CI artifact-size check |
-| **Seed KB Pack Size** | `<= 15 MB` baseline `.pack` | CI artifact-size check |
-| **Legacy Search Latency** | P95 FTS5 latency `<= 50 ms` (2–3 GB RAM Android 8/9) | Instrumented device benchmark |
-| **Legacy Idle Memory** | `<= 60 MB` idle RAM (2–3 GB RAM Android 8/9) | `dumpsys meminfo` profile |
-| **Cryptographic Integrity** | 100% rejection of unsigned/tampered/rolled-back packs & manifests | `sirkaf-kb` tamper suite |
-| **Calculator Rigor & Oversight** | 100% pass on PK confluent/mass-conservation & 10x volume guard suites + signed provenance dossier | `sirkaf-safety` `proptest` + human sign-off |
-| **Emergency Interception** | 100% pre-LLM match on curated acute-emergency suite + persistent UI button | `sirkaf-safety` adversarial harness |
-| **Post-LLM Fidelity** | 100% fail-closed blocking of injected ungrounded `(value, unit)` pairs & numbers | Mock LLM verifier harness |
-| **Offline Network Privacy** | 0 outbound packets in full offline workflow | PCAP capture audit (`-tcpdump`) |
-| **Code Safety** | Zero `unsafe` in pure-logic crates; zero `clippy -D warnings` / `cargo audit` issues | Rust CI pipeline |
+| Gate | Quantitative Target | Primary Verifier | `v0.1.0-alpha.1` Status |
+| :--- | :--- | :--- | :--- |
+| **Split APK Footprint** | `<= 15 MB` per ABI (`arm64-v8a`, `armeabi-v7a`) | CI artifact-size check | **PASS** (`~3.1 MB` offline, `~3.8 MB` standard) |
+| **Seed KB Pack Size** | `<= 15 MB` baseline `.pack` | CI artifact-size check | **PASS** (`~98 KB`) |
+| **Legacy Search Latency** | P95 FTS5 latency `<= 50 ms` (2–3 GB RAM Android 8/9) | Instrumented device benchmark | **Pending physical Android 8/9 hardware sign-off** |
+| **Legacy Idle Memory** | `<= 60 MB` idle RAM (2–3 GB RAM Android 8/9) | `dumpsys meminfo` profile | **Verified on API 36 device (`13.5 MB` native / `2.1 MB` Java heap); pending Android 8/9 sign-off** |
+| **Cryptographic Integrity** | 100% rejection of unsigned/tampered/rolled-back packs & manifests | `sirkaf-kb` tamper suite | **PASS** |
+| **Calculator Rigor & Oversight** | 100% pass on PK confluent/mass-conservation & 10x volume guard suites + signed provenance dossier | `sirkaf-safety` `proptest` + human sign-off | **PASS** (Estradiol presets & IUPAC 2021 approved; T PK fit deferred to Slice 6B) |
+| **Emergency Interception** | 100% pre-LLM match on curated acute-emergency suite + persistent UI button | `sirkaf-safety` adversarial harness | **PASS** (125/125 adversarial cases) |
+| **Post-LLM Fidelity** | 100% fail-closed blocking of injected ungrounded `(value, unit)` pairs & numbers | Mock LLM verifier harness | **PASS** (100% fail-closed) |
+| **Offline Network Privacy** | 0 outbound packets in full offline workflow | PCAP capture audit + `aapt2` zero-permission gate | **PASS** (0 permissions in `offline` APK) |
+| **Code Safety** | Zero `unsafe` in pure-logic crates; zero `clippy -D warnings` / `cargo audit` issues | Rust CI pipeline | **PASS** |

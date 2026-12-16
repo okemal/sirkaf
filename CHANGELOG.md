@@ -17,47 +17,49 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
-### Added
-- **Phase 5 — Security Audit, Adversarial QA & Alpha Release Readiness:**
-  - Added 125-case declarative adversarial safety/clinical/PK/emergency/verifier fixture (`tests/fixtures/adversarial_vectors.json`) and executable integration suite (`crates/sirkaf-core/tests/phase5_adversarial_100.rs`), achieving 100% pass rate across both `offline` and `rag-https` builds.
-  - Added F-Droid Fastlane metadata (`fastlane/metadata/android/en-US/`), reproducible split APK signing & Obtainium release guide (`docs/release-signing-and-obtainium.md`), and the pre-release Phase 5 Security Audit & Master Alpha Acceptance Scorecard (`docs/phase5-alpha-audit.md`).
-- **Community Governance & Transparency:**
-  - Added [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) with strict zero-tolerance prohibitions against transphobia, misgendering/deadnaming, homophobia, queerphobia, racism, xenophobia, sexism, ableism, harassment, doxxing, and grey-market sourcing/prescribing.
-  - Added [CONTRIBUTING.md](CONTRIBUTING.md) documenting contributor workflow, honest AI-assistance disclosure expectations, clinical/legal provenance rules, verification harnesses, and private security vulnerability reporting.
-  - Added an honest **AI-Assisted Development Disclosure** and governance section to [README.md](README.md).
-- **Phase 4 — Opt-In Guarded RAG Pipeline (Slices 4A–4D):**
-  - `<150`-LOC deterministic query router (`crates/sirkaf-core/src/router.rs`) enforcing strict safety ordering: pre-LLM multilingual acute emergency short-circuit (0 network calls) → explicit-date FTS5 search → staleness/clock-skew filter → composite BM25 + term-coverage confidence gate → consent boundary → fail-closed post-LLM verification.
-  - Strictly extractive synchronous `ureq` + `rustls` (`ring`) + `webpki-roots` HTTPS client (`crates/sirkaf-core/src/rag.rs`, compiled only under `--features rag-https`) enforcing `https://`-only URLs, `max_redirects(0)`, strict timeouts, and a hard `<= 64 KB` response cap.
-  - Hardened `sirkaf-safety` post-LLM verifier (`verifier.rs`) for Arabic-Indic / Sorani numerals (`٠–٩`, `۰–۹`), unary negative numbers, hour durations, and needle gauge (`G`) units, plus expanded anaphylaxis phrasing in `red_flags.rs` and an adversarial mock-LLM test suite (`crates/sirkaf-core/tests/rag_adversarial.rs`).
-  - Additive UniFFI export `SirkafOfflineKb::query_guarded_rag(...)` and `standard` Android product flavor (`android/app/src/standard/AndroidManifest.xml` declaring `INTERNET` only; `offline` flavor stays strictly zero-permission and excludes `rag-https`), with AI disabled by default, an explicit `FLAG_SECURE` network-boundary consent dialog disclosing TLS SNI/IP visibility, volatile-only endpoint/token inputs, and side-by-side verified summary + verbatim KB rendering.
-
 ### Changed
-- **Android KB Search Cards:** Added a zero-dependency pure-Kotlin Markdown parser and Android `SpannableStringBuilder` renderer (`MarkdownFormatter.kt`) so KB search results render headings, nested bullet/numbered lists, bold/italic emphasis, inline code, links, and muted disclaimers cleanly without raw Markdown syntax or `WebView` overhead; replaced raw snake_case metadata headers (`tier_1_clinical`, `verbatim_open`) with compact localized labels.
-- **Android Calculator Outputs:** Styled Lab Converter, Syringe Volume, and 3-Compartment PK results inside clean tinted result boxes with trailing-zero-free compact decimals (`formatCompactDecimal`), bold headline values, Peak/Trough/Mean PK summary cards, and a collapsed-by-default expandable PK data table (`Show data points (13)` / `Hide data points`) preserving TalkBack accessibility.
-
-### Removed
-- Removed the course-specific `presentation/` Beamer deck and speaker notes from the repository so the project tree stays focused on Sirkaf's software, verification suites, and technical specification.
+- **Android Tabbed Navigation, Calm Urgent-Help Header & Calculator/Chart Explanations (Slice 6A):** Replaced single-column scrolling with a zero-animation pinned 3-tab header (`Search` | `Calculators` | `Pack`) and 3-button calculator sub-selector (`Lab SI` | `Volume` | `PK Curve`); replaced the alarmist full-width red bottom emergency banner with a calm, neutral one-tap `Urgent help` pill in the pinned top header (reclaiming screen space while keeping urgent support one tap away and preserving automatic acute red-flag interception); added a 1-tap `⇄ Swap units` action in Lab SI, a static `pg/mL` + `Median` + `Band` legend strip in `PkCurveView`, and collapsible non-prescriptive `How this works` guides across all 4 locales (`en`, `tr`, `kmr`, `ar` RTL).
+- **Roadmap & Execution Plan (`PLAN.md`):** Updated `PLAN.md` to mark Phases 1–5 complete for `v0.1.0-alpha.1`, reflect the locked classic Android XML Views architecture, add `v0.1.0-alpha.1` scorecard statuses, and document Phase 6 post-Alpha/Beta slices (UX polish, testosterone ester PK provenance, optional heavy-tier on-device/self-hosted AI evaluation, and F-Droid/iOS distribution).
 
 ### Planned
-- Post-Alpha / Beta: Physical legacy Android 8/9 hardware benchmark sign-off, signed GitHub Release (`v0.1.0-alpha.1` + `offline`/`standard` split APKs), testosterone ester clinical PK fit verification, expanded jurisdictions/languages, and SwiftUI iOS shell via existing UniFFI bindings.
+- Post-Alpha / Beta (Phase 6): Physical legacy Android 8/9 hardware benchmark sign-off, testosterone ester clinical PK fit verification, expanded jurisdictions/languages, optional heavy-tier on-device (`LiteRT-LM` / `MedGemma`) or self-hosted `llama-server` evaluation, F-Droid submission, and SwiftUI iOS shell via existing UniFFI bindings.
 
 ---
 
 ## [0.1.0-alpha.1] - 2026-12-16
 
-First end-to-end offline Alpha milestone covering **Phases 1–3** (PRs #1–#6).
+First public Alpha pre-release covering **Phases 1–5** (PRs #1–#12), published with signed dual-ABI `offline` and `standard` split APKs and `SHA256SUMS.txt`.
 
 ### Added
-- **Phase 1 — Rust Workspace, Governance & CI** (PR #3, PR #4):
-  - Five-crate `GPL-3.0-only` Rust workspace (`sirkaf-safety`, `sirkaf-kb`, `sirkaf-core`, `sirkaf-ffi`, `sirkaf-kb-cli`) with pinned toolchain (`rust-toolchain.toml`), release `overflow-checks = true`, `cargo-deny` (`deny.toml`), `cargo-audit`, and dual-ABI (`arm64-v8a`, `armeabi-v7a`) Android NDK r28+ 16 KB ELF page-alignment verification (`scripts/verify.sh`, `.github/workflows/ci.yml`).
-  - Normative `docs/regulatory-boundary.md` (Non-SaMD boundary, copyright matrix, provenance gate) and `docs/threat-model.md`.
+- **Phase 5 — Security Audit, Adversarial QA & Alpha Release Readiness** (PR #11):
+  - Added 125-case declarative adversarial safety/clinical/PK/emergency/verifier fixture (`tests/fixtures/adversarial_vectors.json`) and executable integration suite (`crates/sirkaf-core/tests/phase5_adversarial_100.rs`), achieving 100% pass rate across both `offline` and `rag-https` builds.
+  - Added F-Droid Fastlane metadata (`fastlane/metadata/android/en-US/`), reproducible split APK signing & Obtainium release guide (`docs/release-signing-and-obtainium.md`), and the pre-release Phase 5 Security Audit & Master Alpha Acceptance Scorecard (`docs/phase5-alpha-audit.md`).
+- **Community Governance & Transparency** (PR #10):
+  - Added [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) with strict zero-tolerance prohibitions against transphobia, misgendering/deadnaming, homophobia, queerphobia, racism, xenophobia, sexism, ableism, harassment, doxxing, and grey-market sourcing/prescribing.
+  - Added [CONTRIBUTING.md](CONTRIBUTING.md) documenting contributor workflow, honest AI-assistance disclosure expectations, clinical/legal provenance rules, verification harnesses, and private security vulnerability reporting.
+  - Added an honest **AI-Assisted Development Disclosure** and governance section to [README.md](README.md).
+- **Phase 4 — Opt-In Guarded RAG Pipeline (Slices 4A–4D)** (PR #9):
+  - `<150`-LOC deterministic query router (`crates/sirkaf-core/src/router.rs`) enforcing strict safety ordering: pre-LLM multilingual acute emergency short-circuit (0 network calls) → explicit-date FTS5 search → staleness/clock-skew filter → composite BM25 + term-coverage confidence gate → consent boundary → fail-closed post-LLM verification.
+  - Strictly extractive synchronous `ureq` + `rustls` (`ring`) + `webpki-roots` HTTPS client (`crates/sirkaf-core/src/rag.rs`, compiled only under `--features rag-https`) enforcing `https://`-only URLs, `max_redirects(0)`, strict timeouts, and a hard `<= 64 KB` response cap.
+  - Hardened `sirkaf-safety` post-LLM verifier (`verifier.rs`) for Arabic-Indic / Sorani numerals (`٠–٩`, `۰–۹`), unary negative numbers, hour durations, and needle gauge (`G`) units, plus expanded anaphylaxis phrasing in `red_flags.rs` and an adversarial mock-LLM test suite (`crates/sirkaf-core/tests/rag_adversarial.rs`).
+  - Additive UniFFI export `SirkafOfflineKb::query_guarded_rag(...)` and `standard` Android product flavor (`android/app/src/standard/AndroidManifest.xml` declaring `INTERNET` only; `offline` flavor stays strictly zero-permission and excludes `rag-https`), with AI disabled by default, an explicit `FLAG_SECURE` network-boundary consent dialog disclosing TLS SNI/IP visibility, volatile-only endpoint/token inputs, and side-by-side verified summary + verbatim KB rendering.
+- **Phase 3 — Offline Zero-Permission Android MVP** (PR #6):
+  - Offline search/import engine (`sirkaf-core`) and Mozilla UniFFI `0.33.0` bridge (`sirkaf-ffi`, `java_8_compatible = true` for `minSdk 26`, zero hand-written `unsafe`).
+  - Thin native Kotlin Android client (`android/`, `minSdk 26`, `compileSdk 36`, `targetSdk 36`, Gradle 9.5.0 / AGP 9.3.1 built-in Kotlin) with classic XML Views, lightweight `PkCurveView` Canvas plot, `en`/`tr`/`kmr`/`ar` (RTL) localization, light/dark themes, persistent one-tap **Emergency & Crisis Resources** bar, and offline R8-minified dual-ABI split APKs (`3.06 MB` `arm64-v8a`, `2.79 MB` `armeabi-v7a`).
 - **Phase 2 — Verified Safety/PK Calculators & Multilingual Cryptographic KB** (PR #5):
   - Primary-literature provenance dossier (`docs/provenance-dossier-phase2.md`) with exact IUPAC 2021 molar masses, PubChem CIDs, and 5 estradiol ester 3-compartment pharmacokinetic presets.
   - Pure `#![forbid(unsafe_code)]` deterministic engines in `sirkaf-safety`: clinical SI unit converter (13 analytes), numerically stable $3\times 3$ lower-bidiagonal matrix-exponential PK evaluator + `expm1` closed-form steady-state series + variability bands, syringe draw-volume / dead-space / ester molecular-weight calculator with 10x decimal-error guards, pre-LLM multilingual acute red-flag rules, explicit-date (`today_utc`) TTL & clock-skew status, and fail-closed `(value, unit)` + citation verifier.
   - `sirkaf-kb` and `sirkaf-kb-cli`: shared pure-Rust locale normalizer (`en`, `tr`, `kmr`/`ckb`, `ar`), double-quoted literal `OR` FTS5 search, composite BM25 confidence gate, Ed25519 + SHA-256 + monotonic `pack_version` anti-rollback verification, byte-identical deterministic `.pack` compiler, and 9 multilingual seed KB entries (`GLOBAL` pharmacology & harm reduction + `TR` *TMK Madde 40* / 2018 AYM ruling).
-- **Phase 3 — Offline Zero-Permission Android MVP** (PR #6):
-  - Offline search/import engine (`sirkaf-core`) and Mozilla UniFFI `0.33.0` bridge (`sirkaf-ffi`, `java_8_compatible = true` for `minSdk 26`, zero hand-written `unsafe`).
-  - Thin native Kotlin Android client (`android/`, `minSdk 26`, `compileSdk 36`, `targetSdk 36`, Gradle 9.5.0 / AGP 9.3.1 built-in Kotlin) with classic XML Views, lightweight `PkCurveView` Canvas plot, `en`/`tr`/`kmr`/`ar` (RTL) localization, light/dark themes, persistent one-tap **Emergency & Crisis Resources** bar, and offline R8-minified dual-ABI split APKs (`3.06 MB` `arm64-v8a`, `2.79 MB` `armeabi-v7a`).
+- **Phase 1 — Rust Workspace, Governance & CI** (PR #3, PR #4):
+  - Five-crate `GPL-3.0-only` Rust workspace (`sirkaf-safety`, `sirkaf-kb`, `sirkaf-core`, `sirkaf-ffi`, `sirkaf-kb-cli`) with pinned toolchain (`rust-toolchain.toml`), release `overflow-checks = true`, `cargo-deny` (`deny.toml`), `cargo-audit`, and dual-ABI (`arm64-v8a`, `armeabi-v7a`) Android NDK r28+ 16 KB ELF page-alignment verification (`scripts/verify.sh`, `.github/workflows/ci.yml`).
+  - Normative `docs/regulatory-boundary.md` (Non-SaMD boundary, copyright matrix, provenance gate) and `docs/threat-model.md`.
+
+### Changed
+- **Android KB Search Cards** (PR #8): Added a zero-dependency pure-Kotlin Markdown parser and Android `SpannableStringBuilder` renderer (`MarkdownFormatter.kt`) so KB search results render headings, nested bullet/numbered lists, bold/italic emphasis, inline code, links, and muted disclaimers cleanly without raw Markdown syntax or `WebView` overhead; replaced raw snake_case metadata headers (`tier_1_clinical`, `verbatim_open`) with compact localized labels.
+- **Android Calculator Outputs** (PR #8): Styled Lab Converter, Syringe Volume, and 3-Compartment PK results inside clean tinted result boxes with trailing-zero-free compact decimals (`formatCompactDecimal`), bold headline values, Peak/Trough/Mean PK summary cards, and a collapsed-by-default expandable PK data table (`Show data points (13)` / `Hide data points`) preserving TalkBack accessibility.
+
+### Removed
+- Removed the course-specific `presentation/` Beamer deck and speaker notes from the repository so the project tree stays focused on Sirkaf's software, verification suites, and technical specification (PR #12).
   - Automated Android offline verification harness (`scripts/verify-android.sh`), `android-verify` CI job, and Phase 3 emulator + physical Android 16 (`arm64-v8a`) QA record (`docs/phase3-android-qa.md`).
 
 ### Security

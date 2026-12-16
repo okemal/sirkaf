@@ -10,6 +10,17 @@ import uniffi.sirkaf.TtlStatusFfi
 
 enum class TtlBannerKind { EXPIRED, CLOCK_SKEW }
 
+enum class MainTab { SEARCH, CALCULATORS, PACK }
+
+enum class CalculatorTab { LAB, VOLUME, PK }
+
+fun swappedIndices(fromIndex: Int, toIndex: Int, itemCount: Int): Pair<Int, Int>? {
+    if (itemCount < 2) return null
+    if (fromIndex !in 0 until itemCount || toIndex !in 0 until itemCount) return null
+    if (fromIndex == toIndex) return null
+    return toIndex to fromIndex
+}
+
 data class TtlBannerSpec(val kind: TtlBannerKind, val days: UInt)
 
 data class DebugQaOverrides(val rtlLocale: String?, val nightMode: Boolean?)
