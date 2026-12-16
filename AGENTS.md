@@ -1,6 +1,6 @@
 # AGENTS.md — Sirkaf (Alpha)
 
-> **Scope:** Repository operating rules for **Google Antigravity CLI Orchestrator mode** (**Gemini 4 Carbon** as Planner/Reviewer; **Gemini 4 Neon** as Executor) working on **Sirkaf (Alpha)** (*Lubunca*: "home / safe shelter").
+> **Scope:** Portable repository operating rules for any coding agent or human contributor (single-model sequential workflows, multi-agent planner/executor setups, or manual development) working on **Sirkaf (Alpha)** (*Lubunca*: "home / safe shelter").
 
 ---
 
@@ -19,22 +19,22 @@
 
 ---
 
-## 2. Antigravity Orchestrator Operating Contract
+## 2. Agent & Contributor Operating Contract
 
-Orchestrator mode runs a fixed planner/executor reasoning configuration; agents cannot dynamically change their own model or `thinking_level`. Operate cleanly within your assigned role:
+Follow this role-based engineering discipline regardless of whether planning, implementation, and review run sequentially in one session/model or across separate agents:
 
-- **Planner (Gemini 4 Carbon):**
-  - Explore the codebase read-only before proposing changes; surface ambiguities, edge cases, and missing decisions upfront.
-  - Design crate interfaces, mathematical/clinical provenance dossiers, threat-model boundaries, and file-level plans with concrete pass/fail verification commands for every step.
-  - Review completed executor diffs against the acceptance gates and safety invariants before approving a phase.
-- **Executor (Gemini 4 Neon):**
-  - Implement the approved plan cleanly across files without redundant reads or unrequested refactors.
+- **Before Coding (Exploration & Design):**
+  - Read the relevant crates, schemas, and specifications before proposing or writing changes; surface ambiguities, edge cases, and missing decisions upfront.
+  - Design crate interfaces, mathematical/clinical provenance dossiers, threat-model boundaries, and file-level plans with concrete pass/fail verification commands before touching code.
+  - Check Section 4.2 (**Human-Confirmation Stop Gates**) before introducing any clinical/PK constant, pinned signing key, new dependency, Android permission, or breaking FFI change.
+- **During Implementation (Disciplined Execution):**
+  - Implement the scoped change cleanly across files without unrequested refactors or hidden dependencies outside Section 3.
   - Run the exact verification commands in Section 4 after every meaningful change; never declare completion by reading code alone.
-- **Branch & PR Workflow:**
-  - Implement every task on a focused feature branch from `main`, run all applicable verification gates before committing, and open a Pull Request against `main` for human review and approval.
-  - Sequence shared root workspace manifests (`Cargo.toml`, `rust-toolchain.toml`) and trait/schema boundary PRs ahead of parallel crate workstreams to avoid merge contention.
+- **Review, Branch & PR Workflow:**
+  - Implement every task on a focused feature branch from `main`, audit the completed diff against all acceptance gates and safety invariants, and open a Pull Request against `main` for human review and approval.
+  - Sequence shared root workspace manifests (`Cargo.toml`, `rust-toolchain.toml`, `deny.toml`) and trait/schema boundary PRs ahead of parallel crate workstreams to avoid merge contention.
 - **Stuck-State Escalation (Human-in-the-Loop):**
-  - If a build, NDK cross-compile, or test failure persists after **2–3 concrete debugging attempts**, **stop** and report: (1) the exact failing command and error output, (2) hypotheses already ruled out, and (3) a minimal reproducer so the user can intervene or switch to standalone Carbon or Neon (`xhigh`).
+  - If a build, NDK cross-compile, CI job, or test failure persists after **2–3 concrete debugging attempts**, **stop** and report: (1) the exact failing command and error output, (2) hypotheses already ruled out, and (3) a minimal reproducer so the human maintainer can intervene or change debugging strategy.
 
 ---
 
@@ -43,10 +43,10 @@ Orchestrator mode runs a fixed planner/executor reasoning configuration; agents 
 | Path / Crate | Safety Contract | Allowed Core Dependencies | Responsibilities & Key Invariants |
 | :--- | :--- | :--- | :--- |
 | `crates/sirkaf-safety/` | `#![forbid(unsafe_code)]`, zero I/O, zero network, workspace `overflow-checks = true` in release | `serde` (`proptest` dev-only) | Pure deterministic clinical SI math (E2 `1 pg/mL ≈ 3.6713 pmol/L`, T `1 ng/dL ≈ 0.03467 nmol/L`; reject `NaN`/`±Inf`/negative inputs), extensible safety labs (Prolactin, SHBG, LH/FSH, DHT, Hct/Hgb, K+/Creatinine, ALT/AST), numerically stable analytical 3-compartment PK ester curve evaluator (confluent divided-difference / $3\times 3$ matrix exponential + `expm1` closed-form steady state + variability bands), vial concentration/syringe-volume/dead-space/ester-MW calculator with 10x typo guards, pre-LLM red-flag rules, explicit-date (`today_utc`) TTL + clock-skew fail-closed status, fail-closed `(value, unit)` + range/locale/standalone-number + citation verifier. |
-| `crates/sirkaf-kb/` | `#![forbid(unsafe_code)]` (links bundled C SQLite3) | `rusqlite` (`default-features = false`, `bundled` + FTS5), `ed25519-dalek`, `sha2`, `serde_json`, `sirkaf-safety` | Ed25519 + SHA-256 verification against pinned pubkey (with test-only key injection), monotonic `pack_version` anti-rollback checks, atomic read-only SQLite swaps, shared pure-Rust locale normalization (`en`, `tr`, `kmr`/`ckb`, `ar`), sanitized `OR`-tokenized FTS5 queries, composite BM25 confidence gate. |
-| `crates/sirkaf-core/` | `#![forbid(unsafe_code)]`, synchronous blocking I/O only | `ureq` (`default-features = false`, `rustls-no-provider`), `rustls` (`ring`), `sirkaf-safety`, `sirkaf-kb` | Deterministic query router (`<150` LOC), offline search/calculator orchestration, isolated opt-in HTTPS extractive RAG client behind optional `rag-https` Cargo feature (`https://`-only, `max_redirects(0)`, strict timeouts, `<= 64 KB` response cap). **No `tokio`, `hyper`, OpenSSL, or `aws-lc-rs`.** |
+| `crates/sirkaf-kb/` | `#![forbid(unsafe_code)]` (links bundled C SQLite3) | `rusqlite` (`default-features = false`, `bundled` + FTS5), `ed25519-dalek`, `sha2`, `serde`, `serde_json`, `sirkaf-safety` | Ed25519 + SHA-256 verification against pinned pubkey (with test-only key injection), monotonic `pack_version` anti-rollback checks, atomic read-only SQLite swaps, shared pure-Rust locale normalization (`en`, `tr`, `kmr`/`ckb`, `ar`), sanitized `OR`-tokenized FTS5 queries, composite BM25 confidence gate. |
+| `crates/sirkaf-core/` | `#![forbid(unsafe_code)]`, synchronous blocking I/O only | `ureq` (`default-features = false`, `rustls-no-provider`), `rustls` (`ring`), `ring`, `webpki-roots`, `sirkaf-safety`, `sirkaf-kb` | Deterministic query router (`<150` LOC), offline search/calculator orchestration, isolated opt-in HTTPS extractive RAG client behind optional `rag-https` Cargo feature (`https://`-only, `max_redirects(0)`, strict timeouts, `<= 64 KB` response cap). **No `tokio`, `hyper`, OpenSSL, or `aws-lc-rs`.** |
 | `crates/sirkaf-ffi/` | Zero hand-written `unsafe` (isolates UniFFI macro glue) | `uniffi`, `sirkaf-core` | Thin Mozilla UniFFI shim for Kotlin (Alpha) and Swift (Beta). No business logic here. |
-| `crates/sirkaf-kb-cli/` | `#![forbid(unsafe_code)]` | `sirkaf-kb`, `serde_norway` | Deterministic Markdown + YAML 1.2 to SQLite+FTS5 `.pack` compiler (`BTreeMap` order, `page_size=4096`, `secure_delete=ON`, FTS5 `optimize`, `VACUUM`), license/numeric-diff validator, SHA-256 digester, and Ed25519 manifest signer with `pack_version`/`schema_version`. |
+| `crates/sirkaf-kb-cli/` | `#![forbid(unsafe_code)]` | `sirkaf-kb`, `sirkaf-safety`, `serde`, `serde_norway` | Deterministic Markdown + YAML 1.2 to SQLite+FTS5 `.pack` compiler (`BTreeMap` order, `page_size=4096`, `secure_delete=ON`, FTS5 `optimize`, `VACUUM`), license/numeric-diff validator, SHA-256 digester, and Ed25519 manifest signer with `pack_version`/`schema_version`. |
 | `kb/` & `tests/fixtures/` | Version-controlled data & fixtures | Markdown + YAML 1.2, JSON/TOML | Jurisdiction/language-scoped seed entries (`GLOBAL`, `TR` *TMK Madde 40* + 2018 AYM ruling; `en`, `tr`, `kmr`, `ar`) and declarative safety/PK/locale/adversarial test vectors. |
 | `android/` | Thin Native Kotlin (`minSdk 26`) | Kotlin, Android SDK | Calls Rust on `Dispatchers.IO`; inherits OS RTL (`ar`) and TalkBack; enforces Activity-wide `FLAG_SECURE`, `IME_FLAG_NO_PERSONALIZED_LEARNING`, `network_security_config.xml` (`cleartextTrafficPermitted="false"`), persistent one-tap Emergency/Crisis button, explicit network-boundary consent dialogs, and zero `INTERNET` permission in Phase 3 offline MVP (and dedicated `offline` flavor). |
 | `project_proposal/` & `presentation/` | Reproducible LuaLaTeX docs | `sirkafreport.cls`, `sirkafbeamer.sty`, `biber` | Swiss-engineering technical specification report and matching 16:9 Beamer presentation deck (`STIX Two` + `IBM Plex` + `Noto Sans Arabic` + `polyglossia`). |
@@ -60,11 +60,14 @@ Orchestrator mode runs a fixed planner/executor reasoning configuration; agents 
 Record a baseline before editing and iterate until every applicable check passes with zero regressions. Cargo gates apply once the workspace is scaffolded in Phase 1; edits under `project_proposal/` or `presentation/` must pass their `make check` audit (and `make distclean` before committing), and fuzz targets must always run with bounded iteration limits (e.g., `-- -runs=50000`) so non-interactive agent sessions never hang:
 
 ```bash
+# Full automated Rust, supply-chain & dual-ABI Android NDK verification harness (Phase 1+)
+./scripts/verify.sh
+
 # Technical report & Beamer deck verification (for edits under project_proposal/ or presentation/)
 (cd project_proposal && make check && make distclean)
 (cd presentation && make check && make distclean)
 
-# Workspace tests & property tests (Phase 1+)
+# Targeted workspace tests & property tests (Phase 1+)
 cargo test --workspace
 cargo test -p sirkaf-safety -- --nocapture
 

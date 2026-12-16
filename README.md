@@ -13,7 +13,7 @@ An open-source (`GPL-3.0`), offline-first, zero-cloud, non-diagnostic mobile ref
 
 ## Repository Structure
 
-- [AGENTS.md](AGENTS.md) — Operating contract, crate safety contracts, verification commands, mandatory human stop gates, and known repo quirks for Antigravity CLI Orchestrator mode.
+- [AGENTS.md](AGENTS.md) — Model-agnostic operating contract, crate safety contracts, verification commands, mandatory human stop gates, and known repo quirks for agents and contributors.
 - [PLAN.md](PLAN.md) — Schedule-independent, solo-viable / team-scalable Alpha roadmap and acceptance scorecard.
 - [Cargo.toml](Cargo.toml), [rust-toolchain.toml](rust-toolchain.toml), [deny.toml](deny.toml) — Pinned Rust workspace manifest (`GPL-3.0-only`, release `overflow-checks = true`), toolchain/NDK target pin, and `cargo-deny` license/ban policy.
 - [crates/](crates/) — Five-crate Rust workspace: `sirkaf-safety` (pure math/TTL/verifier contracts, `#![forbid(unsafe_code)]`), `sirkaf-kb` (YAML 1.2 + SQLite FTS5 schema & Ed25519 boundary), `sirkaf-core` (deterministic router & feature-gated `rag-https`), `sirkaf-ffi` (thin Mozilla UniFFI shim), and `sirkaf-kb-cli` (`serde_norway` YAML 1.2 compiler/validator).
