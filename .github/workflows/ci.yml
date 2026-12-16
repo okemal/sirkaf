@@ -18,7 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository (Git SHA-256 compatible)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        env:
+          GIT_DEFAULT_HASH: sha256
 
       - name: Install pinned Rust toolchain from rust-toolchain.toml
         run: |
@@ -28,7 +30,7 @@ jobs:
           cargo fmt --version
 
       - name: Cache Cargo registry and build artifacts
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/bin/cargo-ndk
@@ -48,12 +50,19 @@ jobs:
           command -v cargo-deny >/dev/null 2>&1 || cargo install --locked cargo-deny@0.22.3
           command -v cargo-audit >/dev/null 2>&1 || cargo install --locked cargo-audit@0.23.0
 
-      - name: Install Android NDK r28 (28.2.13676358)
+      - name: Ensure Android NDK r28+ is available
         run: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           NDK_VER="28.2.13676358"
-          NDK_DIR="${ANDROID_SDK_ROOT:-$ANDROID_HOME}/ndk/${NDK_VER}"
+          NDK_DIR="${SDK_ROOT}/ndk/${NDK_VER}"
+          if [[ -n "${ANDROID_NDK_LATEST_HOME:-}" && -d "${ANDROID_NDK_LATEST_HOME}" ]]; then
+            LATEST_MAJOR="$(basename "${ANDROID_NDK_LATEST_HOME}" | cut -d. -f1)"
+            if [[ "$LATEST_MAJOR" =~ ^[0-9]+$ ]] && (( LATEST_MAJOR >= 28 )); then
+              NDK_DIR="${ANDROID_NDK_LATEST_HOME}"
+            fi
+          fi
           if [[ ! -d "$NDK_DIR" ]]; then
-            yes | "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "ndk;${NDK_VER}"
+            printf 'y\n%.0s' {1..20} | "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" "ndk;${NDK_VER}"
           fi
           echo "ANDROID_NDK_HOME=${NDK_DIR}" >> "$GITHUB_ENV"
 
