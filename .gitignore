@@ -40,7 +40,7 @@ target/
 fuzz/artifacts/
 fuzz/corpus/
 
-# LaTeX Proposal Build Artifacts
+# LaTeX Proposal & Beamer Presentation Build Artifacts
 *.aux
 *.log
 *.out
@@ -52,7 +52,18 @@ fuzz/corpus/
 *.synctex.gz
 *.bbl
 *.blg
+*.bcf
+*.run.xml
+*.nav
+*.snm
+*.vrb
+*.hd
+project_proposal/build/
 project_proposal/main.pdf
+project_proposal/*.synctex.gz
+presentation/build/
+presentation/main.pdf
+presentation/*.synctex.gz
 
 # Compiled Packs, Captures & Private Keys (Never Commit Secrets)
 *.pack

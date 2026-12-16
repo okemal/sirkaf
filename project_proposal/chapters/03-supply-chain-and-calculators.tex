@@ -1,0 +1,123 @@
+% ==============================================================================
+% chapters/03-supply-chain-and-calculators.tex — Git-as-CDN & Deterministic PK
+% ==============================================================================
+\chapter[head={Supply Chain \& Calculators}]{Knowledge Supply Chain and Deterministic Pharmacology Calculators}
+\label{ch:supply-calculators}
+\chapterlead{Zero-server cryptographic knowledge distribution, per-document licensing and harm-reduction tiers, and first-principles mathematical verification for clinical, volumetric, and pharmacokinetic calculators.}
+
+\section{\emph{Git-as-CDN} Authoring Schema and Upstream Licensing}
+\label{sec:supply-chain}
+
+Sirkaf operates with zero hosted backend servers. Every knowledge entry is authored as a Markdown document with mandatory YAML~1.2 frontmatter parsed via \code{serde\_norway} (avoiding YAML~1.1 boolean coercion such as \code{NO} $\to$ \code{false}). Crucially, the schema separates \textbf{ISO-3166-1 alpha-2 \code{jurisdiction}} (\langtag{GLOBAL}, \langtag{TR}, etc.) from \textbf{BCP-47 \code{language}} (\langtag{en}, \langtag{tr}, \langtag{kmr}, \langtag{ar}):
+
+\begin{lstlisting}[caption={Mandatory YAML~1.2 frontmatter schema for Sirkaf Markdown knowledge entries.}]
+doc_id: "law-tr-tmk40-001"
+jurisdiction: "TR"                     # ISO-3166-1 alpha-2 (TR, DE, ...) or GLOBAL
+language: "tr"                         # BCP-47 language tag (en | tr | kmr | ar)
+evidence_tier: "tier_1_clinical"       # tier_1_clinical | tier_2_specialist | tier_3_harm_reduction
+content_mode: "verbatim_open"          # verbatim_open | cited_summary
+license: "Public-Domain-Statute"       # Per-document license verified in CI
+source_citation: "4721 sayili TMK Madde 40 (RG 24607) & AYM E.2017/130 K.2017/165 (RG 30366)"
+source_url: "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=4721&MevzuatTur=1&MevzuatTertip=5"
+last_verified: "2026-12-16"            # ISO-8601 UTC date
+review_cycle_days: 180                 # 180 d for statutory/legal policies; 365-730 d for clinical refs
+\end{lstlisting}
+
+\begin{licensenote}[Per-Document Licensing \& Evidence-Tier Governance]
+  \textbf{Upstream Copyright Reality:} \ac{wpath} SoC~8~\cite{Coleman2022} is licensed \textbf{CC BY-NC-ND~4.0} (prohibiting derivatives and community translations); UCSF Guidelines (2nd ed., 2016)~\cite{Deutsch2016} and \emph{Transfeminine Science}~\cite{TransfemScience} are \textbf{all-rights-reserved}; community DIY archives without license files default to all-rights-reserved copyright; whereas \code{estrannaise.js}~\cite{EstrannaiseJS} is \textbf{MIT-licensed} (GPLv3-compatible) and statutory texts such as \ac{tmk} Article~40 and \ac{aym} rulings~\cite{TMK4721,AYM2018} are public-domain law.
+
+  \textbf{Resolution Across Three Evidence Tiers:}
+  \begin{itemize}
+    \item \code{tier\_1\_clinical}: Peer-reviewed practice guidelines~\cite{Hembree2017,Coleman2022}, primary pharmacology studies~\cite{Kuhl2005,Oriowo1980,Recio1986,SierraRamirez2011}, and primary statutes (\ac{tmk} Art.~40 + 2018 \ac{aym} annulment of the permanent-sterility requirement—preventing stale pre-2018 legal misinformation).
+    \item \code{tier\_2\_specialist}: Vetted pharmacology literature syntheses (original \code{cited\_summary} tables citing primary DOIs and \cite{TransfemScience}), public-health injection protocols, and institutional legal-aid guides.
+    \item \code{tier\_3\_harm\_reduction}: Explicitly badged self-managed care safety checklists (bloodwork monitoring panels, sterile \ac{im}/\ac{subq} technique, sharps disposal, controlled-substance legal warnings). \textbf{CI strictly rejects verbatim copying from NC-ND/all-rights-reserved sources and strictly forbids vendor names, purchasing links, or customs-evasion guides.}
+  \end{itemize}
+\end{licensenote}
+
+\subsection{Deterministic Compilation, Anti-Rollback, and Testable Verification}
+\label{sec:deterministic-pack}
+
+On signed release tags, \crate{sirkaf-kb-cli} compiles Markdown files in canonical lexicographical \code{BTreeMap} order into a byte-reproducible SQLite+\ac{fts5} \code{.pack} (\code{PRAGMA page\_size = 4096}, \code{secure\_delete = ON}, \code{journal\_mode = MEMORY}, \ac{fts5} \code{'optimize'}, and \code{VACUUM}, zero embedded timestamps). It computes the SHA-256 digest, embeds strictly monotonic \code{pack\_version} and \code{schema\_version} fields into the JSON manifest, and signs the manifest with an offline/\ac{hsm}-backed Ed25519 key. Before performing an atomic filesystem swap, \crate{sirkaf-kb} verifies the Ed25519 signature against its compile-time pinned public key, checks the SHA-256 digest, and rejects any rollback (\code{new.pack\_version < active.pack\_version}) or unsupported \code{schema\_version} (\reqref{req:cry-pack}). Test-only verifying-key injection constructors allow CI and agentic harnesses to run end-to-end compile--sign--tamper suites while keeping production keys air-gapped.
+
+\section{First-Principles Deterministic Calculators (\texorpdfstring{\crate{sirkaf-safety}}{sirkaf-safety})}
+\label{sec:calculators}
+
+All numeric tools execute purely in \crate{sirkaf-safety} with zero LLM involvement (\reqref{req:saf-math}). Rather than trusting third-party scripts uncritically, every calculator follows a first-principles mathematical and primary-literature audit (\reqref{req:saf-provenance}).
+
+\subsection{Clinical Lab SI Unit Converter and Safety-Lab Schema}
+\label{sec:si-math}
+
+Exact biochemical SI conversions use IUPAC molar masses (rejecting \code{NaN}, $\pm\infty$, and negative values):
+\begin{align}
+  \text{Estradiol ($E_2$, $M = \qty{272.38}{\gram\per\mole}$):} \quad & \qty{1}{\pg\per\mL} \approx \qty{3.6713}{\pmol\per\liter}, \label{eq:e2-si} \\
+  \text{Testosterone ($T$, $M = \qty{288.42}{\gram\per\mole}$):} \quad & \qty{1}{\ng\per\dL} \approx \qty{0.03467}{\nmol\per\liter}. \label{eq:t-si}
+\end{align}
+The extensible schema supports guideline-cited safety labs—\textbf{hematocrit/hemoglobin} (testosterone erythrocytosis), \textbf{potassium/creatinine} (spironolactone hyperkalemia), \textbf{prolactin} (cyproterone acetate monitoring), \textbf{ALT/AST} (bicalutamide hepatotoxicity), \textbf{SHBG}, and \textbf{LH/FSH}—with each additional factor and range locked only after primary-guideline citation and human sign-off.
+
+\subsection{Vial Concentration, Syringe Volume, and Ester Stoichiometry}
+\label{sec:volume-math}
+
+To prevent catastrophic $10\times$ syringe-reading overdoses in self-administered injection harm reduction, \crate{sirkaf-safety} provides exact dimensional conversion between target ester mass $d$ (\unit{\milli\gram}), vial concentration $c$ (\unit{\milli\gram\per\mL}), physical draw volume $V = d / c$ (\unit{\mL}), U-100 syringe graduations ($100\,V$ units), dead-space loss $V\sub{dead}$ per injection (for vial longevity $N\sub{inj} = \lfloor V\sub{vial} / (V + V\sub{dead}) \rfloor$), and IUPAC active-estradiol mass fractions $f\sub{active} = M_{E_2} / M\sub{ester}$ (\zcref{tab:esters}), paired with confirmation prompts whenever $V$ triggers extreme-value sanity bounds.
+
+\begin{table}[htbp]
+  \centering
+  \caption{IUPAC stoichiometric active-estradiol mass fractions for common estradiol esters (pending Phase~2 human dossier verification alongside testosterone esters).}
+  \label{tab:esters}
+  \begin{tblr}{
+    width       = \textwidth,
+    colspec     = {X[1.5,l] Q[l,wd=23mm] Q[r,wd=22mm] Q[r,wd=24mm] X[1.3,l]},
+    cells       = {font=\sffamily\footnotesize, valign=m},
+    row{1}      = {font=\sffamily\footnotesize\bfseries, bg=edSurface, fg=edInk},
+    column{1}   = {font=\sffamily\footnotesize\bfseries, fg=edInk},
+    rowsep      = 2.8pt,
+    colsep      = 4.5pt,
+    hline{1}    = {0.9pt, fg=edInk},
+    hline{2}    = {0.5pt, fg=edRuleDark},
+    hline{Z}    = {0.9pt, fg=edInk},
+    hline{3-Y}  = {0.3pt, fg=edRule},
+  }
+    Compound & Formula & Molar Mass (\unit{\gram\per\mole}) & Active $E_2$ Mass & Primary Reference \\
+    Free Estradiol ($E_2$) & $\mathrm{C_{18}H_{24}O_2}$ & 272.38 & \qty{100.00}{\percent} & IUPAC / Kuhl~\cite{Kuhl2005} \\
+    Estradiol Valerate (EV) & $\mathrm{C_{23}H_{32}O_3}$ & 356.50 & \qty{76.40}{\percent} & Oriowo~\cite{Oriowo1980}, Kuhl~\cite{Kuhl2005} \\
+    Estradiol Benzoate (EB) & $\mathrm{C_{25}H_{28}O_3}$ & 376.49 & \qty{72.35}{\percent} & Oriowo~\cite{Oriowo1980}, Kuhl~\cite{Kuhl2005} \\
+    Estradiol Enanthate (EEn) & $\mathrm{C_{25}H_{36}O_3}$ & 384.55 & \qty{70.83}{\percent} & Recio~\cite{Recio1986}, Kuhl~\cite{Kuhl2005} \\
+    Estradiol Cypionate (EC) & $\mathrm{C_{26}H_{36}O_3}$ & 396.56 & \qty{68.69}{\percent} & Oriowo~\cite{Oriowo1980}, Sierra-Ram{\'i}rez~\cite{SierraRamirez2011} \\
+    Estradiol Undecylate (EU) & $\mathrm{C_{29}H_{44}O_3}$ & 440.66 & \qty{61.81}{\percent} & Kuhl~\cite{Kuhl2005} \\
+  \end{tblr}
+\end{table}
+
+\subsection{Numerically Stable Analytical 3-Compartment \acs{pk} Engine}
+\label{sec:pk-engine}
+
+Following established linear compartmental pharmacokinetics~\cite{Kuhl2005,EstrannaiseJS}, intramuscular or subcutaneous ester depot dynamics map onto a first-order three-compartment \ac{ode} system tracking the injection oil depot $D(t)$, circulating unhydrolyzed ester $S_E(t)$, and bioidentical serum estradiol $E_2(t)$ driven by bolus doses $d_i$ at times $t_i$:
+\begin{equation}
+  \frac{\dd D}{\dd t} = -k_1 D + \sum_i d_i \delta(t - t_i), \qquad
+  \frac{\dd S_E}{\dd t} = k_1 D - k_2 S_E, \qquad
+  \frac{\dd E_2}{\dd t} = k_2 S_E - k_3 E_2.
+  \label{eq:pk-ode}
+\end{equation}
+For distinct positive rate constants $k_1 \neq k_2 \neq k_3 \neq k_1$, a single bolus $d$ at $t=0$ yields the Bateman partial-fraction response:
+\begin{equation}
+  E_2(t) = \frac{F \cdot d\sub{active}}{V_d}\, k_1 k_2 \sum_{m=1}^{3} \frac{\ee^{-k_m t}}{\prod_{j \neq m} (k_j - k_m)}, \qquad t \ge 0.
+  \label{eq:bateman}
+\end{equation}
+
+\begin{clinicalcaution}[Numerical Degeneracy, Steady-State Exactness \& Variability Disclosure]
+  \textbf{Confluent Rate Cancellation:} Whenever $|k_i - k_j| \to 0$ (which occurs in fitted ester parameter sets), naive evaluation of \zcref{eq:bateman} suffers catastrophic IEEE-754 floating-point cancellation or division-by-zero (\code{NaN}). \crate{sirkaf-safety} therefore evaluates the exact confluent divided-difference limit (equivalently, the $(3,1)$ entry of the $3\times 3$ lower-bidiagonal matrix exponential $\exp(\mathbf{A}t)$), remaining smooth and strictly non-negative for all $k_1, k_2, k_3 > 0$.
+
+  \textbf{Exact Periodic Steady State \& Mass Conservation:} Rather than truncating a finite dose sum (which underestimates long-half-life esters such as undecylate), each exponential mode sums analytically via $\sum_{n=0}^{\infty} \ee^{-k_m(t + n\tau)} = \ee^{-k_m t} / \bigl(-\operatorname{expm1}(-k_m \tau)\bigr)$ for $t \in [0, \tau)$. Property tests (\code{proptest}) enforce the conservation invariant $k_3 \int_0^{\tau} E_{2,\mathrm{ss}}(t)\,\dd t = (F/V_d)\,d\sub{active}$ to machine tolerance.
+
+  \textbf{Population Spread:} Because real-world serum levels vary $2\text{--}3\times$ between individuals, the UI always plots population interquartile variability bands alongside a disclaimer that blood testing is required to know actual levels.
+\end{clinicalcaution}
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/pk_depot_profiles}
+  \caption{Dimensionless normalized steady-state 3-compartment Bateman responses $E_2(t)/E_{2,\mathrm{mean}}$ over two \qty{7}{\day} cycles contrasting fast-release vs.\ slow-depot kinetics with an illustrative $\pm \qty{35}{\percent}$ population variability envelope. Illustrative mathematical parameters only; production ester rate constants are locked strictly after Phase~2 primary-literature human sign-off (\reqref{req:saf-provenance}).}
+  \label{fig:pk-profiles}
+\end{figure}
+
+\subsection{Mandatory Human-Oversight Calculator Verification Protocol}
+\label{sec:human-gate}
+
+Before any production parameter set ($k_1, k_2, k_3, F/V_d$, ester molar masses, or clinical lab intervals) merges into \crate{sirkaf-safety}, the Planner prepares a \textbf{Mathematical \& Primary-Literature Provenance Dossier} documenting: (1)~primary peer-reviewed trial datasets~\cite{Oriowo1980,Recio1986,SierraRamirez2011,Kuhl2005}, (2)~numerical cross-checks against MIT-licensed \code{estrannaise.js}~\cite{EstrannaiseJS} strictly as a secondary benchmark, (3)~confluent edge-case and mass-conservation \code{proptest} proofs, and (4)~explicit human project-lead sign-off (\reqref{req:saf-provenance}).

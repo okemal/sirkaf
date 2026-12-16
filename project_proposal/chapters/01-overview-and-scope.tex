@@ -1,0 +1,127 @@
+% ==============================================================================
+% chapters/01-overview-and-scope.tex — Mission, Boundaries, Cut List & Reqs
+% ==============================================================================
+\chapter[head={Overview, Scope \& Requirements}]{Project Overview, Scope, and Baseline Requirements}
+\label{ch:overview}
+\chapterlead{Humanitarian context, ethical and non-\acs{samd} boundaries, disciplined Alpha scope cuts, fact-check audit revisions, and traceable engineering requirements.}
+
+\section{Mission, Etymology, and Platform Scope}
+\label{sec:mission}
+
+Transgender and gender-diverse individuals frequently confront fragmented, outdated, or actively censored access to evidence-based healthcare standards, pharmacology harm-reduction references, and statutory legal gender-recognition procedures. In restrictive jurisdictions, consulting web-based medical or legal portals can expose users to network surveillance, ISP blocking, or physical device inspection, while many people worldwide rely on older smartphones constrained to \qtyrange{2}{3}{\GB} of RAM and intermittent connectivity.
+
+\textbf{Sirkaf}—named after the \emph{Lubunca} term for ``home'' or ``safe shelter''—addresses this gap as an open-source (\texttt{GPL-3.0}), offline-first, zero-cloud Android reference platform:
+\begin{itemize}
+  \item \textbf{Primary Platform (Alpha):} Android~8.0+ (\code{minSdk 26}), explicitly supporting both 64-bit (\code{arm64-v8a}) and legacy 32-bit (\code{armeabi-v7a}) \acp{abi} on \qtyrange{2}{3}{\GB} RAM hardware.
+  \item \textbf{Sideload-Ready Distribution:} Reproducible, signed per-\ac{abi} split APKs distributed via GitHub Releases, Obtainium, and F-Droid without Google Play Services dependencies.
+  \item \textbf{Multilingual Seed Focus:} Four initial content languages spoken across Türkiye and surrounding regions—\textbf{English (\langtag{en}), Turkish (\langtag{tr}), Northern Kurdish / Kurmanji (\langtag{kmr}, with Sorani \langtag{ckb} script normalization), and Arabic (\langtag{ar}, full \ac{rtl})}—spanning global pharmacology (\langtag{GLOBAL}) and Turkish statutory law (\langtag{TR}, \ac{tmk} Article~40~\cite{TMK4721,AYM2018}).
+  \item \textbf{Secondary Platform (Beta):} iOS remains deferred; the shared Rust core stays Swift-\ac{ffi} ready via Mozilla \ac{ffi} tooling (UniFFI~\cite{MozillaUniFFI}), modeled as a generic offline signed knowledge-pack reader.
+\end{itemize}
+
+\section{Non-\acs{samd} Ethical, Clinical, and Harm-Reduction Boundaries}
+\label{sec:boundaries}
+
+Sirkaf maintains a strict separation between \textbf{platform engineering with educational mathematical modeling} and \textbf{clinical prescribing}. To protect users and remain outside regulated \ac{samd} classification under frameworks such as the US FDA 21st Century Cures Act (non-device \ac{cds}) and the \ac{mdr}, all Alpha capabilities obey three hard boundaries:
+\begin{enumerate}
+  \item \textbf{Deterministic Math, Zero Prescribing:} Stateless tools convert user-entered lab units via exact SI molar factors, compute physical syringe volumes and ester active-hormone mass fractions to prevent $10\times$ volumetric errors, and evaluate published analytical 3-compartment \ac{pk} population equations with explicit inter-individual variability bands. Sirkaf never generates individualized dosage recommendations, diagnoses, or treatment plans.
+  \item \textbf{First-Principles Verification \& Human Oversight:} Community scripts are never adopted blindly. Every calculator equation, numerical method, pharmacokinetic parameter, molecular mass, and reference interval is derived and audited against primary peer-reviewed literature~\cite{Kuhl2005,Oriowo1980,Recio1986,SierraRamirez2011,Hembree2017} and requires explicit human lead sign-off before production inclusion.
+  \item \textbf{Evidence-Based Harm Reduction Without Sourcing:} Because users locked out of formal clinics rely on self-managed (\ac{diy}) \ac{gaht}, Sirkaf includes vetted harm-reduction references (bloodwork monitoring panels, sterile \ac{im}/\ac{subq} injection hygiene, needle dead-space guidance, and statutory controlled-substance warnings). \textbf{Grey-market vendor names, purchasing links, and customs-evasion guides are strictly forbidden.}
+\end{enumerate}
+
+\section{Disciplined Alpha Cut List and Fact-Check Audit}
+\label{sec:cutlist}
+
+Aggressive scope discipline eliminates C++ memory-safety hazards, OOM crash risks, and uncontrolled probabilistic failure modes, bounding Alpha hand-written code to roughly \numrange{3500}{4500}~\ac{loc} (\zcref{tab:cutlist}). \zcref{tab:fact-check} records seven technical, legal, and clinical-safety findings identified during specification audits and resolved directly in this architecture.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Explicit Alpha cut list, deferral rationale, and deterministic Alpha alternatives.}
+  \label{tab:cutlist}
+  \begin{tblr}{
+    width       = \textwidth,
+    colspec     = {Q[l,wd=31mm] X[1.3,l] X[1.3,l]},
+    cells       = {font=\sffamily\footnotesize, valign=m},
+    row{1}      = {font=\sffamily\footnotesize\bfseries, bg=edSurface, fg=edInk},
+    column{1}   = {font=\sffamily\footnotesize\bfseries, fg=edInk},
+    rowsep      = 3pt,
+    colsep      = 4.5pt,
+    hline{1}    = {0.9pt, fg=edInk},
+    hline{2}    = {0.5pt, fg=edRuleDark},
+    hline{Z}    = {0.9pt, fg=edInk},
+    hline{3-Y}  = {0.3pt, fg=edRule},
+  }
+    Deferred Capability & Reason for Deferral Beyond Alpha & Deterministic Alpha Alternative \\
+    On-device LLM (\code{llama.cpp}) & Large C++ attack surface, \code{armeabi-v7a} \ac{ndk} fragility, severe OOM risk on \qtyrange{2}{3}{\GB} RAM phones. & Optional, off-by-default HTTPS adapter to a user-supplied OpenAI-compatible endpoint (omitted in \code{offline} flavor). \\
+    On-device ML router (\code{tract}/ONNX) & Probabilistic misrouting hazard on safety-critical queries and extra ML dependency bloat. & Deterministic pure-Rust rule router ($< 150$\,\acs{loc}) with auditable unit and property tests. \\
+    Camera OCR lab parsing & High clinical hazard from misread decimals, shifted rows, or swapped units on photographed reports. & Structured manual entry with explicit unit selectors and $10\times$ extreme-value sanity prompts. \\
+    Persisted user notes \& SQLCipher & Persisting \ac{phi} on disk introduces device-seizure exposure and native crypto overhead. & Stateless in-memory calculators (zero \ac{phi} written to disk); public \ac{kb} in read-only SQLite. \\
+    Embedded Tor (\code{arti-client}) & Large async dependency tree, APK bloat, and mobile background-lifecycle instability. & Rely on OS-level VPN/Tor routing (e.g., Orbot); app emits zero background traffic by default. \\
+    On-device neural translation & Multi-gigabyte weights and hallucination risk on static clinical or statutory legal text. & Human-reviewed static \ac{kb} packs across \langtag{en}, \langtag{tr}, \langtag{kmr}, and \langtag{ar} validated in CI. \\
+    iOS shell \& vendor directories & Doubles UI QA surface; vendor sourcing creates severe legal/safety liability. & Android-first thin Kotlin shell; harm-reduction medical safety only with zero sourcing links. \\
+  \end{tblr}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Summary of empirical fact-check findings resolved in the Sirkaf Alpha architecture.}
+  \label{tab:fact-check}
+  \begin{tblr}{
+    width       = \textwidth,
+    colspec     = {Q[l,wd=23mm] X[1.05,l] X[1.25,l] X[1.25,l]},
+    cells       = {font=\sffamily\scriptsize, valign=m},
+    row{1}      = {font=\sffamily\scriptsize\bfseries, bg=edSurface, fg=edInk},
+    column{1}   = {font=\sffamily\scriptsize\bfseries, fg=edInk},
+    rowsep      = 2.6pt,
+    colsep      = 3.5pt,
+    hline{1}    = {0.9pt, fg=edInk},
+    hline{2}    = {0.5pt, fg=edRuleDark},
+    hline{Z}    = {0.9pt, fg=edInk},
+    hline{3-Y}  = {0.3pt, fg=edRule},
+  }
+    Audit Area & Initial Assumption & Empirical Finding & Sirkaf Resolution \\
+    Upstream Licensing & Bundle verbatim WPATH, UCSF, and TFS excerpts under CC BY-SA. & WPATH SoC~8~\cite{Coleman2022} is CC BY-NC-ND~4.0; UCSF~\cite{Deutsch2016} and TFS~\cite{TransfemScience} are all-rights-reserved; \code{estrannaise.js}~\cite{EstrannaiseJS} is MIT. & Track YAML \code{license} and \code{content\_\allowbreak mode} per file; use \code{cited\_\allowbreak summary} + primary DOIs for closed sources; require written permission for verbatim copies. \\
+    Rust \code{forbid} Policy & Apply \code{forbid(unsafe\_\allowbreak code)} inside UniFFI host crate. & \code{uniffi::\allowbreak setup\_\allowbreak scaffolding!()} expands to \code{unsafe} FFI glue; \code{rusqlite} links C SQLite3. & Isolate UniFFI glue in thin \crate{sirkaf-ffi} (zero hand-written \code{unsafe}); keep strict \code{forbid} on all four logic crates. \\
+    Multilingual FTS5 & Built-in \code{unicode61} handles Turkish, Kurdish, and Arabic. & Tested on SQLite~3.55: \textturkish{SAĞLIK} $\ne$ \textturkish{sağlık}, \code{tenduristı} $\ne$ \code{Tenduristî}, Arabic harakat/alef fail, and \ac{idf} floors at $10^{-6}$ at $\ge 50\%$ DF. & Add shared pure-Rust locale pre-normalizer over shadow columns, literal \code{OR} query sanitization, and calibrated weighted \ac{bm25}. \\
+    \ac{pk} Numerical Rigor & Reuse third-party Bateman partial-fraction equations directly. & Naive partial fractions suffer cancellation/\code{NaN} as $|k_i - k_j| \to 0$; finite periodic sums truncate slow depots. & Use confluent divided-difference / $3\times 3$ matrix exponential, exact \code{expm1} steady-state series, and mandatory human literature sign-off. \\
+    Post-LLM Verifier & Reject responses with ungrounded bare numbers. & Bare checks miss swapped units (\unit{\pg\per\mL} vs.\ \unit{\pmol\per\liter}), ranges (\code{100--200}), and locale commas. & Expand shared-unit ranges, check both \code{(value, unit)} pairs and standalone numbers/citations, and always show verbatim \ac{kb} text. \\
+    Emergency Recall & Rules guarantee 100\% real-world emergency capture. & Rules guarantee 100\% recall only on curated suites; real slang/typos can evade matching. & Pair curated 100\% pre-LLM gate with a persistent, 1-tap \textbf{Emergency \& Crisis} UI action independent of search routing. \\
+    Device-Seizure Privacy & Zero \ac{phi} + zero traffic suffices under seizure. & Recents thumbnails, \ac{ime} caches, \ac{sni}, and launcher icons still leak presence. & Enforce Activity-wide \code{FLAG\_\allowbreak SECURE}, \code{IME\_FLAG\_NO\_\allowbreak PERSONALIZED\_\allowbreak LEARNING}, cleartext ban, and honest OS OpSec guidance. \\
+  \end{tblr}
+\end{table}
+
+\section{Traceable Engineering Requirements Baseline}
+\label{sec:requirements}
+
+Every mandatory architectural, mathematical, cryptographic, and privacy property of Sirkaf Alpha carries a unique traceable identifier verified directly in the compliance matrix (\zcref{tab:verification-matrix}).
+
+\begin{requirement}{id=REQ-SAF-01, title=Zero LLM Authority Over Clinical and Pharmacokinetic Math, priority=Mandatory, verify=Proptest \& Fuzz Suite, label=req:saf-math}
+All SI unit conversions, vial concentration / syringe-volume / dead-space calculations, ester molecular-weight fractions, and 3-compartment \ac{pk} curve evaluations shall execute deterministically in \crate{sirkaf-safety} (\code{\#![forbid(unsafe\_code)]}, zero I/O). Floating-point inputs shall reject \code{NaN}, $\pm\infty$, and negative values, while workspace release builds enable \code{overflow-checks = true}.
+\end{requirement}
+
+\begin{requirement}{id=REQ-SAF-02, title=First-Principles Medical Provenance and Human Sign-Off Gate, priority=Mandatory, verify=Human Dossier Audit, label=req:saf-provenance}
+No calculator equation, pharmacokinetic rate parameter ($k_1, k_2, k_3, F/V_d$), molecular mass, unit factor, sanity-alert bound, or clinical reference range shall enter production code without a Mathematical \& Primary-Literature Provenance Dossier audited against peer-reviewed medical/chemical sources and explicitly signed off by the human project lead.
+\end{requirement}
+
+\begin{requirement}{id=REQ-SAF-03, title=Pre-LLM Emergency Short-Circuit and Persistent Crisis Action, priority=Mandatory, verify=Adversarial Harness + UI QA, label=req:saf-crisis}
+Acute clinical red-flag queries (\ac{vte}/pulmonary embolism symptoms, severe adverse reactions, acute self-harm crisis) shall match locally in \crate{sirkaf-safety} with \qty{100}{\percent} recall on the curated suite prior to any retrieval or network call. In addition, the Android shell shall expose a persistent 1-tap Emergency \& Crisis action on every primary screen.
+\end{requirement}
+
+\begin{requirement}{id=REQ-SAF-04, title=Fail-Closed Post-LLM Verifier and Mandatory Verbatim Rendering, priority=Mandatory, verify=Mock LLM Verifier Suite, label=req:saf-verifier}
+When opt-in extractive \ac{rag} is invoked, \crate{sirkaf-safety} shall normalize shared-unit ranges and locale decimals and verify every \code{(value, unit)} pair, standalone numeric quantity, and citation ID against user input and retrieved chunks. Any mismatch shall discard AI output fail-closed (\qty{100}{\percent} blocking in adversarial mock tests), and verbatim \ac{kb} text shall always render beside passing summaries.
+\end{requirement}
+
+\begin{requirement}{id=REQ-CRY-01, title=Cryptographic Pack Verification and Anti-Rollback Integrity, priority=Mandatory, verify=Tamper Injection Suite, label=req:cry-pack}
+\crate{sirkaf-kb} shall verify Ed25519 release manifests against a compile-time pinned public key, validate SQLite SHA-256 digests, and enforce strictly monotonic \code{pack\_version} and supported \code{schema\_version} checks prior to atomic filesystem swaps (\qty{100}{\percent} rejection of unsigned, bit-flipped, or rolled-back packs).
+\end{requirement}
+
+\begin{requirement}{id=REQ-LOC-01, title=Pure-Rust Multilingual Normalization and Retrieval Calibration, priority=Mandatory, verify=Locale FTS5 Test Matrix, label=req:loc-fts}
+\crate{sirkaf-kb} and \crate{sirkaf-kb-cli} shall apply a shared pure-Rust locale normalizer supporting \langtag{en}, \langtag{tr} (\textturkish{İ/i}, \textturkish{I/ı}), \langtag{kmr}/\langtag{ckb} (Kurmanji circumflexes, Turkish-keyboard cross-typing, and Sorani Arabic script), and \langtag{ar} (tashkeel, hamza/alef, tatweel) over indexed shadow columns while preserving \code{UNINDEXED} verbatim text.
+\end{requirement}
+
+\begin{requirement}{id=REQ-PRV-01, title=Zero-PHI Persistence and Zero Offline Network Leakage, priority=Mandatory, verify=AVD PCAP + Manifest Audit, label=req:prv-zero}
+Sirkaf shall persist zero user lab inputs, calculator schedules, or search history to disk, embed zero analytics/telemetry SDKs, enforce Activity-wide \code{FLAG\_SECURE} and \code{cleartextTrafficPermitted="false"}, omit \code{INTERNET} permission in Phase~3 / \code{offline} flavor, and record 0 outbound packets in full offline \ac{pcap} audits.
+\end{requirement}
+
+\begin{requirement}{id=REQ-PRF-01, title={Legacy Android Footprint, Latency, and Memory Ceilings}, priority=Mandatory, verify=CI Size + Legacy Profiling, label=req:prf-legacy}
+Per-\ac{abi} split APKs (\code{arm64-v8a}, \code{armeabi-v7a}) shall not exceed \qty{15}{\MB}, the baseline seed \code{.pack} shall not exceed \qty{15}{\MB}, P95 \ac{fts5} latency shall remain $\le \qty{50}{\milli\second}$, and idle RAM on \qtyrange{2}{3}{\GB} Android~8/9 hardware shall remain $\le \qty{60}{\MB}$.
+\end{requirement}

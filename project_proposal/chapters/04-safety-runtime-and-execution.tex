@@ -1,0 +1,131 @@
+% ==============================================================================
+% chapters/04-safety-runtime-and-execution.tex — Runtime, Privacy, Roadmap & Matrix
+% ==============================================================================
+\chapter[head={Runtime Safety \& Execution}]{Runtime Safety, Execution Plan, and Verification Matrix}
+\label{ch:runtime-execution}
+\chapterlead{Fail-closed runtime paths, restrictive-jurisdiction privacy posture, solo-viable / team-scalable workstreams, gate-driven delivery phases, and requirements compliance verification.}
+
+\section{Deterministic Runtime Paths and Fail-Closed Guards}
+\label{sec:runtime}
+
+Sirkaf separates default offline lookup, stateless deterministic calculators, and optional guarded \ac{rag} into three auditable execution paths (\zcref{fig:runtime}):
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/runtime_paths}
+  \caption{Deterministic runtime execution paths illustrating pre-LLM emergency interception, persistent 1-tap crisis access, offline calculator and \ac{fts5} retrieval paths, and the opt-in fail-closed guarded \ac{rag} pipeline.}
+  \label{fig:runtime}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Offline Multilingual Reference (Default):} After local red-flag screening (\reqref{req:saf-crisis}), \crate{sirkaf-kb} executes sanitized \code{OR}-tokenized \ac{fts5} search over the verified snapshot across \langtag{en}, \langtag{tr}, \langtag{kmr}, and \langtag{ar}, returning ranked verbatim passages annotated with \code{evidence\_tier}, \code{source\_citation}/\code{source\_url}, and \ac{ttl} status computed by \crate{sirkaf-safety} using an explicit \code{today\_utc} parameter. If an offline legacy phone's battery-drained clock resets earlier than \code{last\_verified}, signed day arithmetic avoids underflow and returns \code{ClockSkewSuspected} fail-closed (amber clock-skew banner and automatic \ac{rag} exclusion).
+  \item \textbf{Stateless Deterministic Calculators:} Lab SI conversion, vial/syringe volume math, and analytical 3-compartment \ac{pk} curve evaluation execute entirely in memory (\reqref{req:saf-math}) with zero disk persistence (\reqref{req:prv-zero}); all entered values are discarded upon leaving the screen.
+  \item \textbf{Opt-In Guarded \ac{rag} (Disabled by Default; Omitted in \code{offline} Flavor):} Only in the \code{standard} flavor after explicit opt-in and a user-supplied OpenAI-compatible \code{https://} URL: (a)~local red-flag short-circuit runs first; (b)~non-expired \ac{fts5} chunks must clear the composite \ac{bm25} + term-coverage gate (abstaining locally on low confidence); (c)~explicit network-boundary consent gates synchronous \code{ureq}+\code{rustls}(\code{ring}) requests enforcing \code{https://} only, \code{max\_redirects(0)}, strict connect/read timeouts, and a $\le \qty{64}{\KB}$ response cap; and (d)~\crate{sirkaf-safety} expands shared-unit ranges (e.g., \code{100--200 pg/mL}), normalizes locale decimals (\code{.} vs.\ \code{,}), and validates every \code{(value, unit)} pair, standalone numeric quantity, and citation tag fail-closed (\reqref{req:saf-verifier}). Passing summaries always render beside the verbatim source \ac{kb} passage beneath a non-authoritative banner.
+\end{enumerate}
+
+\section{Restrictive-Jurisdiction Device Privacy}
+\label{sec:privacy}
+
+Sirkaf embeds zero analytics, telemetry, or crash SDKs and persists zero \ac{phi}. To maintain an honest operational security model, Alpha enforces four concrete platform mitigations and discloses residual risks clearly:
+\begin{itemize}
+  \item \textbf{Activity-Wide Screen Protection:} \code{WindowManager.LayoutParams.FLAG\_SECURE} is enabled unconditionally on the \code{Activity} window (covering search inputs as well as calculator and reading screens) to block OS screenshots and Recents thumbnails. Automated visual QA uses non-release debug/instrumentation hooks stripped from release builds.
+  \item \textbf{Keyboard \& Transport Hardening:} Search and calculator fields set \code{IME\_\allowbreak FLAG\_NO\_\allowbreak PERSONALIZED\_\allowbreak LEARNING}; Android's \code{network\_\allowbreak security\_\allowbreak config.xml} disables cleartext traffic platform-wide via \code{cleartext\allowbreak Traffic\allowbreak Permitted=\allowbreak "false"}.
+  \item \textbf{Explicit Network Consent \& Residual Disclosure:} Any optional network crossing warns that TLS \ac{sni} and destination IPs remain visible to network observers unless OS-level VPN/Tor (e.g., Orbot) is active, and documentation discloses that the installed package icon remains visible during physical inspection unless isolated in Android Private Space or a Work Profile.
+\end{itemize}
+
+\section{Solo-Viable, Team-Scalable Execution Model and Phases}
+\label{sec:execution}
+
+Because the Alpha Cut List bounds total hand-written code to roughly \numrange{3500}{4500}~\ac{loc}, the architecture is partitioned into three decoupled crate workstreams (\zcref{tab:workstreams}) that \textbf{one lead engineer can deliver sequentially} via PR-gated agentic workflows—while allowing \textbf{1--2 recruited teammates} to plug directly into independent subsystem ownership with zero merge contention (notably, Workstream~C requires zero prior Rust experience thanks to UniFFI's typed Kotlin API).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Three decoupled engineering workstreams (solo-executable sequentially; 2--3 engineer parallelizable).}
+  \label{tab:workstreams}
+  \begin{tblr}{
+    width       = \textwidth,
+    colspec     = {Q[l,wd=27mm] Q[l,wd=34mm] X[l]},
+    cells       = {font=\sffamily\footnotesize, valign=m},
+    row{1}      = {font=\sffamily\footnotesize\bfseries, bg=edSurface, fg=edInk},
+    column{1}   = {font=\sffamily\footnotesize\bfseries, fg=edInk},
+    rowsep      = 3pt,
+    colsep      = 4.5pt,
+    hline{1}    = {0.9pt, fg=edInk},
+    hline{2}    = {0.5pt, fg=edRuleDark},
+    hline{Z}    = {0.9pt, fg=edInk},
+    hline{3-Y}  = {0.3pt, fg=edRule},
+  }
+    Workstream & Primary Ownership & Key Artifacts \& Boundaries \\
+    Workstream A & \ac{kb} Supply Chain, Crypto \& Multilingual IR & \crate{sirkaf-kb}, \crate{sirkaf-kb-cli}, YAML~1.2/SQLite schema, pure-Rust \langtag{en}/\langtag{tr}/\langtag{kmr}/\langtag{ar} normalizer, license + numeric-diff + zero-vendor CI gates, Ed25519 anti-rollback signing, seed dataset. \\
+    Workstream B & First-Principles Safety/PK Engine \& Guarded AI & \crate{sirkaf-safety}, \crate{sirkaf-core} ($< 150$\,\acs{loc} router + \code{rag-https}), primary-literature provenance dossier, \code{proptest}/bounded fuzz suites, composite \ac{bm25} calibration, adversarial harness. \\
+    Workstream C & Native Android Shell, \ac{ffi} \& Legacy/Privacy QA & \crate{sirkaf-ffi} (UniFFI), thin Kotlin UI (\code{minSdk 26}, \ac{rtl} \langtag{ar}, TalkBack, \code{FLAG\_SECURE}, \code{offline}/\code{standard} flavors), offline \code{.pack} import, headless AVD \code{-tcpdump} \ac{pcap} \& RAM profiling. \\
+  \end{tblr}
+\end{table}
+
+Alpha delivery progresses through five schedule-independent, gate-driven phases (\zcref{tab:phases}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Dependency-ordered Alpha delivery phases and objective exit gates.}
+  \label{tab:phases}
+  \begin{tblr}{
+    width       = \textwidth,
+    colspec     = {Q[l,wd=29mm] X[1.35,l] X[1.15,l]},
+    cells       = {font=\sffamily\footnotesize, valign=m},
+    row{1}      = {font=\sffamily\footnotesize\bfseries, bg=edSurface, fg=edInk},
+    column{1}   = {font=\sffamily\footnotesize\bfseries, fg=edInk},
+    rowsep      = 2.8pt,
+    colsep      = 4.5pt,
+    hline{1}    = {0.9pt, fg=edInk},
+    hline{2}    = {0.5pt, fg=edRuleDark},
+    hline{Z}    = {0.9pt, fg=edInk},
+    hline{3-Y}  = {0.3pt, fg=edRule},
+  }
+    Phase & Core Scope \& Deliverables & Objective Exit Gate \\
+    Phase~1: Foundation & Pin \code{rust-toolchain.toml}, scaffold 5-crate \code{sirkaf-*} workspace, \code{deny.toml}, \code{./scripts/verify.sh}, CI (\code{clippy}, \code{deny}, \code{audit}), YAML/SQLite schema, threat/non-\ac{samd} docs, dual-\ac{abi} \ac{ndk} check. & Clean CI producing \code{arm64-v8a} and \code{armeabi-v7a} libraries; strict \code{forbid(unsafe\_code)} verified on all logic crates. \\
+    Phase~2: Verified Core \& \ac{kb} Pipeline & Human sign-off on calculator provenance dossier; build \crate{sirkaf-kb-cli}, license/numeric/zero-vendor CI, Ed25519 anti-rollback \crate{sirkaf-kb} (\langtag{en}/\langtag{tr}/\langtag{kmr}/\langtag{ar}), and full \crate{sirkaf-safety} with \code{proptest} + bounded fuzzing (\code{-runs=50000}). & Byte-identical \code{.pack} SHA-256 across runs; \qty{100}{\percent} tamper \& rollback rejection; zero crashes across \code{proptest} (incl.\ \ac{pk} conservation) and fuzz suites. \\
+    Phase~3: Offline Android MVP & Deliver zero-network Kotlin shell (\code{offline} flavor, zero \code{INTERNET} permission) over UniFFI with multilingual search, stateless lab/volume/\ac{pk} calculators, persistent Crisis UI, \code{FLAG\_SECURE}, and local \code{.pack} import. & Split APK $\le \qty{15}{\MB}$/ABI; headless 2\,GB AVD \code{-tcpdump} \ac{pcap} = 0 packets, idle RAM $\le \qty{60}{\MB}$; physical Android~8/9 sign-off ($\le \qty{50}{\milli\second}$ P95). \\
+    Phase~4: Opt-In Guarded \ac{rag} & Enable \code{rag-https} in \code{standard} flavor: $< 150$\,\acs{loc} router, explicit consent dialogs, \code{ureq}+\code{ring} client tested against mock server \& stateless \code{llama-server}, composite \ac{bm25} abstention, fail-closed verifier. & \qty{100}{\percent} curated red-flag interception; \qty{100}{\percent} fail-closed blocking on injected ungrounded numbers/units; 0 calls on expired/low-confidence queries. \\
+    Phase~5: Audit \& Alpha Release & 100+ adversarial clinical/\ac{pk}/emergency/multilingual cases, full \ac{pcap} + \ac{rtl}/TalkBack QA, \code{cargo audit}/\code{deny} freeze, reproducible signed \code{offline} and \code{standard} split APKs on GitHub Releases / Obtainium / F-Droid. & All mandatory compliance matrix gates (\zcref{tab:verification-matrix}) verified \statusbadge{PASS}; human release walkthrough approved. \\
+  \end{tblr}
+\end{table}
+
+\section{Resource Budgets, Compliance Matrix, and Locked Governance}
+\label{sec:compliance}
+
+\zcref{fig:budgets} illustrates Sirkaf's legacy hardware ceilings relative to typical embedded cross-platform frameworks, and \zcref{tab:verification-matrix} consolidates every traceable Alpha requirement into the master verification matrix.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/resource_budgets}
+  \caption{Sirkaf Alpha legacy Android resource ceilings contrasted against typical unoptimized cross-platform mobile footprints.}
+  \label{fig:budgets}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Sirkaf Alpha Requirements Verification and Compliance Matrix (baseline pre-implementation status).}
+  \label{tab:verification-matrix}
+  \begin{vmatrixtable}
+    Req. ID & Requirement Summary & Method & Acceptance Criteria & Primary Verifier & Status \\
+    \reqref{req:saf-math} & Deterministic clinical, volume \& \ac{pk} math & Unit / Fuzz & Zero \code{unsafe}; finite checks; \code{proptest} conservation & \crate{sirkaf-safety} CI & \statusbadge{TBD} \\
+    \reqref{req:saf-provenance} & Primary-literature \& human calculator sign-off & Human Audit & Signed provenance dossier per parameter set & Human Lead Gate & \statusbadge{REVIEW} \\
+    \reqref{req:saf-crisis} & Pre-LLM emergency interception + 1-tap UI & Harness + UI & \qty{100}{\percent} curated red-flag match; 0 net calls & Adversarial Suite & \statusbadge{TBD} \\
+    \reqref{req:saf-verifier} & Fail-closed \code{(value, unit)} + range verifier & Mock LLM & \qty{100}{\percent} block on ungrounded values/units & Mock Verifier CI & \statusbadge{TBD} \\
+    \reqref{req:cry-pack} & Ed25519 + SHA-256 + anti-rollback swap & Tamper Suite & \qty{100}{\percent} reject unsigned, flipped, older packs & \crate{sirkaf-kb} CI & \statusbadge{TBD} \\
+    \reqref{req:loc-fts} & Pure-Rust \langtag{en}/\langtag{tr}/\langtag{kmr}/\langtag{ar} normalization & Locale Matrix & \qty{100}{\percent} cross-case/script recall; \ac{rtl} intact & \crate{sirkaf-kb} CI & \statusbadge{TBD} \\
+    \reqref{req:prv-zero} & Zero \ac{phi}, zero offline packets, \code{FLAG\_SECURE} & AVD \ac{pcap} & 0 outbound packets; 0 \code{INTERNET} in \code{offline} & \code{-tcpdump} + Audit & \statusbadge{TBD} \\
+    \reqref{req:prf-legacy} & Legacy APK, pack, latency \& RAM budgets & CI + Device & APK/pack $\le \qty{15}{\MB}$; P95 $\le \qty{50}{\milli\second}$; RAM $\le \qty{60}{\MB}$ & CI + Android~8/9 & \statusbadge{TBD} \\
+  \end{vmatrixtable}
+\end{table}
+
+\subsection{Locked Pre-Phase-1 Governance Baseline}
+\label{sec:governance}
+
+To eliminate ambiguity ahead of Phase~1 implementation, four foundational governance decisions are locked in this specification:
+\begin{itemize}
+  \item \textbf{Code \& Content Licensing:} Uniform \textbf{GNU GPLv3 (\code{GPL-3.0})} across all Sirkaf code (protecting safety-critical client/engine code from closed-source commercial forks and remaining fully compatible with F-Droid and all planned Rust dependencies; dual \code{MIT OR Apache-2.0} on core crates is reserved strictly if ever needed for Beta iOS App Store distribution), paired with per-document YAML content licenses (\code{CC-BY-SA-4.0} default for original \code{cited\_summary} entries).
+  \item \textbf{Seed Languages \& Jurisdictions:} \langtag{GLOBAL} pharmacology, clinical monitoring, and harm-reduction references plus \langtag{TR} statutory law (\ac{tmk} Article~40 + 2018 \ac{aym} ruling~\cite{TMK4721,AYM2018}) across \langtag{en}, \langtag{tr}, \langtag{kmr} (with \langtag{ckb} Sorani normalization), and \langtag{ar}.
+  \item \textbf{Android UI Toolkit:} Prototype Jetpack Compose with R8 full-mode shrinking on the 2\,GB RAM API~26/27 AVD in Phase~1/3; retain Compose if idle RAM stays comfortably under \qty{45}{\MB}, and fall back cleanly to classic Android XML Views if Compose approaches the \qty{60}{\MB} ceiling.
+  \item \textbf{Post-Alpha Governance:} Establish a written Clinical \& Harm-Reduction Review Charter requiring licensed clinician review for future \code{tier\_1\_clinical} updates, separate signing keys for community-maintained extension packs, and formal written permission workflows prior to bundling any verbatim non-open guidelines.
+\end{itemize}

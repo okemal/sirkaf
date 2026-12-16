@@ -1,0 +1,36 @@
+% ==============================================================================
+% figures/resource_budgets.tex — Legacy Android Budgets vs. Cross-Platform Baseline
+% ==============================================================================
+\begin{tikzpicture}
+  \begin{axis}[
+    edplot,
+    xbar,
+    width          = 0.88\textwidth,
+    height         = 56mm,
+    bar width      = 6.5pt,
+    xlabel         = {Footprint / Memory Ceiling (\unit{\MB})},
+    xmin           = 0,
+    xmax           = 195,
+    symbolic y coords = {Legacy Idle RAM, Seed KB Pack, Split APK per ABI},
+    ytick          = data,
+    enlarge y limits = 0.30,
+    nodes near coords,
+    nodes near coords align = {horizontal},
+    every node near coord/.append style = {font=\sffamily\scriptsize, color=edInk},
+    legend pos     = north east,
+  ]
+    \addplot[fill=edPrimary, draw=edPrimary] coordinates {
+      (15,Split APK per ABI)
+      (15,Seed KB Pack)
+      (60,Legacy Idle RAM)
+    };
+    \addlegendentry{Sirkaf Alpha Hard Ceiling (\unit{\MB})}
+
+    \addplot[fill=edRule, draw=edRuleDark] coordinates {
+      (45,Split APK per ABI)
+      (50,Seed KB Pack)
+      (165,Legacy Idle RAM)
+    };
+    \addlegendentry{Typical Cross-Platform Baseline (\unit{\MB})}
+  \end{axis}
+\end{tikzpicture}
