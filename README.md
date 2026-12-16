@@ -11,6 +11,24 @@ An open-source (`GPL-3.0`), offline-first, zero-cloud, non-diagnostic mobile ref
 - **Per-Document Licensing & Zero Sourcing:** Explicit YAML 1.2 `license` and `content_mode` (`verbatim_open` vs. `cited_summary`) enforced in CI so CC BY-NC-ND / all-rights-reserved sources (WPATH SoC 8, UCSF, *Transfeminine Science*) are never copied verbatim without permission. Harm-reduction safety monitoring is included; grey-market vendor links and purchasing instructions are strictly forbidden.
 - **Offline-First & Zero-PHI:** Zero analytics, telemetry, crash SDKs, background network jobs, or persisted user lab/calculator/search history.
 
+## AI-Assisted Development Disclosure
+
+In the interest of complete transparency with the Free and Open Source Software (FOSS) community and Sirkaf's users:
+
+- **Honest Disclosure:** Substantial portions of Sirkaf's initial Alpha codebase (Rust crates, Android client, tests, CI scripts, and documentation) were drafted with the assistance of Large Language Models (LLMs) under human architectural direction, code review, physical-device testing, and PR-gated approval.
+- **Why We Disclose Openly:** We recognize and respect that many FOSS developers and users hold serious, valid concerns about LLM-assisted code—including correctness, maintainability, subtle security bugs, and licensing provenance. We choose to disclose AI involvement upfront rather than obscure it.
+- **Verification & Safety Controls:** Because LLM output must never be trusted by default—especially in a healthcare and legal reference tool—every change is subject to strict deterministic and human-in-the-loop gates:
+  - Compile-time and runtime hardening (`#![forbid(unsafe_code)]` on all pure-logic crates, `overflow-checks = true` in release, `cargo clippy -D warnings`, `cargo deny`, `cargo audit`, `aapt2` zero-permission audits on the `offline` flavor, and 16 KB ELF alignment checks).
+  - Property-based testing (`proptest` for pharmacokinetic confluent-ODE stability and mass conservation), cryptographic tamper/anti-rollback tests, and adversarial mock-LLM verification harnesses.
+  - Primary peer-reviewed literature provenance dossiers ([docs/provenance-dossier-phase2.md](docs/provenance-dossier-phase2.md)) and explicit human sign-off before locking any clinical constant, calculator equation, signing key, or Android permission.
+  - Strict copyright separation so NC-ND and all-rights-reserved guidelines are never copied verbatim.
+- **Independent Human Audits Welcome:** Human code reviews, pharmacological/legal verification, native-speaker translations (`tr`, `kmr`, `ckb`, `ar`), and clean-room improvements are warmly encouraged. See [CONTRIBUTING.md](CONTRIBUTING.md) for our contributor AI-disclosure and verification policy.
+
+## Community & Governance
+
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) — Strict zero-tolerance policy against transphobia, homophobia, queerphobia, racism, xenophobia, sexism, ableism, harassment, doxxing, and unsafe sourcing/prescribing.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — Contributor workflow, honest AI-assistance disclosure policy, clinical/legal provenance rules, and private security vulnerability reporting.
+
 ## Repository Structure
 
 - [AGENTS.md](AGENTS.md) — Model-agnostic operating contract, crate safety contracts, verification commands, mandatory human stop gates, and known repo quirks for agents and contributors.
@@ -18,9 +36,9 @@ An open-source (`GPL-3.0`), offline-first, zero-cloud, non-diagnostic mobile ref
 - [VERSION](VERSION) & [CHANGELOG.md](CHANGELOG.md) — Semantic Versioning 2.0.0 single source of truth (`VERSION`, synchronized with `Cargo.toml` and `android/app/build.gradle.kts` in CI) and Keep a Changelog 1.1.0 release history.
 - [Cargo.toml](Cargo.toml), [rust-toolchain.toml](rust-toolchain.toml), [deny.toml](deny.toml) — Pinned Rust workspace manifest (`GPL-3.0-only`, release `overflow-checks = true`), toolchain/NDK target pin, and `cargo-deny` license/ban policy.
 - [crates/](crates/) — Five-crate Rust workspace: `sirkaf-safety` (pure math/TTL/verifier contracts, `#![forbid(unsafe_code)]`), `sirkaf-kb` (YAML 1.2 + SQLite FTS5 schema & Ed25519 boundary), `sirkaf-core` (deterministic router, offline pack engine & feature-gated `rag-https`), `sirkaf-ffi` (thin Mozilla UniFFI shim), and `sirkaf-kb-cli` (`serde_norway` YAML 1.2 compiler/validator).
-- [android/](android/) — Thin native Kotlin Android offline MVP (`minSdk 26`, `arm64-v8a` + `armeabi-v7a` split APKs, zero `INTERNET` permission in `offline` flavor, `FLAG_SECURE`, Zero-PHI inputs, `en`/`tr`/`kmr`/`ar` RTL + dark mode).
-- [docs/](docs/) — Normative Phase 1 [regulatory-boundary.md](docs/regulatory-boundary.md) and [threat-model.md](docs/threat-model.md), Phase 2 [provenance-dossier-phase2.md](docs/provenance-dossier-phase2.md), and Phase 3 [phase3-android-qa.md](docs/phase3-android-qa.md).
-- [scripts/verify.sh](scripts/verify.sh), [scripts/verify-android.sh](scripts/verify-android.sh) & [.github/workflows/ci.yml](.github/workflows/ci.yml) — Closed-loop verification harnesses (`fmt`, `test`, `proptest`, `clippy -D warnings`, `cargo deny`, `cargo audit`, dual-ABI `arm64-v8a`/`armeabi-v7a` NDK build, Android offline APK/zero-permission/Zero-PHI checks, and 16 KB ELF alignment audit).
+- [android/](android/) — Thin native Kotlin Android client (`minSdk 26`, `arm64-v8a` + `armeabi-v7a` split APKs; air-gapped `offline` flavor with **0 permissions** and `rag-https` compiled out, plus opt-in `standard` flavor with `INTERNET` only and AI disabled by default; `FLAG_SECURE`, Zero-PHI volatile inputs, lightweight Markdown rendering, `en`/`tr`/`kmr`/`ar` RTL + dark mode).
+- [docs/](docs/) — Normative Phase 1 [regulatory-boundary.md](docs/regulatory-boundary.md) and [threat-model.md](docs/threat-model.md), Phase 2 [provenance-dossier-phase2.md](docs/provenance-dossier-phase2.md), Phase 3 [phase3-android-qa.md](docs/phase3-android-qa.md), and Phase 4 [phase4-rag-qa.md](docs/phase4-rag-qa.md).
+- [scripts/verify.sh](scripts/verify.sh), [scripts/verify-android.sh](scripts/verify-android.sh) & [.github/workflows/ci.yml](.github/workflows/ci.yml) — Closed-loop verification harnesses (`fmt`, `test`, `proptest`, `clippy -D warnings`, `cargo deny`, `cargo audit`, dual-ABI `arm64-v8a`/`armeabi-v7a` NDK build, dual-flavor Android `offline`/`standard` APK/permission/Zero-PHI checks, and 16 KB ELF alignment audit).
 - [project_proposal/](project_proposal/) — Swiss-engineering LuaLaTeX Alpha Technical Specification (`sirkafreport.cls`, IEEE `biblatex`, `polyglossia`, `TikZ`/`PGFPlots`).
 - [presentation/](presentation/) — Matching 16:9 LuaLaTeX Beamer presentation deck (`sirkafbeamer.sty`) + bilingual English/Turkish [SPEAKER_NOTES.md](presentation/SPEAKER_NOTES.md).
 - [LICENSE](LICENSE) — GNU General Public License v3.0.
@@ -31,7 +49,7 @@ An open-source (`GPL-3.0`), offline-first, zero-cloud, non-diagnostic mobile ref
 # Full Rust workspace, supply-chain, and dual-ABI Android NDK verification
 ./scripts/verify.sh
 
-# Android offline MVP unit tests, dual-ABI split APKs, zero-permission & 16 KB ELF checks
+# Android offline + standard unit tests, dual-ABI split APKs, permission & 16 KB ELF checks
 ./scripts/verify-android.sh
 ```
 
