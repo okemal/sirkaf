@@ -22,6 +22,9 @@ class PkCurveView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     private var points: List<PkPointFfi> = emptyList()
+    private var legendMedianLabel: String = "Median"
+    private var legendBandLabel: String = "Band"
+    private var yUnitLabel: String = "pg/mL"
     private val bandPath = Path()
     private val medianPath = Path()
 
@@ -56,6 +59,13 @@ class PkCurveView @JvmOverloads constructor(
         textSize = sp(10f)
     }
 
+    fun setLegendLabels(medianLabel: String, bandLabel: String, unitLabel: String = "pg/mL") {
+        legendMedianLabel = medianLabel
+        legendBandLabel = bandLabel
+        yUnitLabel = unitLabel
+        invalidate()
+    }
+
     fun setCurve(newPoints: List<PkPointFfi>) {
         points = newPoints.filter {
             it.timeDays.isFinite() &&
@@ -76,9 +86,35 @@ class PkCurveView @JvmOverloads constructor(
 
         val left = dp(52f)
         val right = widthPx - dp(10f)
-        val top = dp(12f)
+        val top = dp(24f)
         val bottom = heightPx - dp(28f)
         if (right <= left || bottom <= top) return
+
+        // Top compact legend strip (unit on left, median line + band swatches on right).
+        val legendBaseline = dp(13f)
+        canvas.drawText(yUnitLabel, dp(4f), legendBaseline, labelPaint)
+        val bandTextW = labelPaint.measureText(legendBandLabel)
+        val medianTextW = labelPaint.measureText(legendMedianLabel)
+        val swatchW = dp(12f)
+        val gap = dp(4f)
+        val bandTextX = right - bandTextW
+        val bandSwatchRight = bandTextX - gap
+        val bandSwatchLeft = bandSwatchRight - swatchW
+        canvas.drawRect(
+            bandSwatchLeft,
+            legendBaseline - dp(8f),
+            bandSwatchRight,
+            legendBaseline,
+            bandPaint,
+        )
+        canvas.drawText(legendBandLabel, bandTextX, legendBaseline, labelPaint)
+
+        val medianTextX = bandSwatchLeft - dp(10f) - medianTextW
+        val medianLineRight = medianTextX - gap
+        val medianLineLeft = medianLineRight - swatchW
+        val lineY = legendBaseline - dp(4f)
+        canvas.drawLine(medianLineLeft, lineY, medianLineRight, lineY, linePaint)
+        canvas.drawText(legendMedianLabel, medianTextX, legendBaseline, labelPaint)
 
         val minTime = points.first().timeDays
         val maxTime = points.last().timeDays

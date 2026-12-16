@@ -6,6 +6,7 @@
     <color name="sirkaf_on_surface">#FF1E1B18</color>
     <color name="sirkaf_on_surface_muted">#FF5C554D</color>
     <color name="sirkaf_accent">#FF006A6A</color>
+    <color name="sirkaf_on_accent">#FFFFFFFF</color>
     <color name="sirkaf_border">#FFD8D1C7</color>
     <color name="sirkaf_amber_bg">#FFFFF1CC</color>
     <color name="sirkaf_amber_fg">#FF6B4300</color>

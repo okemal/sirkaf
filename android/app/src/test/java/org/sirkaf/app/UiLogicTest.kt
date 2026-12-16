@@ -240,4 +240,20 @@ class UiLogicTest {
         assertFalse(isValidHttpsRagUrl("https://user:pass@rag.example.org/v1"))
         assertFalse(isValidHttpsRagUrl(" https://rag.example.org/v1"))
     }
+
+    @Test
+    fun navigationEnumsAndUnitSwap_coverAllTabsAndRejectInvalidIndices() {
+        assertEquals(listOf(MainTab.SEARCH, MainTab.CALCULATORS, MainTab.PACK), MainTab.values().toList())
+        assertEquals(
+            listOf(CalculatorTab.LAB, CalculatorTab.VOLUME, CalculatorTab.PK),
+            CalculatorTab.values().toList(),
+        )
+
+        assertEquals(Pair(1, 0), swappedIndices(fromIndex = 0, toIndex = 1, itemCount = 2))
+        assertEquals(Pair(2, 0), swappedIndices(fromIndex = 0, toIndex = 2, itemCount = 3))
+        assertNull(swappedIndices(fromIndex = 0, toIndex = 0, itemCount = 2))
+        assertNull(swappedIndices(fromIndex = 0, toIndex = 1, itemCount = 1))
+        assertNull(swappedIndices(fromIndex = -1, toIndex = 1, itemCount = 2))
+        assertNull(swappedIndices(fromIndex = 0, toIndex = 2, itemCount = 2))
+    }
 }
