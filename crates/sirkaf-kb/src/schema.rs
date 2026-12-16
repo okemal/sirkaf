@@ -337,22 +337,53 @@ impl VerifierKeyConfig {
     }
 }
 
-/// Errors produced by `sirkaf-kb` storage and cryptographic setup routines.
+/// Errors produced by `sirkaf-kb` storage, verification, and cryptographic routines.
 #[derive(Debug)]
 pub enum KbError {
     Sqlite(rusqlite::Error),
+    Io(std::io::Error),
     Schema(KbSchemaError),
     ManifestJson(serde_json::Error),
     InvalidVerifyingKey,
+    InvalidHexEncoding,
+    SchemaVersionMismatch { expected: u32, actual: u32 },
+    RollbackRejected { candidate: u64, active: u64 },
+    DigestMismatch,
+    SignatureVerificationFailed,
+    ManifestSqliteMismatch,
+    CorruptMetadata,
 }
 
 impl fmt::Display for KbError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Sqlite(err) => write!(f, "sqlite error: {err}"),
+            Self::Io(err) => write!(f, "i/o error: {err}"),
             Self::Schema(err) => write!(f, "schema error: {err}"),
             Self::ManifestJson(err) => write!(f, "manifest json error: {err}"),
             Self::InvalidVerifyingKey => write!(f, "invalid Ed25519 verifying key bytes"),
+            Self::InvalidHexEncoding => write!(f, "invalid hexadecimal encoding"),
+            Self::SchemaVersionMismatch { expected, actual } => {
+                write!(
+                    f,
+                    "schema version mismatch: expected {expected}, got {actual}"
+                )
+            }
+            Self::RollbackRejected { candidate, active } => write!(
+                f,
+                "anti-rollback rejected pack_version {candidate} (active version: {active})"
+            ),
+            Self::DigestMismatch => write!(f, "SHA-256 pack digest mismatch"),
+            Self::SignatureVerificationFailed => {
+                write!(f, "Ed25519 manifest signature verification failed")
+            }
+            Self::ManifestSqliteMismatch => {
+                write!(
+                    f,
+                    "manifest metadata does not match internal SQLite kb_meta"
+                )
+            }
+            Self::CorruptMetadata => write!(f, "corrupt metadata row inside SQLite knowledge pack"),
         }
     }
 }
@@ -362,6 +393,12 @@ impl std::error::Error for KbError {}
 impl From<rusqlite::Error> for KbError {
     fn from(value: rusqlite::Error) -> Self {
         Self::Sqlite(value)
+    }
+}
+
+impl From<std::io::Error> for KbError {
+    fn from(value: std::io::Error) -> Self {
+        Self::Io(value)
     }
 }
 

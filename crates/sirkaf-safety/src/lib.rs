@@ -1,14 +1,13 @@
 #![forbid(unsafe_code)]
-//! Deterministic safety, calendar TTL, numerical validation, and verification
-//! contracts for Sirkaf.
+//! Deterministic clinical SI math, ester volumetric/MW calculations, analytical
+//! 3-compartment pharmacokinetic curves, calendar TTL, pre-LLM red-flag rules,
+//! and fail-closed post-LLM verification for Sirkaf.
 //!
 //! # Safety Contract
 //! - `#![forbid(unsafe_code)]`
 //! - Zero filesystem I/O, zero network access, zero system-clock syscalls.
-//! - Clinical SI conversion constants, pharmacokinetic rate parameters, ester
-//!   molecular weights, sanity-alert bounds, and reference ranges are gated on
-//!   explicit human sign-off of the Phase 2 Mathematical & Primary-Literature
-//!   Provenance Dossier (`AGENTS.md` Stop Gate #1).
+//! - All constants and mathematical formulas conform to the human-approved
+//!   Phase 2 Provenance Dossier (`docs/provenance-dossier-phase2.md`).
 
 pub mod date;
 pub mod error;
@@ -25,10 +24,14 @@ pub use labs::{
     LabConversionResult, LabUnit, SanityNotice,
 };
 pub use pk::{
-    evaluate_three_compartment_curve, PkCompartmentParams, PkCurveOutput, PkPoint, PkScheduleQuery,
+    evaluate_estradiol_preset_curve, evaluate_three_compartment_curve, EstradiolPkPreset,
+    PkCompartmentParams, PkCurveOutput, PkEvidenceQuality, PkPoint, PkScheduleQuery,
 };
 pub use red_flags::{evaluate_pre_llm_red_flags, RedFlagCategory, RedFlagDecision};
 pub use verifier::{
     verify_extractive_summary, SourcePassageRef, VerificationFailure, VerificationOutcome,
 };
-pub use volume::{compute_injection_volume, TypoGuardAlert, VolumeCalcInput, VolumeCalcOutput};
+pub use volume::{
+    compute_injection_volume, HormoneEster, SyringeDeadSpacePreset, TypoGuardAlert,
+    VolumeCalcInput, VolumeCalcOutput,
+};

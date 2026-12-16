@@ -14,10 +14,17 @@ pub enum SafetyError {
         /// Name of the invalid input field.
         field: &'static str,
     },
+    /// Unit conversion was requested for an unsupported `(analyte, from, to)` combination.
+    IncompatibleUnits {
+        /// Name of the analyte.
+        analyte: &'static str,
+    },
+    /// Arithmetic result overflowed to `±inf` or became `NaN`.
+    OverflowOrNonFiniteResult,
     /// Date string did not match strict `YYYY-MM-DD` Gregorian calendar format.
     InvalidDateFormat,
-    /// Clinical or pharmacokinetic subsystem awaiting Phase 2 primary-literature
-    /// provenance dossier approval (`AGENTS.md` Stop Gate #1).
+    /// Clinical or pharmacokinetic subsystem awaiting human primary-literature
+    /// provenance approval (`AGENTS.md` Stop Gate #1).
     ProvenanceNotLocked {
         /// Identifier of the gated subsystem.
         subsystem: &'static str,
@@ -31,6 +38,12 @@ impl fmt::Display for SafetyError {
             Self::NegativeInput => write!(f, "input must be non-negative"),
             Self::ZeroOrNegativeParameter { field } => {
                 write!(f, "parameter `{field}` must be finite and strictly positive")
+            }
+            Self::IncompatibleUnits { analyte } => {
+                write!(f, "incompatible measurement units for analyte `{analyte}`")
+            }
+            Self::OverflowOrNonFiniteResult => {
+                write!(f, "calculation resulted in a non-finite value")
             }
             Self::InvalidDateFormat => write!(f, "invalid ISO-8601 UTC date (expected YYYY-MM-DD)"),
             Self::ProvenanceNotLocked { subsystem } => write!(
