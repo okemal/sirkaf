@@ -120,9 +120,9 @@
     <string name="calc_units_not_ready">الوحدات قيد التحميل؛ حاول مرة أخرى.</string>
     <string name="calc_working">جارٍ الحساب محلياً…</string>
     <string name="calc_error">خطأ في الحساب: %1$s</string>
-    <string name="emergency_button">الطوارئ وموارد الأزمات</string>
-    <string name="emergency_button_content_description">افتح موارد الطوارئ والأزمات بلمسة واحدة</string>
-    <string name="emergency_dialog_title">الطوارئ وموارد الأزمات</string>
+    <string name="emergency_button">مساعدة عاجلة</string>
+    <string name="emergency_button_content_description">افتح أرقام المساعدة الطبية العاجلة وموارد الأزمات</string>
+    <string name="emergency_dialog_title">الدعم العاجل وموارد الأزمات</string>
     <string name="emergency_dialog_message">سيركاف يعمل دون اتصال ولا يستطيع طلب المساعدة نيابةً عنك.\n\nإذا كنت أنت أو شخص آخر في خطر داهم، فاتصل برقم الطوارئ المحلي الآن (112 في تركيا والاتحاد الأوروبي)، أو اذهب إلى أقرب قسم طوارئ، أو تواصل مع شخص موثوق أو خط أزمات محلي.\n\nلا تؤخر الرعاية العاجلة أثناء البحث في هذا التطبيق.</string>
     <string name="emergency_note_self_harm">تستحق دعماً فورياً: تواصل مع خط أزمات محلي أو خدمات الطوارئ (112) أو شخص موثوق يمكنه البقاء معك.</string>
     <string name="emergency_note_cardiopulmonary">ألم الصدر أو ضيق التنفس الشديد أو علامات الخثار تتطلب تقييماً طبياً عاجلاً.</string>

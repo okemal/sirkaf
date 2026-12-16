@@ -120,9 +120,9 @@
     <string name="calc_units_not_ready">Yekîne hîn têne barkirin; dîsa biceribîne.</string>
     <string name="calc_working">Li cihê xwe tê hesabkirin…</string>
     <string name="calc_error">Xeletiya hesabkirinê: %1$s</string>
-    <string name="emergency_button">Çavkaniyên Lezgîn û Krîzê</string>
-    <string name="emergency_button_content_description">Bi yek destdanê çavkaniyên lezgîn û krîzê veke</string>
-    <string name="emergency_dialog_title">Çavkaniyên Lezgîn û Krîzê</string>
+    <string name="emergency_button">Alîkariya lezgîn</string>
+    <string name="emergency_button_content_description">Hejmara alîkariya lezgîn û piştgiriya krîzê veke</string>
+    <string name="emergency_dialog_title">Piştgiriya Lezgîn û Krîzê</string>
     <string name="emergency_dialog_message">Sirkaf negirêdayî ye û nikare li şûna te alîkariyê bang bike.\n\nHeke tu an kesek din di xetereya lezgîn de ye, niha jimara lezgîn a herêmî bigre (112 li Tirkiyeyê û YE), biçe beşa lezgîn a herî nêzîk, an bi kesek bawerî an xeta krîzê ya herêmî re têkilî dayîne.\n\nDema lêgerîna di vê sepanê de lênihêrîna lezgîn dereng nexe.</string>
     <string name="emergency_note_self_harm">Tu heqî piştgiriya lezgîn î: bi xeta krîzê ya herêmî, xizmetên lezgîn (112), an kesek bawerî ku dikare bi te re bimîne re têkilî dayîne.</string>
     <string name="emergency_note_cardiopulmonary">Dilêş, nefesgirtina giran, an nîşanên bîrovê (clot) divê tavilê werin nirxandin.</string>

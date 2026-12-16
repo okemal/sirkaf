@@ -120,9 +120,9 @@
     <string name="calc_units_not_ready">Birimler hâlâ yükleniyor; tekrar deneyin.</string>
     <string name="calc_working">Yerel olarak hesaplanıyor…</string>
     <string name="calc_error">Hesaplama hatası: %1$s</string>
-    <string name="emergency_button">Acil ve Kriz Kaynakları</string>
-    <string name="emergency_button_content_description">Tek dokunuşla acil ve kriz kaynaklarını aç</string>
-    <string name="emergency_dialog_title">Acil ve Kriz Kaynakları</string>
+    <string name="emergency_button">Acil destek</string>
+    <string name="emergency_button_content_description">Acil tıbbi ve kriz destek numaralarını aç</string>
+    <string name="emergency_dialog_title">Acil ve Kriz Desteği</string>
     <string name="emergency_dialog_message">Sirkaf çevrimdışıdır ve sizin yerinize yardım çağıramaz.\n\nSiz veya başka biri acil tehlikedeyse hemen yerel acil numaranızı arayın (Türkiye ve AB genelinde 112), en yakın acil servise gidin veya güvendiğiniz bir kişiye ya da yerel kriz hattına ulaşın.\n\nBu uygulamada ararken acil bakımı geciktirmeyin.</string>
     <string name="emergency_note_self_harm">Hemen desteğe layıksınız: yerel bir kriz hattına, acil hizmetlere (112) veya yanınızda kalabilecek güvendiğiniz bir kişiye ulaşın.</string>
     <string name="emergency_note_cardiopulmonary">Göğüs ağrısı, ciddi solunum güçlüğü veya kan pıhtısı belirtileri acil tıbbi değerlendirme gerektirir.</string>

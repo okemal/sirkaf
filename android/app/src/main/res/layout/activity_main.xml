@@ -19,26 +19,60 @@
         android:paddingEnd="14dp"
         android:paddingBottom="10dp">
 
-        <TextView
-            android:id="@+id/text_app_title"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/app_name"
-            android:textAlignment="viewStart"
-            android:textColor="@color/sirkaf_on_surface"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/text_app_tagline"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="@string/app_tagline"
-            android:textAlignment="viewStart"
-            android:textColor="@color/sirkaf_accent"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/text_app_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_name"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/sirkaf_on_surface"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/text_app_tagline"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/app_tagline"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/sirkaf_accent"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/button_emergency"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_tab_unselected"
+                android:contentDescription="@string/emergency_button_content_description"
+                android:minHeight="44dp"
+                android:minWidth="48dp"
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:stateListAnimator="@null"
+                android:text="@string/emergency_button"
+                android:textAllCaps="false"
+                android:textColor="@color/sirkaf_on_surface_muted"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/nav_tab_bar"
@@ -1159,26 +1193,5 @@
 
         </LinearLayout>
     </ScrollView>
-
-    <LinearLayout
-        android:id="@+id/emergency_bar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/sirkaf_surface"
-        android:elevation="8dp"
-        android:orientation="vertical"
-        android:padding="10dp">
-
-        <Button
-            android:id="@+id/button_emergency"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:backgroundTint="@color/sirkaf_emergency"
-            android:contentDescription="@string/emergency_button_content_description"
-            android:minHeight="50dp"
-            android:text="@string/emergency_button"
-            android:textColor="@color/sirkaf_emergency_on"
-            android:textStyle="bold" />
-    </LinearLayout>
 
 </LinearLayout>

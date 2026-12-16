@@ -129,9 +129,9 @@
     <string name="calc_working">Calculating locally…</string>
     <string name="calc_error">Calculation error: %1$s</string>
 
-    <string name="emergency_button">Emergency &amp; Crisis Resources</string>
-    <string name="emergency_button_content_description">Open one-tap emergency and crisis resources</string>
-    <string name="emergency_dialog_title">Emergency &amp; Crisis Resources</string>
+    <string name="emergency_button">Urgent help</string>
+    <string name="emergency_button_content_description">Open urgent medical and crisis support numbers</string>
+    <string name="emergency_dialog_title">Urgent &amp; Crisis Support</string>
     <string name="emergency_dialog_message">Sirkaf is offline and cannot contact help for you.\n\nIf you or someone else is in immediate danger, call your local emergency number now (112 in Türkiye and across the EU), go to the nearest emergency department, or reach out to a trusted person or local crisis line.\n\nDo not delay urgent care while searching this app.</string>
     <string name="emergency_note_self_harm">You deserve immediate support: contact a local crisis line, emergency services (112), or a trusted person who can stay with you.</string>
     <string name="emergency_note_cardiopulmonary">Chest pain, severe breathing difficulty, or signs of a blood clot need immediate emergency assessment.</string>
