@@ -50,7 +50,7 @@ Follow this role-based engineering discipline regardless of whether planning, im
 | `crates/sirkaf-kb-cli/` | `#![forbid(unsafe_code)]` | `sirkaf-kb`, `sirkaf-safety`, `serde`, `serde_norway` | Deterministic Markdown + YAML 1.2 to SQLite+FTS5 `.pack` compiler (`BTreeMap` order, `page_size=4096`, `secure_delete=ON`, FTS5 `optimize`, `VACUUM`), license/numeric-diff validator, SHA-256 digester, and Ed25519 manifest signer with `pack_version`/`schema_version`. |
 | `kb/` & `tests/fixtures/` | Version-controlled data & fixtures | Markdown + YAML 1.2, JSON/TOML | Jurisdiction/language-scoped seed entries (`GLOBAL`, `TR` *TMK Madde 40* + 2018 AYM ruling; `en`, `tr`, `kmr`, `ar`) and declarative safety/PK/locale/adversarial test vectors. |
 | `android/` | Thin Native Kotlin (`minSdk 26`) | Kotlin, Android SDK | Calls Rust on `Dispatchers.IO`; inherits OS RTL (`ar`) and TalkBack; enforces Activity-wide `FLAG_SECURE`, `IME_FLAG_NO_PERSONALIZED_LEARNING`, `network_security_config.xml` (`cleartextTrafficPermitted="false"`), persistent one-tap Emergency/Crisis button, explicit network-boundary consent dialogs, and zero `INTERNET` permission in Phase 3 offline MVP (and dedicated `offline` flavor). |
-| `project_proposal/` & `presentation/` | Reproducible LuaLaTeX docs | `sirkafreport.cls`, `sirkafbeamer.sty`, `biber` | Swiss-engineering technical specification report and matching 16:9 Beamer presentation deck (`STIX Two` + `IBM Plex` + `Noto Sans Arabic` + `polyglossia`). |
+| `project_proposal/` | Reproducible LuaLaTeX docs | `sirkafreport.cls`, `biber` | Swiss-engineering technical specification report (`STIX Two` + `IBM Plex` + `Noto Sans Arabic` + `polyglossia`). |
 
 ---
 
@@ -58,15 +58,14 @@ Follow this role-based engineering discipline regardless of whether planning, im
 
 ### 4.1 Closed-Loop Verification Commands
 
-Record a baseline before editing and iterate until every applicable check passes with zero regressions. Cargo gates apply once the workspace is scaffolded in Phase 1; edits under `project_proposal/` or `presentation/` must pass their `make check` audit (and `make distclean` before committing), and fuzz targets must always run with bounded iteration limits (e.g., `-- -runs=50000`) so non-interactive agent sessions never hang:
+Record a baseline before editing and iterate until every applicable check passes with zero regressions. Cargo gates apply once the workspace is scaffolded in Phase 1; edits under `project_proposal/` must pass its `make check` audit (and `make distclean` before committing), and fuzz targets must always run with bounded iteration limits (e.g., `-- -runs=50000`) so non-interactive agent sessions never hang:
 
 ```bash
 # Full automated Rust, supply-chain & dual-ABI Android NDK verification harness (Phase 1+)
 ./scripts/verify.sh
 
-# Technical report & Beamer deck verification (for edits under project_proposal/ or presentation/)
+# Technical report verification (for edits under project_proposal/)
 (cd project_proposal && make check && make distclean)
-(cd presentation && make check && make distclean)
 
 # Targeted workspace tests & property tests (Phase 1+)
 cargo test --workspace

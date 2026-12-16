@@ -61,9 +61,6 @@ fuzz/corpus/
 project_proposal/build/
 project_proposal/main.pdf
 project_proposal/*.synctex.gz
-presentation/build/
-presentation/main.pdf
-presentation/*.synctex.gz
 
 # Compiled Packs, Captures & Private Keys (Never Commit Secrets)
 *.pack
