@@ -1,0 +1,54 @@
+# Changelog
+
+All notable changes to **Sirkaf** are documented in this file.
+
+The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
+
+## Versioning Policy
+
+- **Single Source of Truth:** The root [`VERSION`](VERSION) file holds the canonical SemVer 2.0.0 release string (`MAJOR.MINOR.PATCH[-PRERELEASE]`).
+  - Root `Cargo.toml` (`[workspace.package].version`, inherited by all 5 workspace crates) must match `VERSION` exactly; this parity is enforced by `./scripts/verify.sh`.
+  - `android/app/build.gradle.kts` reads `VERSION` directly for `versionName` and deterministically derives a monotonically increasing integer `versionCode` (`MAJOR * 1_000_000 + MINOR * 10_000 + PATCH * 100 + prerelease_offset`, where `alpha.N` = `1..49`, `beta.N` = `50..79`, `rc.N` = `80..98`, stable = `99`).
+- **Pre-1.0 Alpha (`0.y.z-alpha.N`):** While `MAJOR == 0`, public FFI surfaces and UI layouts may evolve between minor releases. Clinical/pharmacokinetic constants, pinned signing keys, Android permissions, and release tags remain gated by human review per [`AGENTS.md`](AGENTS.md).
+- **Independent KB Pack Versioning:** Knowledge packs carry their own monotonic integer `pack_version` (anti-rollback) and `schema_version` inside each signed manifest, independent of the application SemVer `VERSION`.
+- **Contributor Workflow:** Every PR with user-visible, safety, FFI, or packaging changes must add a concise bullet under `## [Unreleased]`. When cutting a release, move `[Unreleased]` entries under a dated `## [X.Y.Z]` heading, bump `VERSION` and `Cargo.toml`, verify `./scripts/verify.sh` and `./scripts/verify-android.sh`, and tag `vX.Y.Z` after human sign-off.
+
+---
+
+## [Unreleased]
+
+### Planned
+- Lightweight Android `SpannableStringBuilder` Markdown rendering for KB search result bodies (zero `WebView` or heavy third-party dependencies).
+- Cleaner, more scannable calculator output cards (compact summary metrics with collapsible full PK time-series tables preserving TalkBack accessibility).
+- Phase 4: Optional opt-in HTTPS extractive RAG (`rag-https` flavor behind explicit user consent and fail-closed `(value, unit)` verifier).
+
+---
+
+## [0.1.0-alpha.1] - 2026-12-16
+
+First end-to-end offline Alpha milestone covering **Phases 1–3** (PRs #1–#6).
+
+### Added
+- **Phase 1 — Rust Workspace, Governance & CI** (PR #3, PR #4):
+  - Five-crate `GPL-3.0-only` Rust workspace (`sirkaf-safety`, `sirkaf-kb`, `sirkaf-core`, `sirkaf-ffi`, `sirkaf-kb-cli`) with pinned toolchain (`rust-toolchain.toml`), release `overflow-checks = true`, `cargo-deny` (`deny.toml`), `cargo-audit`, and dual-ABI (`arm64-v8a`, `armeabi-v7a`) Android NDK r28+ 16 KB ELF page-alignment verification (`scripts/verify.sh`, `.github/workflows/ci.yml`).
+  - Normative `docs/regulatory-boundary.md` (Non-SaMD boundary, copyright matrix, provenance gate) and `docs/threat-model.md`.
+- **Phase 2 — Verified Safety/PK Calculators & Multilingual Cryptographic KB** (PR #5):
+  - Primary-literature provenance dossier (`docs/provenance-dossier-phase2.md`) with exact IUPAC 2021 molar masses, PubChem CIDs, and 5 estradiol ester 3-compartment pharmacokinetic presets.
+  - Pure `#![forbid(unsafe_code)]` deterministic engines in `sirkaf-safety`: clinical SI unit converter (13 analytes), numerically stable $3\times 3$ lower-bidiagonal matrix-exponential PK evaluator + `expm1` closed-form steady-state series + variability bands, syringe draw-volume / dead-space / ester molecular-weight calculator with 10x decimal-error guards, pre-LLM multilingual acute red-flag rules, explicit-date (`today_utc`) TTL & clock-skew status, and fail-closed `(value, unit)` + citation verifier.
+  - `sirkaf-kb` and `sirkaf-kb-cli`: shared pure-Rust locale normalizer (`en`, `tr`, `kmr`/`ckb`, `ar`), double-quoted literal `OR` FTS5 search, composite BM25 confidence gate, Ed25519 + SHA-256 + monotonic `pack_version` anti-rollback verification, byte-identical deterministic `.pack` compiler, and 9 multilingual seed KB entries (`GLOBAL` pharmacology & harm reduction + `TR` *TMK Madde 40* / 2018 AYM ruling).
+- **Phase 3 — Offline Zero-Permission Android MVP** (PR #6):
+  - Offline search/import engine (`sirkaf-core`) and Mozilla UniFFI `0.33.0` bridge (`sirkaf-ffi`, `java_8_compatible = true` for `minSdk 26`, zero hand-written `unsafe`).
+  - Thin native Kotlin Android client (`android/`, `minSdk 26`, `compileSdk 36`, `targetSdk 36`, Gradle 9.5.0 / AGP 9.3.1 built-in Kotlin) with classic XML Views, lightweight `PkCurveView` Canvas plot, `en`/`tr`/`kmr`/`ar` (RTL) localization, light/dark themes, persistent one-tap **Emergency & Crisis Resources** bar, and offline R8-minified dual-ABI split APKs (`3.06 MB` `arm64-v8a`, `2.79 MB` `armeabi-v7a`).
+  - Automated Android offline verification harness (`scripts/verify-android.sh`), `android-verify` CI job, and Phase 3 emulator + physical Android 16 (`arm64-v8a`) QA record (`docs/phase3-android-qa.md`).
+
+### Security
+- Enforced `#![forbid(unsafe_code)]` on all pure-logic Rust crates and isolated UniFFI macro glue in `sirkaf-ffi`.
+- Hardened the Phase 3 `offline` Android flavor with zero merged manifest permissions (`aapt2`-verified), excluded `rag-https` (`ureq`/`rustls`) from offline `.so` builds, enforced `allowBackup="false"`, `fullBackupContent="false"`, `usesCleartextTraffic="false"`, `network_security_config.xml`, `FLAG_SECURE` on both `MainActivity` and Emergency `AlertDialog` windows, `IME_FLAG_NO_PERSONALIZED_LEARNING`, and Zero-PHI non-saved view state (`saveEnabled="false"`).
+- Fail-closed Ed25519 pack import verification with zero production signing keys committed to the repository.
+
+### Documentation
+- Swiss-engineering LuaLaTeX Alpha Technical Specification (`project_proposal/`) and matching 16:9 Beamer presentation deck + bilingual speaker notes (`presentation/`) (PR #1, PR #2).
+- Model-agnostic contributor/agent operating contract (`AGENTS.md`) and milestone roadmap (`PLAN.md`).
+
+[Unreleased]: https://github.com/okemal/sirkaf/compare/v0.1.0-alpha.1...HEAD
+[0.1.0-alpha.1]: https://github.com/okemal/sirkaf/commits/main

@@ -5,6 +5,40 @@ plugins {
 }
 
 val repoRoot = rootProject.projectDir.parentFile
+val appVersionName = repoRoot.resolve("VERSION").readText().trim()
+
+fun semverToAndroidVersionCode(version: String): Int {
+    val semverRegex = Regex("""^(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta|rc)\.(\d+))?$""")
+    val match = semverRegex.matchEntire(version)
+        ?: error("Root VERSION '$version' must match SemVer MAJOR.MINOR.PATCH[-(alpha|beta|rc).N]")
+    val major = match.groupValues[1].toInt()
+    val minor = match.groupValues[2].toInt()
+    val patch = match.groupValues[3].toInt()
+    val preChannel = match.groupValues[4]
+    val preNumber = match.groupValues[5].toIntOrNull()
+    require(major in 0..2099 && minor in 0..99 && patch in 0..99) {
+        "Root VERSION '$version' components out of Android versionCode bounds"
+    }
+    val preOffset = when (preChannel) {
+        "" -> 99
+        "alpha" -> {
+            require(preNumber != null && preNumber in 1..49) { "alpha pre-release must be 1..49" }
+            preNumber
+        }
+        "beta" -> {
+            require(preNumber != null && preNumber in 1..30) { "beta pre-release must be 1..30" }
+            49 + preNumber
+        }
+        "rc" -> {
+            require(preNumber != null && preNumber in 1..19) { "rc pre-release must be 1..19" }
+            79 + preNumber
+        }
+        else -> error("Unsupported SemVer pre-release channel: $preChannel")
+    }
+    return major * 1_000_000 + minor * 10_000 + patch * 100 + preOffset
+}
+
+val appVersionCode = semverToAndroidVersionCode(appVersionName)
 val kbVerifyingKeyHex = providers.gradleProperty("sirkaf.kb.verifyingKeyHex")
     .orElse("")
     .get()
@@ -91,8 +125,8 @@ android {
         applicationId = "org.sirkaf.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0-alpha"
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         buildConfigField(
             "String",

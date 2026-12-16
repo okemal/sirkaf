@@ -1131,7 +1131,7 @@ checksum = "54b968a05db2b6e4775083dace666558c5ebb5fce602385006c48dfe8d68454e"
 
 [[package]]
 name = "sirkaf-core"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "ring",
  "rustls",
@@ -1143,7 +1143,7 @@ dependencies = [
 
 [[package]]
 name = "sirkaf-ffi"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "sirkaf-core",
  "uniffi",
@@ -1151,7 +1151,7 @@ dependencies = [
 
 [[package]]
 name = "sirkaf-kb"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "ed25519-dalek",
  "rusqlite",
@@ -1163,7 +1163,7 @@ dependencies = [
 
 [[package]]
 name = "sirkaf-kb-cli"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "serde",
  "serde_norway",
@@ -1173,7 +1173,7 @@ dependencies = [
 
 [[package]]
 name = "sirkaf-safety"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "proptest",
  "serde",

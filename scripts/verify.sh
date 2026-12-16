@@ -9,7 +9,30 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-echo "=== [1/8] Static #![forbid(unsafe_code)] & FFI unsafe-free check ==="
+echo "=== [1/8] Static #![forbid(unsafe_code)], FFI unsafe-free & SemVer parity check ==="
+if [[ ! -f "VERSION" ]]; then
+    echo "FAIL: missing root VERSION file" >&2
+    exit 1
+fi
+if (( $(wc -l < VERSION) != 1 )); then
+    echo "FAIL: VERSION must contain exactly one line" >&2
+    exit 1
+fi
+SIRKAF_VERSION="$(tr -d '\r\n' < VERSION)"
+if ! [[ "$SIRKAF_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[1-9][0-9]*)?$ ]]; then
+    echo "FAIL: VERSION '$SIRKAF_VERSION' is not valid SemVer MAJOR.MINOR.PATCH[-(alpha|beta|rc).N]" >&2
+    exit 1
+fi
+CARGO_VERSION="$(awk -F'"' '/^\[workspace\.package\]/{in_sec=1; next} /^\[/{in_sec=0} in_sec && /^version *=/{print $2; exit}' Cargo.toml)"
+if [[ "$CARGO_VERSION" != "$SIRKAF_VERSION" ]]; then
+    echo "FAIL: Cargo.toml [workspace.package] version ('$CARGO_VERSION') != VERSION ('$SIRKAF_VERSION')" >&2
+    exit 1
+fi
+if [[ ! -f "CHANGELOG.md" ]] || ! grep -qF "## [Unreleased]" CHANGELOG.md || ! grep -qF "## [$SIRKAF_VERSION]" CHANGELOG.md; then
+    echo "FAIL: CHANGELOG.md must contain both '## [Unreleased]' and '## [$SIRKAF_VERSION]'" >&2
+    exit 1
+fi
+echo "OK: SemVer parity verified (VERSION == Cargo.toml == CHANGELOG.md == $SIRKAF_VERSION)"
 for crate_entry in \
     "crates/sirkaf-safety/src/lib.rs" \
     "crates/sirkaf-kb/src/lib.rs" \
