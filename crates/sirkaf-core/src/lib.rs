@@ -14,10 +14,19 @@ use sirkaf_safety::{evaluate_pre_llm_red_flags, RedFlagDecision};
 
 pub mod calculators;
 pub mod offline;
+pub mod rag;
+pub mod router;
 
 pub use offline::{
     import_verified_pack_files, OfflineError, OfflinePack, OfflinePackInfo, OfflineSearchHit,
     OfflineSearchOutcome, OfflineSearchQuery,
+};
+pub use rag::{
+    validate_https_endpoint, RagFallbackReason, RagRequestConfig, RagTransport, MAX_RAG_PASSAGES,
+    MAX_REDIRECTS, MAX_RESPONSE_BYTES,
+};
+pub use router::{
+    route_guarded_query, route_guarded_query_with_transport, GuardedQueryOutcome, RagSummaryOutcome,
 };
 
 /// Compile-time flag indicating whether the optional `rag-https` transport

@@ -61,8 +61,13 @@ if ! grep -qF 'cleartextTrafficPermitted="false"' "$NET_CFG"; then
     echo "FAIL: missing cleartextTrafficPermitted=\"false\" in $NET_CFG" >&2
     exit 1
 fi
-if ! grep -q 'window\.setFlags(' "$MAIN_KT" || ! grep -q 'dialog\.window?\.setFlags(' "$MAIN_KT"; then
-    echo "FAIL: FLAG_SECURE must be applied to both Activity window and AlertDialog window in $MAIN_KT" >&2
+if ! grep -q 'window\.setFlags(' "$MAIN_KT" || (( $(grep -c 'dialog\.window?\.setFlags(' "$MAIN_KT") < 2 )); then
+    echo "FAIL: FLAG_SECURE must be applied to Activity window and all AlertDialog windows (Emergency + RAG consent) in $MAIN_KT" >&2
+    exit 1
+fi
+STD_MANIFEST="android/app/src/standard/AndroidManifest.xml"
+if sed 's/<!--.*-->//g' "$STD_MANIFEST" | grep -qE 'android\.permission\.(ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE|WRITE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION)'; then
+    echo "FAIL: forbidden extra permission found in $STD_MANIFEST" >&2
     exit 1
 fi
 if ! grep -q 'IME_FLAG_NO_PERSONALIZED_LEARNING' "$MAIN_KT"; then
@@ -93,10 +98,16 @@ if grep -qE 'java\.lang\.ref\.Cleaner|Reference\.reachabilityFence' "$UNIFFI_KT"
 fi
 echo "OK: static Zero-PHI, FLAG_SECURE, IME, manifest, and minSdk 26 UniFFI invariants passed"
 
-echo "=== [2/6] Android unit tests & offline dual-ABI debug/release builds ==="
+echo "=== [2/6] Android unit tests & offline + standard dual-ABI builds ==="
 (
     cd android
-    ./gradlew --no-daemon testOfflineDebugUnitTest assembleOfflineDebug assembleOfflineRelease
+    ./gradlew --no-daemon \
+        testOfflineDebugUnitTest \
+        testStandardDebugUnitTest \
+        assembleOfflineDebug \
+        assembleOfflineRelease \
+        assembleStandardDebug \
+        assembleStandardRelease
 )
 
 echo "=== [3/6] Footprint checks (split APKs <= 15 MB; seed.pack <= 15 MB) ==="
@@ -105,9 +116,16 @@ REL_ARM64="android/app/build/outputs/apk/offline/release/app-offline-arm64-v8a-r
 REL_ARM32="android/app/build/outputs/apk/offline/release/app-offline-armeabi-v7a-release-unsigned.apk"
 DBG_ARM64="android/app/build/outputs/apk/offline/debug/app-offline-arm64-v8a-debug.apk"
 DBG_ARM32="android/app/build/outputs/apk/offline/debug/app-offline-armeabi-v7a-debug.apk"
+STD_REL_ARM64="android/app/build/outputs/apk/standard/release/app-standard-arm64-v8a-release-unsigned.apk"
+STD_REL_ARM32="android/app/build/outputs/apk/standard/release/app-standard-armeabi-v7a-release-unsigned.apk"
+STD_DBG_ARM64="android/app/build/outputs/apk/standard/debug/app-standard-arm64-v8a-debug.apk"
+STD_DBG_ARM32="android/app/build/outputs/apk/standard/debug/app-standard-armeabi-v7a-debug.apk"
 SEED_PACK="android/app/build/generated/assets/seed.pack"
 
-for artifact in "$REL_ARM64" "$REL_ARM32" "$DBG_ARM64" "$DBG_ARM32" "$SEED_PACK"; do
+for artifact in \
+    "$REL_ARM64" "$REL_ARM32" "$DBG_ARM64" "$DBG_ARM32" \
+    "$STD_REL_ARM64" "$STD_REL_ARM32" "$STD_DBG_ARM64" "$STD_DBG_ARM32" \
+    "$SEED_PACK"; do
     if [[ ! -f "$artifact" ]]; then
         echo "FAIL: expected build artifact missing: $artifact" >&2
         exit 1
@@ -117,10 +135,10 @@ for artifact in "$REL_ARM64" "$REL_ARM32" "$DBG_ARM64" "$DBG_ARM32" "$SEED_PACK"
         echo "FAIL: $artifact is $SIZE bytes (> $MAX_BYTES byte / 15 MB limit)" >&2
         exit 1
     fi
-    printf 'OK: %-82s %9d bytes\n' "$artifact" "$SIZE"
+    printf 'OK: %-86s %9d bytes\n' "$artifact" "$SIZE"
 done
 
-echo "=== [4/6] Merged APK manifest zero-permission audit (aapt2) ==="
+echo "=== [4/6] Merged APK manifest permission & versionName audit (aapt2) ==="
 AAPT2_BIN=""
 if [[ -x "${SDK_ROOT}/build-tools/36.0.0/aapt2" ]]; then
     AAPT2_BIN="${SDK_ROOT}/build-tools/36.0.0/aapt2"
@@ -136,16 +154,32 @@ SIRKAF_VERSION="$(tr -d '\r\n' < VERSION)"
 for apk in "$REL_ARM64" "$REL_ARM32" "$DBG_ARM64" "$DBG_ARM32"; do
     PERMS="$("$AAPT2_BIN" dump permissions "$apk")"
     if printf '%s\n' "$PERMS" | grep -q 'uses-permission'; then
-        echo "FAIL: unexpected permission(s) in merged manifest of $apk:" >&2
+        echo "FAIL: unexpected permission(s) in merged manifest of offline APK $apk:" >&2
         printf '%s\n' "$PERMS" >&2
         exit 1
     fi
-    BADGING="$("$AAPT2_BIN" dump badging "$apk" | head -n 1)"
+    BADGING="$("$AAPT2_BIN" dump badging "$apk" | awk 'NR == 1 { print }')"
     if ! printf '%s\n' "$BADGING" | grep -qF "versionName='$SIRKAF_VERSION'"; then
         echo "FAIL: $apk badging versionName does not match VERSION '$SIRKAF_VERSION': $BADGING" >&2
         exit 1
     fi
     echo "OK: zero uses-permission entries & versionName=$SIRKAF_VERSION in $apk"
+done
+
+for apk in "$STD_REL_ARM64" "$STD_REL_ARM32" "$STD_DBG_ARM64" "$STD_DBG_ARM32"; do
+    PERM_LINES="$("$AAPT2_BIN" dump permissions "$apk" | grep 'uses-permission' || true)"
+    EXPECTED_PERM="uses-permission: name='android.permission.INTERNET'"
+    if [[ "$PERM_LINES" != "$EXPECTED_PERM" ]]; then
+        echo "FAIL: standard APK $apk must declare ONLY android.permission.INTERNET; got:" >&2
+        printf '%s\n' "$PERM_LINES" >&2
+        exit 1
+    fi
+    BADGING="$("$AAPT2_BIN" dump badging "$apk" | awk 'NR == 1 { print }')"
+    if ! printf '%s\n' "$BADGING" | grep -qF "versionName='$SIRKAF_VERSION'"; then
+        echo "FAIL: $apk badging versionName does not match VERSION '$SIRKAF_VERSION': $BADGING" >&2
+        exit 1
+    fi
+    echo "OK: INTERNET-only permission & versionName=$SIRKAF_VERSION in $apk"
 done
 
 echo "=== [5/6] 16 KB (0x4000) arm64-v8a ELF LOAD alignment & ABI packaging audit ==="
@@ -164,19 +198,25 @@ trap 'rm -rf "$WORK_DIR"' EXIT
 
 unzip -q -o "$REL_ARM64" 'lib/arm64-v8a/*.so' 'assets/seed.pack' -d "$WORK_DIR/arm64"
 unzip -q -o "$REL_ARM32" 'lib/armeabi-v7a/*.so' 'assets/seed.pack' -d "$WORK_DIR/arm32"
+unzip -q -o "$STD_REL_ARM64" 'lib/arm64-v8a/*.so' 'assets/seed.pack' -d "$WORK_DIR/std_arm64"
+unzip -q -o "$STD_REL_ARM32" 'lib/armeabi-v7a/*.so' 'assets/seed.pack' -d "$WORK_DIR/std_arm32"
 
 for required_so in \
     "$WORK_DIR/arm64/lib/arm64-v8a/libsirkaf_ffi.so" \
     "$WORK_DIR/arm64/lib/arm64-v8a/libjnidispatch.so" \
     "$WORK_DIR/arm32/lib/armeabi-v7a/libsirkaf_ffi.so" \
-    "$WORK_DIR/arm32/lib/armeabi-v7a/libjnidispatch.so"; do
+    "$WORK_DIR/arm32/lib/armeabi-v7a/libjnidispatch.so" \
+    "$WORK_DIR/std_arm64/lib/arm64-v8a/libsirkaf_ffi.so" \
+    "$WORK_DIR/std_arm64/lib/arm64-v8a/libjnidispatch.so" \
+    "$WORK_DIR/std_arm32/lib/armeabi-v7a/libsirkaf_ffi.so" \
+    "$WORK_DIR/std_arm32/lib/armeabi-v7a/libjnidispatch.so"; do
     if [[ ! -f "$required_so" ]]; then
         echo "FAIL: expected native library missing from APK: $required_so" >&2
         exit 1
     fi
 done
 
-for so in "$WORK_DIR"/arm64/lib/arm64-v8a/*.so; do
+for so in "$WORK_DIR"/arm64/lib/arm64-v8a/*.so "$WORK_DIR"/std_arm64/lib/arm64-v8a/*.so; do
     LOAD_LINES="$("$READELF_BIN" -lW "$so" | awk '$1 == "LOAD" { print $NF }')"
     if [[ -z "$LOAD_LINES" ]]; then
         echo "FAIL: no ELF LOAD segments found in $so" >&2
@@ -189,7 +229,7 @@ for so in "$WORK_DIR"/arm64/lib/arm64-v8a/*.so; do
             exit 1
         fi
     done <<< "$LOAD_LINES"
-    echo "OK: $(basename "$so") arm64-v8a LOAD segments aligned to >= 0x4000 (16 KB)"
+    echo "OK: $(basename "$so") ($(basename "$(dirname "$(dirname "$so")")")) arm64-v8a LOAD segments aligned to >= 0x4000 (16 KB)"
 done
 
 if command -v strings >/dev/null 2>&1; then

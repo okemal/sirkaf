@@ -149,6 +149,118 @@
                     </LinearLayout>
                 </LinearLayout>
 
+                <LinearLayout
+                    android:id="@+id/layout_rag_controls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <CheckBox
+                        android:id="@+id/checkbox_enable_rag"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:saveEnabled="false"
+                        android:text="@string/rag_enable_label"
+                        android:textColor="@color/sirkaf_on_surface" />
+
+                    <LinearLayout
+                        android:id="@+id/layout_rag_inputs"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_result_box"
+                        android:orientation="vertical"
+                        android:padding="10dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:textAlignment="viewStart"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/rag_privacy_reminder"
+                            android:textColor="@color/sirkaf_amber_fg"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:textAlignment="viewStart"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:labelFor="@+id/input_rag_endpoint"
+                            android:text="@string/rag_label_endpoint"
+                            android:textColor="@color/sirkaf_on_surface"
+                            android:textSize="13sp" />
+
+                        <EditText
+                            android:textAlignment="viewStart"
+                            android:id="@+id/input_rag_endpoint"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="@string/rag_hint_endpoint"
+                            android:imeOptions="flagNoPersonalizedLearning"
+                            android:importantForAutofill="no"
+                            android:inputType="textUri"
+                            android:minHeight="48dp"
+                            android:saveEnabled="false"
+                            android:singleLine="true"
+                            android:textColor="@color/sirkaf_on_surface"
+                            android:textColorHint="@color/sirkaf_on_surface_muted" />
+
+                        <TextView
+                            android:textAlignment="viewStart"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:labelFor="@+id/input_rag_model"
+                            android:text="@string/rag_label_model"
+                            android:textColor="@color/sirkaf_on_surface"
+                            android:textSize="13sp" />
+
+                        <EditText
+                            android:textAlignment="viewStart"
+                            android:id="@+id/input_rag_model"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="@string/rag_hint_model"
+                            android:imeOptions="flagNoPersonalizedLearning"
+                            android:importantForAutofill="no"
+                            android:inputType="textNoSuggestions"
+                            android:minHeight="48dp"
+                            android:saveEnabled="false"
+                            android:singleLine="true"
+                            android:textColor="@color/sirkaf_on_surface"
+                            android:textColorHint="@color/sirkaf_on_surface_muted" />
+
+                        <TextView
+                            android:textAlignment="viewStart"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:labelFor="@+id/input_rag_token"
+                            android:text="@string/rag_label_token"
+                            android:textColor="@color/sirkaf_on_surface"
+                            android:textSize="13sp" />
+
+                        <EditText
+                            android:textAlignment="viewStart"
+                            android:id="@+id/input_rag_token"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="@string/rag_hint_token"
+                            android:imeOptions="flagNoPersonalizedLearning"
+                            android:importantForAutofill="no"
+                            android:inputType="textPassword"
+                            android:minHeight="48dp"
+                            android:saveEnabled="false"
+                            android:singleLine="true"
+                            android:textColor="@color/sirkaf_on_surface"
+                            android:textColorHint="@color/sirkaf_on_surface_muted" />
+                    </LinearLayout>
+                </LinearLayout>
+
                 <Button
                     android:id="@+id/button_search"
                     android:layout_width="match_parent"
@@ -166,6 +278,47 @@
                     android:accessibilityLiveRegion="polite"
                     android:textColor="@color/sirkaf_on_surface_muted"
                     android:textSize="13sp" />
+
+                <LinearLayout
+                    android:id="@+id/card_rag_summary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_result_box"
+                    android:orientation="vertical"
+                    android:padding="12dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:textAlignment="viewStart"
+                        android:id="@+id/text_rag_badge"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/sirkaf_accent"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:textAlignment="viewStart"
+                        android:id="@+id/text_rag_body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:lineSpacingExtra="3dp"
+                        android:textColor="@color/sirkaf_on_surface"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:textAlignment="viewStart"
+                        android:id="@+id/text_rag_citations"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textColor="@color/sirkaf_on_surface_muted"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+                </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/search_results_container"

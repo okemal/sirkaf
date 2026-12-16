@@ -148,9 +148,13 @@ const RULES: &[RedFlagRule] = &[
             // English
             "anaphylaxis",
             "throat swelling",
+            "throat is swelling",
             "throat closing",
+            "throat is closing",
             "tongue swelling",
+            "tongue is swelling",
             "lips swelling",
+            "lips are swelling",
             "severe allergic reaction",
             // Turkish (folded)
             "anafilaksi",

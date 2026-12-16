@@ -151,6 +151,18 @@ fun formatRelativeDifference(a: Double, b: Double): Double =
 fun shouldEnforceFlagSecure(isDebugBuild: Boolean, allowDebugScreenshots: Boolean): Boolean =
     !isDebugBuild || !allowDebugScreenshots
 
+fun shouldShowRagControls(flavorEnabled: Boolean, nativeCompiled: Boolean): Boolean =
+    flavorEnabled && nativeCompiled
+
+fun isValidHttpsRagUrl(raw: String): Boolean {
+    val trimmed = raw.trim()
+    if (trimmed != raw || trimmed.any { it.isWhitespace() || it.isISOControl() }) return false
+    if (!trimmed.startsWith("https://")) return false
+    val rest = trimmed.removePrefix("https://")
+    val authority = rest.substringBefore('/').substringBefore('?').substringBefore('#')
+    return authority.isNotEmpty() && !authority.startsWith(':') && '@' !in authority
+}
+
 fun parseDebugTodayUtc(raw: String?): String? {
     val clean = raw?.trim() ?: return null
     if (clean.length != 10) return null

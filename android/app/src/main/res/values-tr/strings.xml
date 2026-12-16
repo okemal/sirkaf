@@ -1,6 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_tagline">Çevrimdışı doğrulanmış bakım referansları — ağ izni yok</string>
+    <string name="app_tagline_standard">Önce çevrimdışı bakım referansları • İsteğe bağlı HTTPS YZ varsayılan olarak kapalı</string>
+    <string name="rag_enable_label">İsteğe bağlı HTTPS YZ özeti (varsayılan olarak kapalı)</string>
+    <string name="rag_privacy_reminder">Yalnızca HTTPS • Uç nokta ve anahtar yalnızca bellekte tutulur • Birebir yerel kayıtlar her zaman aşağıda gösterilir.</string>
+    <string name="rag_label_endpoint">OpenAI uyumlu HTTPS uç nokta URL</string>
+    <string name="rag_hint_endpoint">https://example.org/v1/chat/completions</string>
+    <string name="rag_label_model">Model adı</string>
+    <string name="rag_hint_model">llama-3.2-3b-instruct</string>
+    <string name="rag_label_token">Bearer belirteci (isteğe bağlı, yalnızca bellekte)</string>
+    <string name="rag_hint_token">Gerekmiyorsa boş bırakın</string>
+    <string name="rag_consent_title">Ağ Sınırı ve Gizlilik Bildirimi</string>
+    <string name="rag_consent_message">İsteğe bağlı YZ özetlerini etkinleştirmek, arama sorgunuzu ve en fazla 3 güncel yerel bilgi kaydını girdiğiniz HTTPS uç noktasına iletir.\n\nAğ gözlemcisi uyarısı: HTTPS kullanılsa bile sistem düzeyinde VPN veya Tor (ör. Orbot) etkin değilse İSS veya yerel ağ hedef alan adını (TLS SNI) ve IP adresini görebilir.\n\nGüvenlik sınırları:\n• Acil kırmızı bayrak taraması ve hesaplayıcılar her zaman önce yerel çalışır.\n• Süresi dolmuş veya saat sapmalı kayıtlar YZ\'ye asla gönderilmez.\n• Her YZ özeti kaynak ve sayı doğrulamasından geçer; hata durumunda yalnızca birebir yerel kayıtlar gösterilir.\n• URL ve isteğe bağlı belirteç diske asla yazılmaz.</string>
+    <string name="rag_consent_accept">Anladım ve etkinleştir</string>
+    <string name="rag_consent_cancel">Çevrimdışı kal</string>
+    <string name="rag_badge_verified">Bağlayıcı olmayan YZ özeti (aşağıdaki yerel kayıtlara karşı doğrulandı)</string>
+    <string name="rag_badge_fallback">YZ özeti engellendi — yalnızca birebir yerel kayıtlar gösteriliyor</string>
+    <string name="rag_citations_format">Doğrulanan atıflar: %1$s</string>
+    <string name="rag_fallback_not_compiled">İsteğe bağlı HTTPS YZ bu çevrimdışı yapıda derlenmemiştir.</string>
+    <string name="rag_fallback_consent">HTTPS isteğinden önce açık ağ sınırı onayı gerekir.</string>
+    <string name="rag_fallback_invalid_endpoint">Geçersiz uç nokta yapılandırması: %1$s</string>
+    <string name="rag_fallback_no_fresh">Güncel yerel kayıt eşleşmedi; ağ isteği gönderilmedi.</string>
+    <string name="rag_fallback_low_confidence">Yerel eşleşme güveni eşiğin altında; ağ isteği gönderilmeden çekimser kalındı.</string>
+    <string name="rag_fallback_transport">HTTPS isteği başarısız (%1$s). Yalnızca birebir yerel kayıtlar gösteriliyor.</string>
+    <string name="rag_fallback_too_large">Uzak yanıt 64 KB güvenlik sınırını aştı ve atıldı.</string>
+    <string name="rag_fallback_malformed">Uzak yanıt boş veya bozuk JSON biçimindeydi ve atıldı.</string>
+    <string name="rag_fallback_verification">YZ özeti doğrulamadan geçemedi (%1$s) ve kapalı yönde engellendi.</string>
     <string name="disclaimer_main">Eğitim amaçlı zarar azaltma referansı. Teşhis, reçete veya yetkili bir klinisyenin yerine geçmez. Aramalar ve hesaplamalar yerel olarak çalışır ve saklanmaz.</string>
     <string name="section_search">Çevrimdışı bilgi araması</string>
     <string name="search_hint">Doğrulanmış referanslarda ara (ör. TMK madde 40)</string>

@@ -498,5 +498,134 @@ pub struct HormoneEsterInfoFfi {
     pub pubchem_cid: u32,
 }
 
+/// User-supplied opt-in configuration for a single guarded HTTPS RAG request.
+/// Held strictly in memory and never persisted to disk.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct RagRequestConfigFfi {
+    pub endpoint_url: String,
+    pub model: String,
+    pub bearer_token: Option<String>,
+    pub user_consented: bool,
+}
+
+impl From<RagRequestConfigFfi> for sirkaf_core::RagRequestConfig {
+    fn from(value: RagRequestConfigFfi) -> Self {
+        Self {
+            endpoint_url: value.endpoint_url,
+            model: value.model,
+            bearer_token: value.bearer_token,
+            user_consented: value.user_consented,
+        }
+    }
+}
+
+/// Fail-closed reason why guarded RAG fell back to verbatim local KB passages.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum RagFallbackReasonFfi {
+    NotCompiled,
+    ConsentRequired,
+    InvalidEndpoint { detail: String },
+    NoFreshPassages,
+    LowRetrievalConfidence,
+    TransportError { detail: String },
+    ResponseTooLarge,
+    MalformedResponse,
+    VerificationFailed { detail: String },
+}
+
+impl From<sirkaf_core::RagFallbackReason> for RagFallbackReasonFfi {
+    fn from(value: sirkaf_core::RagFallbackReason) -> Self {
+        match value {
+            sirkaf_core::RagFallbackReason::NotCompiled => Self::NotCompiled,
+            sirkaf_core::RagFallbackReason::ConsentRequired => Self::ConsentRequired,
+            sirkaf_core::RagFallbackReason::InvalidEndpoint { detail } => {
+                Self::InvalidEndpoint { detail }
+            }
+            sirkaf_core::RagFallbackReason::NoFreshPassages => Self::NoFreshPassages,
+            sirkaf_core::RagFallbackReason::LowRetrievalConfidence => Self::LowRetrievalConfidence,
+            sirkaf_core::RagFallbackReason::TransportError { detail } => {
+                Self::TransportError { detail }
+            }
+            sirkaf_core::RagFallbackReason::ResponseTooLarge => Self::ResponseTooLarge,
+            sirkaf_core::RagFallbackReason::MalformedResponse => Self::MalformedResponse,
+            sirkaf_core::RagFallbackReason::VerificationFailed(failure) => {
+                Self::VerificationFailed {
+                    detail: format!("{failure:?}"),
+                }
+            }
+        }
+    }
+}
+
+/// Outcome of the optional guarded RAG summary stage.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Enum)]
+pub enum RagSummaryOutcomeFfi {
+    NotRequested,
+    VerifiedSummary {
+        text: String,
+        cited_doc_ids: Vec<String>,
+    },
+    FallbackToVerbatim {
+        reason: RagFallbackReasonFfi,
+    },
+}
+
+impl From<sirkaf_core::RagSummaryOutcome> for RagSummaryOutcomeFfi {
+    fn from(value: sirkaf_core::RagSummaryOutcome) -> Self {
+        match value {
+            sirkaf_core::RagSummaryOutcome::NotRequested => Self::NotRequested,
+            sirkaf_core::RagSummaryOutcome::VerifiedSummary {
+                text,
+                cited_doc_ids,
+            } => Self::VerifiedSummary {
+                text,
+                cited_doc_ids,
+            },
+            sirkaf_core::RagSummaryOutcome::FallbackToVerbatim { reason } => {
+                Self::FallbackToVerbatim {
+                    reason: reason.into(),
+                }
+            }
+        }
+    }
+}
+
+/// Complete guarded query response returned to Kotlin/Swift UI callers.
+#[derive(Debug, Clone, PartialEq, uniffi::Enum)]
+pub enum GuardedQueryResponseFfi {
+    EmergencyIntercepted {
+        category: RedFlagCategoryFfi,
+        matched_rule_id: String,
+    },
+    Answered {
+        hits: Vec<SearchHitFfi>,
+        rag_confidence_passed: bool,
+        rag_summary: RagSummaryOutcomeFfi,
+    },
+}
+
+impl From<sirkaf_core::GuardedQueryOutcome> for GuardedQueryResponseFfi {
+    fn from(value: sirkaf_core::GuardedQueryOutcome) -> Self {
+        match value {
+            sirkaf_core::GuardedQueryOutcome::EmergencyIntercepted {
+                category,
+                matched_rule_id,
+            } => Self::EmergencyIntercepted {
+                category: category.into(),
+                matched_rule_id: matched_rule_id.to_owned(),
+            },
+            sirkaf_core::GuardedQueryOutcome::Answered {
+                hits,
+                rag_confidence_passed,
+                rag_summary,
+            } => Self::Answered {
+                hits: hits.into_iter().map(Into::into).collect(),
+                rag_confidence_passed,
+                rag_summary: rag_summary.into(),
+            },
+        }
+    }
+}
+
 /// Re-exported error alias for callers that import only the crate root.
 pub type SirkafError = SirkafFfiError;

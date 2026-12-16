@@ -226,4 +226,18 @@ class UiLogicTest {
         assertEquals(420.5, ssSummary.peakConcentration, 1e-6)
         assertEquals(180.0, ssSummary.troughConcentration, 1e-6)
     }
+
+    @Test
+    fun ragGuards_gateControlsAndValidateHttpsOnlyUrls() {
+        assertFalse(shouldShowRagControls(flavorEnabled = false, nativeCompiled = false))
+        assertFalse(shouldShowRagControls(flavorEnabled = false, nativeCompiled = true))
+        assertFalse(shouldShowRagControls(flavorEnabled = true, nativeCompiled = false))
+        assertTrue(shouldShowRagControls(flavorEnabled = true, nativeCompiled = true))
+
+        assertTrue(isValidHttpsRagUrl("https://rag.example.org/v1/chat/completions"))
+        assertFalse(isValidHttpsRagUrl("http://rag.example.org/v1/chat/completions"))
+        assertFalse(isValidHttpsRagUrl("https://"))
+        assertFalse(isValidHttpsRagUrl("https://user:pass@rag.example.org/v1"))
+        assertFalse(isValidHttpsRagUrl(" https://rag.example.org/v1"))
+    }
 }
