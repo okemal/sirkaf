@@ -15,9 +15,20 @@ An open-source (`GPL-3.0`), offline-first, zero-cloud, non-diagnostic mobile ref
 
 - [AGENTS.md](AGENTS.md) — Operating contract, crate safety contracts, verification commands, mandatory human stop gates, and known repo quirks for Antigravity CLI Orchestrator mode.
 - [PLAN.md](PLAN.md) — Schedule-independent, solo-viable / team-scalable Alpha roadmap and acceptance scorecard.
+- [Cargo.toml](Cargo.toml), [rust-toolchain.toml](rust-toolchain.toml), [deny.toml](deny.toml) — Pinned Rust workspace manifest (`GPL-3.0-only`, release `overflow-checks = true`), toolchain/NDK target pin, and `cargo-deny` license/ban policy.
+- [crates/](crates/) — Five-crate Rust workspace: `sirkaf-safety` (pure math/TTL/verifier contracts, `#![forbid(unsafe_code)]`), `sirkaf-kb` (YAML 1.2 + SQLite FTS5 schema & Ed25519 boundary), `sirkaf-core` (deterministic router & feature-gated `rag-https`), `sirkaf-ffi` (thin Mozilla UniFFI shim), and `sirkaf-kb-cli` (`serde_norway` YAML 1.2 compiler/validator).
+- [docs/](docs/) — Normative Phase 1 [regulatory-boundary.md](docs/regulatory-boundary.md) (Non-SaMD, copyright matrix, provenance gate) and [threat-model.md](docs/threat-model.md).
+- [scripts/verify.sh](scripts/verify.sh) & [.github/workflows/ci.yml](.github/workflows/ci.yml) — Closed-loop verification harness (`fmt`, `test`, `proptest`, `clippy -D warnings`, `cargo deny`, `cargo audit`, dual-ABI `arm64-v8a`/`armeabi-v7a` NDK build, and 16 KB ELF alignment audit).
 - [project_proposal/](project_proposal/) — Swiss-engineering LuaLaTeX Alpha Technical Specification (`sirkafreport.cls`, IEEE `biblatex`, `polyglossia`, `TikZ`/`PGFPlots`).
 - [presentation/](presentation/) — Matching 16:9 LuaLaTeX Beamer presentation deck (`sirkafbeamer.sty`) + bilingual English/Turkish [SPEAKER_NOTES.md](presentation/SPEAKER_NOTES.md).
 - [LICENSE](LICENSE) — GNU General Public License v3.0.
+
+## Running Verification Gates
+
+```bash
+# Full Rust workspace, supply-chain, and dual-ABI Android NDK verification
+./scripts/verify.sh
+```
 
 ## Building the Specification Report & Presentation Slides
 

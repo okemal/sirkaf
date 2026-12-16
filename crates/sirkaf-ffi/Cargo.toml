@@ -1,0 +1,19 @@
+[package]
+name = "sirkaf-ffi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+rag-https = ["sirkaf-core/rag-https"]
+
+[dependencies]
+uniffi = { workspace = true }
+sirkaf-core = { workspace = true }

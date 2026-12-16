@@ -1,0 +1,21 @@
+[package]
+name = "sirkaf-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+rag-https = ["dep:ureq", "dep:rustls", "dep:ring", "dep:webpki-roots"]
+
+[dependencies]
+sirkaf-safety = { workspace = true }
+sirkaf-kb = { workspace = true }
+
+ureq = { workspace = true, optional = true }
+rustls = { workspace = true, optional = true }
+ring = { workspace = true, optional = true }
+webpki-roots = { workspace = true, optional = true }
