@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sirkaf_background">#FF141210</color>
+    <color name="sirkaf_surface">#FF211D19</color>
+    <color name="sirkaf_on_surface">#FFF3EDE6</color>
+    <color name="sirkaf_on_surface_muted">#FFC4B9AC</color>
+    <color name="sirkaf_accent">#FF7AD7D2</color>
+    <color name="sirkaf_border">#FF4A4138</color>
+    <color name="sirkaf_amber_bg">#FF3A2B05</color>
+    <color name="sirkaf_amber_fg">#FFFFD98A</color>
+    <color name="sirkaf_amber_border">#FFB38300</color>
+    <color name="sirkaf_emergency">#FFD93025</color>
+    <color name="sirkaf_emergency_on">#FFFFFFFF</color>
+</resources>

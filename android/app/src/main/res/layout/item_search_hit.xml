@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_card"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView
+        android:textAlignment="viewStart"
+        android:id="@+id/hit_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/sirkaf_on_surface"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:textAlignment="viewStart"
+        android:id="@+id/hit_metadata"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:lineSpacingExtra="2dp"
+        android:textColor="@color/sirkaf_on_surface_muted"
+        android:textSize="12sp" />
+
+    <TextView
+        android:textAlignment="viewStart"
+        android:id="@+id/hit_ttl_banner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_amber_banner"
+        android:padding="10dp"
+        android:textColor="@color/sirkaf_amber_fg"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:textAlignment="viewStart"
+        android:id="@+id/hit_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:lineSpacingExtra="3dp"
+        android:textColor="@color/sirkaf_on_surface"
+        android:textSize="15sp" />
+
+    <TextView
+        android:textAlignment="viewStart"
+        android:id="@+id/hit_citation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/sirkaf_on_surface"
+        android:textSize="13sp" />
+
+    <TextView
+        android:textAlignment="viewStart"
+        android:id="@+id/hit_url"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="@color/sirkaf_on_surface_muted"
+        android:textSize="12sp" />
+
+</LinearLayout>

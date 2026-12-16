@@ -12,6 +12,14 @@
 use sirkaf_kb::KB_SCHEMA_VERSION;
 use sirkaf_safety::{evaluate_pre_llm_red_flags, RedFlagDecision};
 
+pub mod calculators;
+pub mod offline;
+
+pub use offline::{
+    import_verified_pack_files, OfflineError, OfflinePack, OfflinePackInfo, OfflineSearchHit,
+    OfflineSearchOutcome, OfflineSearchQuery,
+};
+
 /// Compile-time flag indicating whether the optional `rag-https` transport
 /// feature was linked into this build.
 pub const RAG_HTTPS_COMPILED: bool = cfg!(feature = "rag-https");

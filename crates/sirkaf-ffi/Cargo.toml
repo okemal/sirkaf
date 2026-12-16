@@ -13,7 +13,13 @@ crate-type = ["cdylib", "rlib"]
 [features]
 default = []
 rag-https = ["sirkaf-core/rag-https"]
+cli = ["uniffi/cli"]
 
 [dependencies]
 uniffi = { workspace = true }
 sirkaf-core = { workspace = true }
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["cli"]
