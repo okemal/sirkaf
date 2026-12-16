@@ -755,6 +755,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_sirkaf_ffi_checksum_method_sirkafofflinekb_info(
     ): Int
+    external fun uniffi_sirkaf_ffi_checksum_method_sirkafofflinekb_query_guarded_rag(
+    ): Int
     external fun uniffi_sirkaf_ffi_checksum_method_sirkafofflinekb_search(
     ): Int
     external fun uniffi_sirkaf_ffi_checksum_constructor_sirkafofflinekb_open(
@@ -787,6 +789,8 @@ internal object UniffiLib {
     external fun uniffi_sirkaf_ffi_fn_constructor_sirkafofflinekb_open(`packPath`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Long
     external fun uniffi_sirkaf_ffi_fn_method_sirkafofflinekb_info(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_sirkaf_ffi_fn_method_sirkafofflinekb_query_guarded_rag(`ptr`: Long,`query`: RustBuffer.ByValue,`todayUtc`: RustBuffer.ByValue,`localeHint`: RustBuffer.ByValue,`jurisdiction`: RustBuffer.ByValue,`language`: RustBuffer.ByValue,`limit`: Int,`ragConfig`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_sirkaf_ffi_fn_method_sirkafofflinekb_search(`ptr`: Long,`query`: RustBuffer.ByValue,`todayUtc`: RustBuffer.ByValue,`jurisdiction`: RustBuffer.ByValue,`language`: RustBuffer.ByValue,`limit`: Int,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -960,6 +964,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_sirkaf_ffi_checksum_method_sirkafofflinekb_info() and 0xFFFF) != 31514) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_sirkaf_ffi_checksum_method_sirkafofflinekb_query_guarded_rag() and 0xFFFF) != 26396) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_sirkaf_ffi_checksum_method_sirkafofflinekb_search() and 0xFFFF) != 42208) {
@@ -1382,6 +1389,14 @@ public interface SirkafOfflineKbInterface {
     fun `info`(): PackInfoFfi
     
     /**
+     * Executes the deterministic Phase 4 guarded query router:
+     * pre-LLM emergency short-circuit -> FTS5 search -> freshness & BM25
+     * confidence gates -> optional opt-in HTTPS extractive summary -> fail-closed
+     * post-LLM `(value, unit)` + citation verification.
+     */
+    fun `queryGuardedRag`(`query`: kotlin.String, `todayUtc`: kotlin.String, `localeHint`: kotlin.String?, `jurisdiction`: kotlin.String?, `language`: kotlin.String?, `limit`: kotlin.UInt, `ragConfig`: RagRequestConfigFfi?): GuardedQueryResponseFfi
+    
+    /**
      * Executes a synchronous TTL-aware multilingual FTS5 search.
      */
     fun `search`(`query`: kotlin.String, `todayUtc`: kotlin.String, `jurisdiction`: kotlin.String?, `language`: kotlin.String?, `limit`: kotlin.UInt): SearchResponseFfi
@@ -1514,6 +1529,33 @@ open class SirkafOfflineKb: Disposable, AutoCloseable, SirkafOfflineKbInterface
     UniffiLib.uniffi_sirkaf_ffi_fn_method_sirkafofflinekb_info(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Executes the deterministic Phase 4 guarded query router:
+     * pre-LLM emergency short-circuit -> FTS5 search -> freshness & BM25
+     * confidence gates -> optional opt-in HTTPS extractive summary -> fail-closed
+     * post-LLM `(value, unit)` + citation verification.
+     */
+    @Throws(SirkafFfiException::class)override fun `queryGuardedRag`(`query`: kotlin.String, `todayUtc`: kotlin.String, `localeHint`: kotlin.String?, `jurisdiction`: kotlin.String?, `language`: kotlin.String?, `limit`: kotlin.UInt, `ragConfig`: RagRequestConfigFfi?): GuardedQueryResponseFfi {
+            return FfiConverterTypeGuardedQueryResponseFfi.lift(
+    callWithHandle {
+    uniffiRustCallWithError(SirkafFfiException) { _status ->
+    UniffiLib.uniffi_sirkaf_ffi_fn_method_sirkafofflinekb_query_guarded_rag(
+        it,
+        
+        FfiConverterString.lower(`query`),
+        FfiConverterString.lower(`todayUtc`),
+        FfiConverterOptionalString.lower(`localeHint`),
+        FfiConverterOptionalString.lower(`jurisdiction`),
+        FfiConverterOptionalString.lower(`language`),
+        FfiConverterUInt.lower(`limit`),
+        FfiConverterOptionalTypeRagRequestConfigFfi.lower(`ragConfig`),_status)
 }
     }
     )
@@ -1862,6 +1904,58 @@ public object FfiConverterTypePkPointFfi: FfiConverterRustBuffer<PkPointFfi> {
 
 
 /**
+ * User-supplied opt-in configuration for a single guarded HTTPS RAG request.
+ * Held strictly in memory and never persisted to disk.
+ */
+data class RagRequestConfigFfi (
+    var `endpointUrl`: kotlin.String
+    , 
+    var `model`: kotlin.String
+    , 
+    var `bearerToken`: kotlin.String?
+    , 
+    var `userConsented`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRagRequestConfigFfi: FfiConverterRustBuffer<RagRequestConfigFfi> {
+    override fun read(buf: ByteBuffer): RagRequestConfigFfi {
+        return RagRequestConfigFfi(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RagRequestConfigFfi) = (
+            FfiConverterString.allocationSize(value.`endpointUrl`) +
+            FfiConverterString.allocationSize(value.`model`) +
+            FfiConverterOptionalString.allocationSize(value.`bearerToken`) +
+            FfiConverterBoolean.allocationSize(value.`userConsented`)
+    )
+
+    override fun write(value: RagRequestConfigFfi, buf: ByteBuffer) {
+            FfiConverterString.write(value.`endpointUrl`, buf)
+            FfiConverterString.write(value.`model`, buf)
+            FfiConverterOptionalString.write(value.`bearerToken`, buf)
+            FfiConverterBoolean.write(value.`userConsented`, buf)
+    }
+}
+
+
+
+/**
  * Single search hit displayed with evidence tier, citation, and TTL banner.
  */
 data class SearchHitFfi (
@@ -2105,6 +2199,104 @@ public object FfiConverterTypeEstradiolPresetFfi: FfiConverterRustBuffer<Estradi
 
 
 /**
+ * Complete guarded query response returned to Kotlin/Swift UI callers.
+ */
+sealed class GuardedQueryResponseFfi {
+    
+    data class EmergencyIntercepted(
+        val `category`: uniffi.sirkaf.RedFlagCategoryFfi, 
+        val `matchedRuleId`: kotlin.String) : GuardedQueryResponseFfi()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Answered(
+        val `hits`: List<uniffi.sirkaf.SearchHitFfi>, 
+        val `ragConfidencePassed`: kotlin.Boolean, 
+        val `ragSummary`: uniffi.sirkaf.RagSummaryOutcomeFfi) : GuardedQueryResponseFfi()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGuardedQueryResponseFfi : FfiConverterRustBuffer<GuardedQueryResponseFfi>{
+    override fun read(buf: ByteBuffer): GuardedQueryResponseFfi {
+        return when(buf.getInt()) {
+            1 -> GuardedQueryResponseFfi.EmergencyIntercepted(
+                FfiConverterTypeRedFlagCategoryFfi.read(buf),
+                FfiConverterString.read(buf),
+                )
+            2 -> GuardedQueryResponseFfi.Answered(
+                FfiConverterSequenceTypeSearchHitFfi.read(buf),
+                FfiConverterBoolean.read(buf),
+                FfiConverterTypeRagSummaryOutcomeFfi.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: GuardedQueryResponseFfi): ULong = when(value) {
+        is GuardedQueryResponseFfi.EmergencyIntercepted -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeRedFlagCategoryFfi.allocationSize(value.`category`)
+                + FfiConverterString.allocationSize(value.`matchedRuleId`)
+            )
+        }
+        is GuardedQueryResponseFfi.Answered -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterSequenceTypeSearchHitFfi.allocationSize(value.`hits`)
+                + FfiConverterBoolean.allocationSize(value.`ragConfidencePassed`)
+                + FfiConverterTypeRagSummaryOutcomeFfi.allocationSize(value.`ragSummary`)
+            )
+        }
+    }
+
+    override fun write(value: GuardedQueryResponseFfi, buf: ByteBuffer) {
+        when(value) {
+            is GuardedQueryResponseFfi.EmergencyIntercepted -> {
+                buf.putInt(1)
+                FfiConverterTypeRedFlagCategoryFfi.write(value.`category`, buf)
+                FfiConverterString.write(value.`matchedRuleId`, buf)
+                Unit
+            }
+            is GuardedQueryResponseFfi.Answered -> {
+                buf.putInt(2)
+                FfiConverterSequenceTypeSearchHitFfi.write(value.`hits`, buf)
+                FfiConverterBoolean.write(value.`ragConfidencePassed`, buf)
+                FfiConverterTypeRagSummaryOutcomeFfi.write(value.`ragSummary`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+/**
  * Hormone and ester catalog entries with verified IUPAC 2021 molar masses.
  */
 
@@ -2283,6 +2475,304 @@ public object FfiConverterTypePkEvidenceQualityFfi: FfiConverterRustBuffer<PkEvi
 
     override fun write(value: PkEvidenceQualityFfi, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
+ * Fail-closed reason why guarded RAG fell back to verbatim local KB passages.
+ */
+sealed class RagFallbackReasonFfi {
+    
+    object NotCompiled : RagFallbackReasonFfi()
+    
+    
+    object ConsentRequired : RagFallbackReasonFfi()
+    
+    
+    data class InvalidEndpoint(
+        val `detail`: kotlin.String) : RagFallbackReasonFfi()
+        
+    {
+        
+
+        companion object
+    }
+    
+    object NoFreshPassages : RagFallbackReasonFfi()
+    
+    
+    object LowRetrievalConfidence : RagFallbackReasonFfi()
+    
+    
+    data class TransportError(
+        val `detail`: kotlin.String) : RagFallbackReasonFfi()
+        
+    {
+        
+
+        companion object
+    }
+    
+    object ResponseTooLarge : RagFallbackReasonFfi()
+    
+    
+    object MalformedResponse : RagFallbackReasonFfi()
+    
+    
+    data class VerificationFailed(
+        val `detail`: kotlin.String) : RagFallbackReasonFfi()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRagFallbackReasonFfi : FfiConverterRustBuffer<RagFallbackReasonFfi>{
+    override fun read(buf: ByteBuffer): RagFallbackReasonFfi {
+        return when(buf.getInt()) {
+            1 -> RagFallbackReasonFfi.NotCompiled
+            2 -> RagFallbackReasonFfi.ConsentRequired
+            3 -> RagFallbackReasonFfi.InvalidEndpoint(
+                FfiConverterString.read(buf),
+                )
+            4 -> RagFallbackReasonFfi.NoFreshPassages
+            5 -> RagFallbackReasonFfi.LowRetrievalConfidence
+            6 -> RagFallbackReasonFfi.TransportError(
+                FfiConverterString.read(buf),
+                )
+            7 -> RagFallbackReasonFfi.ResponseTooLarge
+            8 -> RagFallbackReasonFfi.MalformedResponse
+            9 -> RagFallbackReasonFfi.VerificationFailed(
+                FfiConverterString.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: RagFallbackReasonFfi): ULong = when(value) {
+        is RagFallbackReasonFfi.NotCompiled -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is RagFallbackReasonFfi.ConsentRequired -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is RagFallbackReasonFfi.InvalidEndpoint -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`detail`)
+            )
+        }
+        is RagFallbackReasonFfi.NoFreshPassages -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is RagFallbackReasonFfi.LowRetrievalConfidence -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is RagFallbackReasonFfi.TransportError -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`detail`)
+            )
+        }
+        is RagFallbackReasonFfi.ResponseTooLarge -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is RagFallbackReasonFfi.MalformedResponse -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is RagFallbackReasonFfi.VerificationFailed -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`detail`)
+            )
+        }
+    }
+
+    override fun write(value: RagFallbackReasonFfi, buf: ByteBuffer) {
+        when(value) {
+            is RagFallbackReasonFfi.NotCompiled -> {
+                buf.putInt(1)
+                Unit
+            }
+            is RagFallbackReasonFfi.ConsentRequired -> {
+                buf.putInt(2)
+                Unit
+            }
+            is RagFallbackReasonFfi.InvalidEndpoint -> {
+                buf.putInt(3)
+                FfiConverterString.write(value.`detail`, buf)
+                Unit
+            }
+            is RagFallbackReasonFfi.NoFreshPassages -> {
+                buf.putInt(4)
+                Unit
+            }
+            is RagFallbackReasonFfi.LowRetrievalConfidence -> {
+                buf.putInt(5)
+                Unit
+            }
+            is RagFallbackReasonFfi.TransportError -> {
+                buf.putInt(6)
+                FfiConverterString.write(value.`detail`, buf)
+                Unit
+            }
+            is RagFallbackReasonFfi.ResponseTooLarge -> {
+                buf.putInt(7)
+                Unit
+            }
+            is RagFallbackReasonFfi.MalformedResponse -> {
+                buf.putInt(8)
+                Unit
+            }
+            is RagFallbackReasonFfi.VerificationFailed -> {
+                buf.putInt(9)
+                FfiConverterString.write(value.`detail`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+/**
+ * Outcome of the optional guarded RAG summary stage.
+ */
+sealed class RagSummaryOutcomeFfi {
+    
+    object NotRequested : RagSummaryOutcomeFfi()
+    
+    
+    data class VerifiedSummary(
+        val `text`: kotlin.String, 
+        val `citedDocIds`: List<kotlin.String>) : RagSummaryOutcomeFfi()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class FallbackToVerbatim(
+        val `reason`: uniffi.sirkaf.RagFallbackReasonFfi) : RagSummaryOutcomeFfi()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRagSummaryOutcomeFfi : FfiConverterRustBuffer<RagSummaryOutcomeFfi>{
+    override fun read(buf: ByteBuffer): RagSummaryOutcomeFfi {
+        return when(buf.getInt()) {
+            1 -> RagSummaryOutcomeFfi.NotRequested
+            2 -> RagSummaryOutcomeFfi.VerifiedSummary(
+                FfiConverterString.read(buf),
+                FfiConverterSequenceString.read(buf),
+                )
+            3 -> RagSummaryOutcomeFfi.FallbackToVerbatim(
+                FfiConverterTypeRagFallbackReasonFfi.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: RagSummaryOutcomeFfi): ULong = when(value) {
+        is RagSummaryOutcomeFfi.NotRequested -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is RagSummaryOutcomeFfi.VerifiedSummary -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`text`)
+                + FfiConverterSequenceString.allocationSize(value.`citedDocIds`)
+            )
+        }
+        is RagSummaryOutcomeFfi.FallbackToVerbatim -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeRagFallbackReasonFfi.allocationSize(value.`reason`)
+            )
+        }
+    }
+
+    override fun write(value: RagSummaryOutcomeFfi, buf: ByteBuffer) {
+        when(value) {
+            is RagSummaryOutcomeFfi.NotRequested -> {
+                buf.putInt(1)
+                Unit
+            }
+            is RagSummaryOutcomeFfi.VerifiedSummary -> {
+                buf.putInt(2)
+                FfiConverterString.write(value.`text`, buf)
+                FfiConverterSequenceString.write(value.`citedDocIds`, buf)
+                Unit
+            }
+            is RagSummaryOutcomeFfi.FallbackToVerbatim -> {
+                buf.putInt(3)
+                FfiConverterTypeRagFallbackReasonFfi.write(value.`reason`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
     }
 }
 
@@ -2868,6 +3358,38 @@ public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?>
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeRagRequestConfigFfi: FfiConverterRustBuffer<RagRequestConfigFfi?> {
+    override fun read(buf: ByteBuffer): RagRequestConfigFfi? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeRagRequestConfigFfi.read(buf)
+    }
+
+    override fun allocationSize(value: RagRequestConfigFfi?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeRagRequestConfigFfi.allocationSize(value)
+        }
+    }
+
+    override fun write(value: RagRequestConfigFfi?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeRagRequestConfigFfi.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeHormoneEsterFfi: FfiConverterRustBuffer<HormoneEsterFfi?> {
     override fun read(buf: ByteBuffer): HormoneEsterFfi? {
         if (buf.get().toInt() == 0) {
@@ -2918,6 +3440,34 @@ public object FfiConverterSequenceDouble: FfiConverterRustBuffer<List<kotlin.Dou
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterDouble.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.String>> {
+    override fun read(buf: ByteBuffer): List<kotlin.String> {
+        val len = buf.getInt()
+        return List<kotlin.String>(len) {
+            FfiConverterString.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.String>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterString.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.String>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterString.write(it, buf)
         }
     }
 }

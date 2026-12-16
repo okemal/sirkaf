@@ -1,6 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_tagline">Referansên lênihêrîna pejirandî ya negirêdayî — bêdestûra torê</string>
+    <string name="app_tagline_standard">Referansên negirêdayî pêşî • Kurteya HTTPS AI bi pêşdanê girtî ye</string>
+    <string name="rag_enable_label">Kurteya HTTPS AI ya vebijarkî (bi pêşdanê girtî)</string>
+    <string name="rag_privacy_reminder">Tenê HTTPS • URL û mifte tenê di bîrê de dimînin • Qeydên herêmî yên rasterast her tim li jêr têne nîşandan.</string>
+    <string name="rag_label_endpoint">URL-ya HTTPS ya hevrengî OpenAI</string>
+    <string name="rag_hint_endpoint">https://example.org/v1/chat/completions</string>
+    <string name="rag_label_model">Navê modelê</string>
+    <string name="rag_hint_model">llama-3.2-3b-instruct</string>
+    <string name="rag_label_token">Tokena Bearer (vebijarkî, tenê di bîrê de)</string>
+    <string name="rag_hint_token">Heke ne hewce be vala bihêle</string>
+    <string name="rag_consent_title">Agahdariya Sînorê Torê û Nepenîtiyê</string>
+    <string name="rag_consent_message">Çalakkirina kurteyên AI lêgerîna te û herî zêde 3 qeydên herêmî yên nû bi rêya HTTPS dişîne URL-ya ku te nivîsandiye.\n\nHişyariya çavdêriya torê: Bi HTTPS jî, heke VPN an Tor (mînak Orbot) ne çalak be, dabînkerê înternetê dikare navê malperê (TLS SNI) û navnîşana IP bibîne.\n\nParastin:\n• Kontrola lezgîn û hesabker her tim herêmî dixebitin.\n• Qeydên kevn qet nayên şandin bo AI.\n• Her kurteya AI li hember hejmar û çavkaniyên qeydên jêrîn tê kontrolkirin.\n• URL û token qet li dîskê nayên tomarkirin.</string>
+    <string name="rag_consent_accept">Ez fêm dikim û çalak bike</string>
+    <string name="rag_consent_cancel">Negirêdayî bimîne</string>
+    <string name="rag_badge_verified">Kurteya AI ya ne-fermî (li hember qeydên herêmî yên jêrîn hate piştrastkirin)</string>
+    <string name="rag_badge_fallback">Kurteya AI hate astengkirin — tenê qeydên herêmî yên rasterast têne nîşandan</string>
+    <string name="rag_citations_format">Çavkaniyên piştrastkirî: %1$s</string>
+    <string name="rag_fallback_not_compiled">HTTPS AI di vê çêkirina negirêdayî de nehatiye girêdan.</string>
+    <string name="rag_fallback_consent">Berî her daxwaza HTTPS erêkirina aşkere ya sînorê torê pêwîst e.</string>
+    <string name="rag_fallback_invalid_endpoint">Sazkirina URL-yê ne derbasdar e: %1$s</string>
+    <string name="rag_fallback_no_fresh">Tu qeyda nû li hev nehat; tu daxwaza torê nehat şandin.</string>
+    <string name="rag_fallback_low_confidence">Baweriya lêgerîna herêmî kêm bû; bê daxwaza torê rawestiya.</string>
+    <string name="rag_fallback_transport">Daxwaza HTTPS bi ser neket (%1$s). Tenê qeydên herêmî têne nîşandan.</string>
+    <string name="rag_fallback_too_large">Bersiva dûr ji sînorê ewlehiyê yê 64 KB derbas bû û hate redkirin.</string>
+    <string name="rag_fallback_malformed">Bersiva dûr vala an JSON-a xera bû û hate redkirin.</string>
+    <string name="rag_fallback_verification">Kurteya AI di kontrola bingehgirtinê de têk çû (%1$s) û hate astengkirin.</string>
     <string name="disclaimer_main">Referansa kêmkirina ziyanê ya perwerdehî. Ne teşhîs, ne reçete û ne jî cîgira bijîşkek jêhatî ye. Lêgerîn û hesabkirin li cihê xwe dimeşin û nayên tomarkirin.</string>
     <string name="section_search">Lêgerîna zanînê ya negirêdayî</string>
     <string name="search_hint">Di referansên pejirandî de bigere (mînak madde 40)</string>

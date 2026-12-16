@@ -39,16 +39,18 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import uniffi.sirkaf.EstradiolPresetFfi
+import uniffi.sirkaf.GuardedQueryResponseFfi
 import uniffi.sirkaf.HormoneEsterFfi
 import uniffi.sirkaf.LabAnalyteFfi
 import uniffi.sirkaf.LabUnitFfi
 import uniffi.sirkaf.PackInfoFfi
 import uniffi.sirkaf.PkEvidenceQualityFfi
+import uniffi.sirkaf.RagFallbackReasonFfi
+import uniffi.sirkaf.RagRequestConfigFfi
+import uniffi.sirkaf.RagSummaryOutcomeFfi
 import uniffi.sirkaf.RedFlagCategoryFfi
-import uniffi.sirkaf.RedFlagOutcomeFfi
 import uniffi.sirkaf.SanityNoticeFfi
 import uniffi.sirkaf.SearchHitFfi
-import uniffi.sirkaf.SearchResponseFfi
 import uniffi.sirkaf.SirkafFfiException
 import uniffi.sirkaf.SirkafOfflineKb
 import uniffi.sirkaf.SyringeDeadSpacePresetFfi
@@ -58,17 +60,28 @@ import uniffi.sirkaf.convertLabValue
 import uniffi.sirkaf.evaluateEstradiolPkPreset
 import uniffi.sirkaf.hormoneEsterInfo
 import uniffi.sirkaf.importVerifiedPack
-import uniffi.sirkaf.screenQueryRedFlagsFfi
+import uniffi.sirkaf.sirkafIsRagHttpsCompiled
 import uniffi.sirkaf.supportedUnitsForAnalyte
 import uniffi.sirkaf.syringeDeadSpaceMl
 
 class MainActivity : Activity() {
 
+    private lateinit var textAppTagline: TextView
     private lateinit var inputQuery: EditText
     private lateinit var spinnerJurisdiction: Spinner
     private lateinit var spinnerLanguage: Spinner
+    private lateinit var layoutRagControls: LinearLayout
+    private lateinit var checkboxEnableRag: CheckBox
+    private lateinit var layoutRagInputs: LinearLayout
+    private lateinit var inputRagEndpoint: EditText
+    private lateinit var inputRagModel: EditText
+    private lateinit var inputRagToken: EditText
     private lateinit var buttonSearch: Button
     private lateinit var textSearchStatus: TextView
+    private lateinit var cardRagSummary: LinearLayout
+    private lateinit var textRagBadge: TextView
+    private lateinit var textRagBody: TextView
+    private lateinit var textRagCitations: TextView
     private lateinit var searchResultsContainer: LinearLayout
 
     private lateinit var spinnerLabAnalyte: Spinner
@@ -121,6 +134,8 @@ class MainActivity : Activity() {
     private var pkBusy = false
     private var pkTableExpanded = false
     private var pkTablePointCount = 0
+    private var ragAvailable = false
+    private var ragConsented = false
 
     private var pendingPackUri: Uri? = null
     private var pendingManifestUri: Uri? = null
@@ -189,6 +204,7 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
         bindViews()
         hardenImeOptions(window.decorView)
+        configureRagAvailability()
         configureSpinners()
         configureListeners()
         updateImportFileStatus()
@@ -221,11 +237,22 @@ class MainActivity : Activity() {
     }
 
     private fun bindViews() {
+        textAppTagline = findViewById(R.id.text_app_tagline)
         inputQuery = findViewById(R.id.input_query)
         spinnerJurisdiction = findViewById(R.id.spinner_jurisdiction)
         spinnerLanguage = findViewById(R.id.spinner_language)
+        layoutRagControls = findViewById(R.id.layout_rag_controls)
+        checkboxEnableRag = findViewById(R.id.checkbox_enable_rag)
+        layoutRagInputs = findViewById(R.id.layout_rag_inputs)
+        inputRagEndpoint = findViewById(R.id.input_rag_endpoint)
+        inputRagModel = findViewById(R.id.input_rag_model)
+        inputRagToken = findViewById(R.id.input_rag_token)
         buttonSearch = findViewById(R.id.button_search)
         textSearchStatus = findViewById(R.id.text_search_status)
+        cardRagSummary = findViewById(R.id.card_rag_summary)
+        textRagBadge = findViewById(R.id.text_rag_badge)
+        textRagBody = findViewById(R.id.text_rag_body)
+        textRagCitations = findViewById(R.id.text_rag_citations)
         searchResultsContainer = findViewById(R.id.search_results_container)
 
         spinnerLabAnalyte = findViewById(R.id.spinner_lab_analyte)
@@ -311,8 +338,43 @@ class MainActivity : Activity() {
         spinner.adapter = adapter
     }
 
+    private fun configureRagAvailability() {
+        val nativeRagCompiled = try {
+            sirkafIsRagHttpsCompiled()
+        } catch (_: Throwable) {
+            false
+        }
+        ragAvailable = shouldShowRagControls(BuildConfig.RAG_HTTPS_ENABLED, nativeRagCompiled)
+        ragConsented = false
+        checkboxEnableRag.isChecked = false
+        layoutRagInputs.visibility = View.GONE
+        cardRagSummary.visibility = View.GONE
+        if (ragAvailable) {
+            textAppTagline.text = getString(R.string.app_tagline_standard)
+            layoutRagControls.visibility = View.VISIBLE
+        } else {
+            textAppTagline.text = getString(R.string.app_tagline)
+            layoutRagControls.visibility = View.GONE
+        }
+    }
+
     private fun configureListeners() {
         buttonEmergency.setOnClickListener { showEmergencyDialog(null) }
+        checkboxEnableRag.setOnClickListener {
+            if (!ragAvailable) {
+                checkboxEnableRag.isChecked = false
+                return@setOnClickListener
+            }
+            if (checkboxEnableRag.isChecked) {
+                // Keep unchecked until the user explicitly accepts the consent dialog.
+                checkboxEnableRag.isChecked = false
+                showRagConsentDialog()
+            } else {
+                ragConsented = false
+                layoutRagInputs.visibility = View.GONE
+                cardRagSummary.visibility = View.GONE
+            }
+        }
         buttonSearch.setOnClickListener { runSearch() }
         inputQuery.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
@@ -427,11 +489,6 @@ class MainActivity : Activity() {
         )
     }
 
-    private sealed interface SearchOutcome {
-        data class RedFlag(val category: RedFlagCategoryFfi) : SearchOutcome
-        data class Results(val response: SearchResponseFfi) : SearchOutcome
-    }
-
     private fun runSearch() {
         val query = inputQuery.text.toString().trim()
         if (query.isEmpty()) {
@@ -446,45 +503,58 @@ class MainActivity : Activity() {
         val jurisdiction = jurisdictionFilterAt(spinnerJurisdiction.selectedItemPosition)
         val language = languageFilterAt(spinnerLanguage.selectedItemPosition)
         val localeHint = language ?: Locale.getDefault().language
+        val ragCfg = if (ragAvailable && ragConsented && checkboxEnableRag.isChecked) {
+            val endpoint = inputRagEndpoint.text.toString().trim()
+            val model = inputRagModel.text.toString().trim()
+            val token = inputRagToken.text.toString().trim().takeIf { it.isNotEmpty() }
+            RagRequestConfigFfi(
+                endpointUrl = endpoint,
+                model = model,
+                bearerToken = token,
+                userConsented = true,
+            )
+        } else {
+            null
+        }
         packBusy = true
         updateButtons()
         textSearchStatus.text = getString(R.string.search_in_progress)
+        cardRagSummary.visibility = View.GONE
         searchResultsContainer.removeAllViews()
         uiScope.launch {
             try {
-                val outcome = withContext(Dispatchers.IO) {
-                    when (val redFlag = screenQueryRedFlagsFfi(query, localeHint)) {
-                        RedFlagOutcomeFfi.Clear -> {
-                            val systemTodayUtc =
-                                LocalDate.now(ZoneOffset.UTC).toString()
-                            val todayUtc = resolveTodayUtc(
-                                systemTodayUtc,
-                                BuildConfig.DEBUG,
-                                debugExtraString(debugExtra(EXTRA_DEBUG_TODAY)),
-                            )
-                            val response = handle.search(
-                                query,
-                                todayUtc,
-                                jurisdiction,
-                                language,
-                                SEARCH_RESULT_LIMIT,
-                            )
-                            SearchOutcome.Results(response)
-                        }
-                        is RedFlagOutcomeFfi.Intercepted ->
-                            SearchOutcome.RedFlag(redFlag.category)
-                    }
+                val response = withContext(Dispatchers.IO) {
+                    val systemTodayUtc = LocalDate.now(ZoneOffset.UTC).toString()
+                    val todayUtc = resolveTodayUtc(
+                        systemTodayUtc,
+                        BuildConfig.DEBUG,
+                        debugExtraString(debugExtra(EXTRA_DEBUG_TODAY)),
+                    )
+                    handle.queryGuardedRag(
+                        query,
+                        todayUtc,
+                        localeHint,
+                        jurisdiction,
+                        language,
+                        SEARCH_RESULT_LIMIT,
+                        ragCfg,
+                    )
                 }
-                when (outcome) {
-                    is SearchOutcome.RedFlag -> {
+                when (response) {
+                    is GuardedQueryResponseFfi.EmergencyIntercepted -> {
+                        cardRagSummary.visibility = View.GONE
                         textSearchStatus.text = getString(R.string.search_emergency_paused)
-                        showEmergencyDialog(outcome.category)
+                        showEmergencyDialog(response.category)
                     }
-                    is SearchOutcome.Results -> renderSearchResults(outcome.response)
+                    is GuardedQueryResponseFfi.Answered -> {
+                        renderRagSummary(response.ragSummary)
+                        renderSearchHits(response.hits)
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                cardRagSummary.visibility = View.GONE
                 textSearchStatus.text = getString(R.string.search_failed, describeError(e))
             } finally {
                 packBusy = false
@@ -493,14 +563,62 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun renderSearchResults(response: SearchResponseFfi) {
+    private fun renderRagSummary(outcome: RagSummaryOutcomeFfi) {
+        when (outcome) {
+            is RagSummaryOutcomeFfi.NotRequested -> {
+                cardRagSummary.visibility = View.GONE
+            }
+            is RagSummaryOutcomeFfi.VerifiedSummary -> {
+                cardRagSummary.setBackgroundResource(R.drawable.bg_result_box)
+                textRagBadge.setTextColor(getColor(R.color.sirkaf_accent))
+                textRagBadge.text = getString(R.string.rag_badge_verified)
+                textRagBody.text = renderMarkdown(this, outcome.text)
+                if (outcome.citedDocIds.isNotEmpty()) {
+                    textRagCitations.text = getString(
+                        R.string.rag_citations_format,
+                        outcome.citedDocIds.joinToString(", "),
+                    )
+                    textRagCitations.visibility = View.VISIBLE
+                } else {
+                    textRagCitations.visibility = View.GONE
+                }
+                cardRagSummary.visibility = View.VISIBLE
+            }
+            is RagSummaryOutcomeFfi.FallbackToVerbatim -> {
+                cardRagSummary.setBackgroundResource(R.drawable.bg_amber_banner)
+                textRagBadge.setTextColor(getColor(R.color.sirkaf_amber_fg))
+                textRagBadge.text = getString(R.string.rag_badge_fallback)
+                textRagBody.text = describeRagFallback(outcome.reason)
+                textRagCitations.visibility = View.GONE
+                cardRagSummary.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    private fun describeRagFallback(reason: RagFallbackReasonFfi): String = when (reason) {
+        is RagFallbackReasonFfi.NotCompiled -> getString(R.string.rag_fallback_not_compiled)
+        is RagFallbackReasonFfi.ConsentRequired -> getString(R.string.rag_fallback_consent)
+        is RagFallbackReasonFfi.InvalidEndpoint ->
+            getString(R.string.rag_fallback_invalid_endpoint, reason.detail)
+        is RagFallbackReasonFfi.NoFreshPassages -> getString(R.string.rag_fallback_no_fresh)
+        is RagFallbackReasonFfi.LowRetrievalConfidence ->
+            getString(R.string.rag_fallback_low_confidence)
+        is RagFallbackReasonFfi.TransportError ->
+            getString(R.string.rag_fallback_transport, reason.detail)
+        is RagFallbackReasonFfi.ResponseTooLarge -> getString(R.string.rag_fallback_too_large)
+        is RagFallbackReasonFfi.MalformedResponse -> getString(R.string.rag_fallback_malformed)
+        is RagFallbackReasonFfi.VerificationFailed ->
+            getString(R.string.rag_fallback_verification, reason.detail)
+    }
+
+    private fun renderSearchHits(hits: List<SearchHitFfi>) {
         searchResultsContainer.removeAllViews()
-        if (response.hits.isEmpty()) {
+        if (hits.isEmpty()) {
             textSearchStatus.text = getString(R.string.search_no_results)
             return
         }
-        textSearchStatus.text = getString(R.string.search_result_count, response.hits.size)
-        for (hit in response.hits) {
+        textSearchStatus.text = getString(R.string.search_result_count, hits.size)
+        for (hit in hits) {
             val card = layoutInflater.inflate(
                 R.layout.item_search_hit,
                 searchResultsContainer,
@@ -509,6 +627,35 @@ class MainActivity : Activity() {
             populateHitCard(card, hit)
             searchResultsContainer.addView(card)
         }
+    }
+
+    private fun showRagConsentDialog() {
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.rag_consent_title)
+            .setMessage(R.string.rag_consent_message)
+            .setNegativeButton(R.string.rag_consent_cancel) { _, _ ->
+                ragConsented = false
+                checkboxEnableRag.isChecked = false
+                layoutRagInputs.visibility = View.GONE
+            }
+            .setPositiveButton(R.string.rag_consent_accept) { _, _ ->
+                ragConsented = true
+                checkboxEnableRag.isChecked = true
+                layoutRagInputs.visibility = View.VISIBLE
+            }
+            .setOnCancelListener {
+                ragConsented = false
+                checkboxEnableRag.isChecked = false
+                layoutRagInputs.visibility = View.GONE
+            }
+            .create()
+        if (enforceFlagSecure) {
+            dialog.window?.setFlags(
+                WindowManager.LayoutParams.FLAG_SECURE,
+                WindowManager.LayoutParams.FLAG_SECURE,
+            )
+        }
+        dialog.show()
     }
 
     private fun populateHitCard(card: View, hit: SearchHitFfi) {

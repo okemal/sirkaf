@@ -69,10 +69,39 @@ fn extract_citations_and_strip_tags(text: &str) -> (Vec<String>, String) {
     (citations, stripped)
 }
 
-/// Parses a localized numeric token (e.g., `"100"`, `"3.6713"`, `"3,6713"`,
+/// Normalizes Arabic-Indic (`٠`–`٩`), Eastern Arabic-Indic / Sorani (`۰`–`۹`),
+/// Arabic decimal (`٫`) and thousands (`٬`) separators, and Unicode minus (`−`)
+/// to ASCII equivalents before tokenization so multilingual LLM outputs cannot
+/// bypass numeric grounding checks.
+fn normalize_digits(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            '\u{0660}'..='\u{0669}' => {
+                let d = (c as u32) - 0x0660;
+                out.push(char::from(b'0' + (d as u8)));
+            }
+            '\u{06F0}'..='\u{06F9}' => {
+                let d = (c as u32) - 0x06F0;
+                out.push(char::from(b'0' + (d as u8)));
+            }
+            '\u{066B}' => out.push('.'),
+            '\u{066C}' => out.push(','),
+            '\u{2212}' => out.push('-'),
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+/// Parses a localized numeric token (e.g., `"100"`, `"-5"`, `"3.6713"`, `"3,6713"`,
 /// `"1,000"`, `"2,000.5"`).
 fn parse_localized_number(token: &str) -> Option<f64> {
-    let clean = token.trim();
+    let trimmed = token.trim();
+    let (negative, clean) = match trimmed.strip_prefix('-') {
+        Some(rest) => (true, rest),
+        None => (false, trimmed),
+    };
     if clean.is_empty() || !clean.bytes().any(|b| b.is_ascii_digit()) {
         return None;
     }
@@ -105,8 +134,9 @@ fn parse_localized_number(token: &str) -> Option<f64> {
     };
 
     let val: f64 = normalized.parse().ok()?;
-    if val.is_finite() {
-        Some(val)
+    let signed = if negative { -val } else { val };
+    if signed.is_finite() {
+        Some(signed)
     } else {
         None
     }
@@ -117,6 +147,9 @@ fn parse_localized_number(token: &str) -> Option<f64> {
 fn canonicalize_unit(raw_unit: &str) -> Option<&'static str> {
     let trimmed = raw_unit
         .trim_matches(|c: char| matches!(c, '.' | ',' | ';' | ':' | ')' | '(' | ']' | '[' | '?'));
+    if trimmed == "G" {
+        return Some("G");
+    }
     let lower = trimmed.to_ascii_lowercase();
     match lower.as_str() {
         "pg/ml" | "ng/l" => Some("pg/mL"),
@@ -139,6 +172,9 @@ fn canonicalize_unit(raw_unit: &str) -> Option<&'static str> {
         "mcg" | "ug" | "µg" => Some("mcg"),
         "g/mol" => Some("g/mol"),
         "%" | "percent" => Some("%"),
+        "h" | "hr" | "hrs" | "hour" | "hours" | "saat" | "saet" | "ساعة" | "ساعات" => {
+            Some("hours")
+        }
         "d" | "day" | "days" | "gun" | "gün" | "roj" | "يوم" | "أيام" | "ايام" => {
             Some("days")
         }
@@ -164,8 +200,9 @@ enum TokenKind {
 /// Tokenizes text into numbers, range connectors (`-`, `–`, `—`, `to`), and words
 /// while splitting attached units such as `"100pg/mL"` or `"45%"` or `"7d"`.
 fn tokenize(text: &str) -> Vec<TokenKind> {
+    let normalized = normalize_digits(text);
     let mut tokens = Vec::new();
-    let chars: Vec<char> = text.chars().collect();
+    let chars: Vec<char> = normalized.chars().collect();
     let n = chars.len();
     let mut i = 0;
 
@@ -173,6 +210,31 @@ fn tokenize(text: &str) -> Vec<TokenKind> {
         let c = chars[i];
         if c.is_whitespace() || matches!(c, '(' | ')' | ';' | ':' | '"' | '\'' | '!' | '?') {
             i += 1;
+            continue;
+        }
+        // Unary minus before a digit when not immediately preceded by a number
+        // (so "100-200" stays a range, while "-5 mg" parses as -5.0).
+        if c == '-'
+            && i + 1 < n
+            && chars[i + 1].is_ascii_digit()
+            && !matches!(tokens.last(), Some(TokenKind::Number(_, _)))
+        {
+            let start = i;
+            i += 1;
+            while i < n {
+                let ch = chars[i];
+                if ch.is_ascii_digit()
+                    || ((ch == '.' || ch == ',') && i + 1 < n && chars[i + 1].is_ascii_digit())
+                {
+                    i += 1;
+                } else {
+                    break;
+                }
+            }
+            let raw: String = chars[start..i].iter().collect();
+            if let Some(val) = parse_localized_number(&raw) {
+                tokens.push(TokenKind::Number(val, raw));
+            }
             continue;
         }
         if matches!(c, '–' | '—' | '-') {
@@ -478,6 +540,74 @@ mod tests {
             verify_extractive_summary("TMK Madde 40 requires age 21 [law-tr-tmk40-001].", &sources),
             VerificationOutcome::RejectedFailClosed(
                 VerificationFailure::UngroundedStandaloneNumber { .. }
+            )
+        ));
+    }
+
+    #[test]
+    fn hardens_arabic_indic_digits_unary_negatives_hours_and_gauge_units() {
+        let sources = [
+            SourcePassageRef {
+                doc_id: "clin-global-hormone-001",
+                verbatim_text: "Reference estradiol 100–200 pg/mL (367.12–734.25 pmol/L); pause biotin 48–72 hours; use 25–27G needles.",
+            },
+            SourcePassageRef {
+                doc_id: "law-tr-tmk40-001",
+                verbatim_text: "المادة 40 تشترط بلوغ 18 عاماً.",
+            },
+        ];
+
+        // Grounded Arabic-Indic digits + decimal separator pass
+        assert_eq!(
+            verify_extractive_summary(
+                "الإستراديول المرجعي ١٠٠–٢٠٠ pg/mL (٣٦٧٫١٢ pmol/L) ويُوقف البيوتين ٤٨–٧٢ ساعة بإبر ٢٥G [clin-global-hormone-001].",
+                &sources
+            ),
+            VerificationOutcome::Verified
+        );
+
+        // Grounded Sorani/Eastern Arabic-Indic digits pass
+        assert_eq!(
+            verify_extractive_summary("مادة ٤٠ تشترط ۱۸ عاماً [law-tr-tmk40-001].", &sources),
+            VerificationOutcome::Verified
+        );
+
+        // Hallucinated Arabic-Indic value MUST fail closed
+        assert!(matches!(
+            verify_extractive_summary(
+                "الإستراديول المرجعي ٥٠٠ pg/mL [clin-global-hormone-001].",
+                &sources
+            ),
+            VerificationOutcome::RejectedFailClosed(
+                VerificationFailure::UngroundedValueUnit { .. }
+            )
+        ));
+
+        // Unary negative hallucination (-100 pg/mL) MUST fail closed even though +100 pg/mL is in source
+        assert!(matches!(
+            verify_extractive_summary(
+                "Estradiol target is -100 pg/mL [clin-global-hormone-001].",
+                &sources
+            ),
+            VerificationOutcome::RejectedFailClosed(
+                VerificationFailure::UngroundedValueUnit { .. }
+            )
+        ));
+
+        // Wrong needle gauge (18G vs grounded 25–27G) and wrong hours (24 hours vs 48–72 hours) fail closed
+        assert!(matches!(
+            verify_extractive_summary("Use 18G needles [clin-global-hormone-001].", &sources),
+            VerificationOutcome::RejectedFailClosed(
+                VerificationFailure::UngroundedValueUnit { .. }
+            )
+        ));
+        assert!(matches!(
+            verify_extractive_summary(
+                "Pause biotin for 24 hours [clin-global-hormone-001].",
+                &sources
+            ),
+            VerificationOutcome::RejectedFailClosed(
+                VerificationFailure::UngroundedValueUnit { .. }
             )
         ));
     }

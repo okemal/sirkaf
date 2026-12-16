@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Phase 4 standard flavor ONLY: enables opt-in, user-consented HTTPS
+        extractive RAG (`rag-https`). AI remains disabled by default with zero
+        network calls until the user supplies an https:// endpoint and accepts
+        the network-boundary consent dialog. Cleartext HTTP remains banned by
+        network_security_config.xml. The offline flavor omits this file and
+        declares zero permissions.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+</manifest>

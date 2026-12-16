@@ -1,6 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_tagline">مراجع رعاية موثّقة دون اتصال — بدون إذن شبكة</string>
+    <string name="app_tagline_standard">مراجع رعاية دون اتصال أولاً • ملخصات الذكاء الاصطناعي عبر HTTPS معطّلة افتراضياً</string>
+    <string name="rag_enable_label">ملخص ذكاء اصطناعي اختياري عبر HTTPS (معطّل افتراضياً)</string>
+    <string name="rag_privacy_reminder">HTTPS فقط • تبقى الروابط والرموز في الذاكرة فقط • تُعرض المقاطع المحلية الحرفية دائماً أدناه.</string>
+    <string name="rag_label_endpoint">رابط نقطة نهاية HTTPS متوافق مع OpenAI</string>
+    <string name="rag_hint_endpoint">https://example.org/v1/chat/completions</string>
+    <string name="rag_label_model">اسم النموذج</string>
+    <string name="rag_hint_model">llama-3.2-3b-instruct</string>
+    <string name="rag_label_token">رمز Bearer (اختياري، في الذاكرة المتطايرة فقط)</string>
+    <string name="rag_hint_token">اتركه فارغاً إذا لم يتطلب الخادم رمزاً</string>
+    <string name="rag_consent_title">إشعار حدود الشبكة والخصوصية</string>
+    <string name="rag_consent_message">تفعيل الملخصات الاختيارية يرسل استعلام البحث وما يصل إلى 3 مقاطع محلية حديثة عبر HTTPS إلى رابط الخادم الذي تدخله.\n\nإفصاح مراقبة الشبكة: حتى مع HTTPS، يمكن لمزود الإنترنت أو الشبكة المحلية رؤية اسم النطاق (TLS SNI) وعنوان IP ما لم يكن هناك VPN على مستوى النظام أو Tor (مثل Orbot).\n\nضوابط السلامة:\n• فحص الطوارئ والحاسبات يعملان محلياً دائماً.\n• لا تُرسل السجلات المنتهية الصلاحية أبداً إلى الذكاء الاصطناعي.\n• يُفحص كل ملخص للتحقق من الأرقام والاستشهادات مقابل النصوص الحرفية أدناه.\n• لا يُخزّن الرابط أو الرمز على القرص أبداً.</string>
+    <string name="rag_consent_accept">أفهم وأوافق على التفعيل</string>
+    <string name="rag_consent_cancel">البقاء دون اتصال</string>
+    <string name="rag_badge_verified">ملخص ذكاء اصطناعي غير مُلزم (تم التحقق منه مقابل المقاطع المحلية أدناه)</string>
+    <string name="rag_badge_fallback">تم حجب ملخص الذكاء الاصطناعي — تُعرض المقاطع المحلية الحرفية فقط</string>
+    <string name="rag_citations_format">الاستشهادات الموثقة: %1$s</string>
+    <string name="rag_fallback_not_compiled">ميزة الذكاء الاصطناعي عبر HTTPS غير مضمّنة في هذا الإصدار دون اتصال.</string>
+    <string name="rag_fallback_consent">تلزم موافقة صريحة على حدود الشبكة قبل أي طلب HTTPS.</string>
+    <string name="rag_fallback_invalid_endpoint">إعداد الرابط غير صالح: %1$s</string>
+    <string name="rag_fallback_no_fresh">لم تطابق أي مقاطع حديثة صالحة؛ لم يُرسل أي طلب شبكة.</string>
+    <string name="rag_fallback_low_confidence">ثقة البحث المحلي أقل من الحد؛ تم الامتناع دون أي طلب شبكة.</string>
+    <string name="rag_fallback_transport">فشل طلب HTTPS (%1$s). تُعرض المقاطع المحلية الحرفية فقط.</string>
+    <string name="rag_fallback_too_large">تجاوزت الاستجابة حد السلامة 64 كيلوبايت وتم رفضها.</string>
+    <string name="rag_fallback_malformed">الاستجابة فارغة أو بتنسيق JSON غير صالح وتم رفضها.</string>
+    <string name="rag_fallback_verification">فشل ملخص الذكاء الاصطناعي في التحقق (%1$s) وتم حجبه بشكل مغلق.</string>
     <string name="disclaimer_main">مرجع تعليمي للحد من الضرر. ليس تشخيصاً ولا وصفة طبية ولا بديلاً عن مختص مؤهل. تجري عمليات البحث والحساب محلياً ولا تُخزَّن.</string>
     <string name="section_search">البحث في المعرفة دون اتصال</string>
     <string name="search_hint">ابحث في المراجع الموثقة (مثل المادة 40)</string>

@@ -46,12 +46,23 @@ val kbVerifyingKeyHex = providers.gradleProperty("sirkaf.kb.verifyingKeyHex")
     .replace("\\", "\\\\")
     .replace("\"", "\\\"")
 
-val generatedJniLibsDir = layout.buildDirectory.dir("generated/jniLibs")
+val generatedJniLibsOfflineDir = layout.buildDirectory.dir("generated/jniLibsOffline")
+val generatedJniLibsStandardDir = layout.buildDirectory.dir("generated/jniLibsStandard")
 val generatedAssetsDir = layout.buildDirectory.dir("generated/assets")
+val standardRustTargetDir = repoRoot.resolve("target/android-standard")
 
-val buildRustNativeLibs = tasks.register<Exec>("buildRustNativeLibs") {
+val rustBuildInputs = listOf(
+    fileTree(repoRoot.resolve("crates")) {
+        include("**/*.rs", "**/Cargo.toml")
+    },
+    repoRoot.resolve("Cargo.toml"),
+    repoRoot.resolve("Cargo.lock"),
+    repoRoot.resolve(".cargo/config.toml"),
+)
+
+val buildRustNativeLibsOffline = tasks.register<Exec>("buildRustNativeLibsOffline") {
     group = "sirkaf"
-    description = "Build dual-ABI sirkaf-ffi native libraries with the offline feature set (minSdk 26)."
+    description = "Build dual-ABI sirkaf-ffi native libraries WITHOUT rag-https (offline flavor, minSdk 26)."
     workingDir = repoRoot
     commandLine(
         "cargo", "ndk",
@@ -60,23 +71,45 @@ val buildRustNativeLibs = tasks.register<Exec>("buildRustNativeLibs") {
         "--platform", "26",
         "build", "--release", "-p", "sirkaf-ffi",
     )
-    inputs.files(
-        fileTree(repoRoot.resolve("crates")) {
-            include("**/*.rs", "**/Cargo.toml")
-        },
-        repoRoot.resolve("Cargo.toml"),
-        repoRoot.resolve("Cargo.lock"),
-        repoRoot.resolve(".cargo/config.toml"),
-    )
-    outputs.dir(generatedJniLibsDir)
+    inputs.files(rustBuildInputs)
+    outputs.dir(generatedJniLibsOfflineDir)
     doLast {
-        val outRoot = generatedJniLibsDir.get().asFile
+        val outRoot = generatedJniLibsOfflineDir.get().asFile
         copy {
             from(repoRoot.resolve("target/aarch64-linux-android/release/libsirkaf_ffi.so"))
             into(outRoot.resolve("arm64-v8a"))
         }
         copy {
             from(repoRoot.resolve("target/armv7-linux-androideabi/release/libsirkaf_ffi.so"))
+            into(outRoot.resolve("armeabi-v7a"))
+        }
+    }
+}
+
+val buildRustNativeLibsStandard = tasks.register<Exec>("buildRustNativeLibsStandard") {
+    group = "sirkaf"
+    description = "Build dual-ABI sirkaf-ffi native libraries WITH rag-https (standard flavor, minSdk 26)."
+    workingDir = repoRoot
+    commandLine(
+        "cargo", "ndk",
+        "-t", "arm64-v8a",
+        "-t", "armeabi-v7a",
+        "--platform", "26",
+        "build", "--release",
+        "--target-dir", standardRustTargetDir.absolutePath,
+        "-p", "sirkaf-ffi",
+        "--features", "rag-https",
+    )
+    inputs.files(rustBuildInputs)
+    outputs.dir(generatedJniLibsStandardDir)
+    doLast {
+        val outRoot = generatedJniLibsStandardDir.get().asFile
+        copy {
+            from(standardRustTargetDir.resolve("aarch64-linux-android/release/libsirkaf_ffi.so"))
+            into(outRoot.resolve("arm64-v8a"))
+        }
+        copy {
+            from(standardRustTargetDir.resolve("armv7-linux-androideabi/release/libsirkaf_ffi.so"))
             into(outRoot.resolve("armeabi-v7a"))
         }
     }
@@ -113,7 +146,15 @@ val generateSeedPack = tasks.register<Exec>("generateSeedPack") {
 }
 
 tasks.named("preBuild") {
-    dependsOn(buildRustNativeLibs, generateSeedPack)
+    dependsOn(generateSeedPack)
+}
+
+tasks.configureEach {
+    if (name.startsWith("mergeOffline") && name.endsWith("JniLibFolders")) {
+        dependsOn(buildRustNativeLibsOffline)
+    } else if (name.startsWith("mergeStandard") && name.endsWith("JniLibFolders")) {
+        dependsOn(buildRustNativeLibsStandard)
+    }
 }
 
 android {
@@ -139,7 +180,13 @@ android {
     productFlavors {
         create("offline") {
             dimension = "network"
-            // Phase 3 offline MVP intentionally declares zero network permissions.
+            // Air-gapped offline flavor: zero network permissions, zero rag-https code.
+            buildConfigField("boolean", "RAG_HTTPS_ENABLED", "false")
+        }
+        create("standard") {
+            dimension = "network"
+            // Opt-in guarded RAG flavor: INTERNET permission only; AI disabled by default.
+            buildConfigField("boolean", "RAG_HTTPS_ENABLED", "true")
         }
     }
 
@@ -174,8 +221,13 @@ android {
 
     sourceSets {
         getByName("main") {
-            jniLibs.directories.add(generatedJniLibsDir.get().asFile.absolutePath)
             assets.directories.add(generatedAssetsDir.get().asFile.absolutePath)
+        }
+        getByName("offline") {
+            jniLibs.directories.add(generatedJniLibsOfflineDir.get().asFile.absolutePath)
+        }
+        getByName("standard") {
+            jniLibs.directories.add(generatedJniLibsStandardDir.get().asFile.absolutePath)
         }
     }
 

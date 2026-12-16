@@ -2,6 +2,31 @@
 <resources>
     <string name="app_name" translatable="false">Sirkaf</string>
     <string name="app_tagline">Offline verified care references — no network permission</string>
+    <string name="app_tagline_standard">Offline-first care references • Optional HTTPS AI disabled by default</string>
+    <string name="rag_enable_label">Optional HTTPS AI summary (off by default)</string>
+    <string name="rag_privacy_reminder">HTTPS only • Endpoint &amp; token stay in memory only • Verbatim local passages always shown below.</string>
+    <string name="rag_label_endpoint">OpenAI-compatible HTTPS endpoint URL</string>
+    <string name="rag_hint_endpoint">https://example.org/v1/chat/completions</string>
+    <string name="rag_label_model">Model identifier</string>
+    <string name="rag_hint_model">llama-3.2-3b-instruct</string>
+    <string name="rag_label_token">Bearer token (optional, volatile memory only)</string>
+    <string name="rag_hint_token">Leave blank if your endpoint needs no token</string>
+    <string name="rag_consent_title">Network-Boundary &amp; Privacy Notice</string>
+    <string name="rag_consent_message">Enabling optional AI summaries sends your search query and up to 3 fresh local KB passages over HTTPS to the endpoint URL you enter.\n\nNetwork observer disclosure: Even over HTTPS, your ISP or local network can observe the destination hostname (TLS SNI) and IP address unless an OS-level VPN or Tor (such as Orbot) is active.\n\nSafety guardrails:\n• Emergency red-flag screening, calculators, and search always run locally first.\n• Expired or clock-skewed records are never sent to AI.\n• Every AI summary is checked fail-closed for citations and numbers against the verbatim passages shown below.\n• Your URL and optional token stay in volatile memory only and are never written to disk.</string>
+    <string name="rag_consent_accept">I understand &amp; enable</string>
+    <string name="rag_consent_cancel">Keep offline</string>
+    <string name="rag_badge_verified">Non-authoritative AI summary (verified against local passages below)</string>
+    <string name="rag_badge_fallback">AI summary withheld — showing verbatim local passages only</string>
+    <string name="rag_citations_format">Verified citations: %1$s</string>
+    <string name="rag_fallback_not_compiled">Optional HTTPS AI is not compiled into this offline build.</string>
+    <string name="rag_fallback_consent">Explicit network-boundary consent is required before any HTTPS request.</string>
+    <string name="rag_fallback_invalid_endpoint">Invalid endpoint configuration: %1$s</string>
+    <string name="rag_fallback_no_fresh">No fresh, non-expired local passages matched; zero network requests sent.</string>
+    <string name="rag_fallback_low_confidence">Local match confidence was below threshold; abstained with zero network requests.</string>
+    <string name="rag_fallback_transport">HTTPS request failed (%1$s). Showing verbatim local passages only.</string>
+    <string name="rag_fallback_too_large">Remote response exceeded the 64 KB safety limit and was discarded.</string>
+    <string name="rag_fallback_malformed">Remote response was empty or malformed JSON and was discarded.</string>
+    <string name="rag_fallback_verification">AI summary failed grounding verification (%1$s) and was blocked fail-closed.</string>
     <string name="disclaimer_main">Educational harm-reduction reference. Not a diagnosis, prescription, or substitute for a qualified clinician. Searches and calculations run locally and are not stored.</string>
 
     <string name="section_search">Offline knowledge search</string>

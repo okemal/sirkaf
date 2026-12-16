@@ -17,12 +17,19 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ## [Unreleased]
 
+### Added
+- **Phase 4 — Opt-In Guarded RAG Pipeline (Slices 4A–4D):**
+  - `<150`-LOC deterministic query router (`crates/sirkaf-core/src/router.rs`) enforcing strict safety ordering: pre-LLM multilingual acute emergency short-circuit (0 network calls) → explicit-date FTS5 search → staleness/clock-skew filter → composite BM25 + term-coverage confidence gate → consent boundary → fail-closed post-LLM verification.
+  - Strictly extractive synchronous `ureq` + `rustls` (`ring`) + `webpki-roots` HTTPS client (`crates/sirkaf-core/src/rag.rs`, compiled only under `--features rag-https`) enforcing `https://`-only URLs, `max_redirects(0)`, strict timeouts, and a hard `<= 64 KB` response cap.
+  - Hardened `sirkaf-safety` post-LLM verifier (`verifier.rs`) for Arabic-Indic / Sorani numerals (`٠–٩`, `۰–۹`), unary negative numbers, hour durations, and needle gauge (`G`) units, plus expanded anaphylaxis phrasing in `red_flags.rs` and an adversarial mock-LLM test suite (`crates/sirkaf-core/tests/rag_adversarial.rs`).
+  - Additive UniFFI export `SirkafOfflineKb::query_guarded_rag(...)` and `standard` Android product flavor (`android/app/src/standard/AndroidManifest.xml` declaring `INTERNET` only; `offline` flavor stays strictly zero-permission and excludes `rag-https`), with AI disabled by default, an explicit `FLAG_SECURE` network-boundary consent dialog disclosing TLS SNI/IP visibility, volatile-only endpoint/token inputs, and side-by-side verified summary + verbatim KB rendering.
+
 ### Changed
 - **Android KB Search Cards:** Added a zero-dependency pure-Kotlin Markdown parser and Android `SpannableStringBuilder` renderer (`MarkdownFormatter.kt`) so KB search results render headings, nested bullet/numbered lists, bold/italic emphasis, inline code, links, and muted disclaimers cleanly without raw Markdown syntax or `WebView` overhead; replaced raw snake_case metadata headers (`tier_1_clinical`, `verbatim_open`) with compact localized labels.
 - **Android Calculator Outputs:** Styled Lab Converter, Syringe Volume, and 3-Compartment PK results inside clean tinted result boxes with trailing-zero-free compact decimals (`formatCompactDecimal`), bold headline values, Peak/Trough/Mean PK summary cards, and a collapsed-by-default expandable PK data table (`Show data points (13)` / `Hide data points`) preserving TalkBack accessibility.
 
 ### Planned
-- Phase 4: Optional opt-in HTTPS extractive RAG (`rag-https` flavor behind explicit user consent and fail-closed `(value, unit)` verifier).
+- Phase 5: Comprehensive adversarial security/clinical audit (100+ cases), legacy physical Android 8/9 sign-off, and reproducible signed split APK release (`offline` and `standard` flavors).
 
 ---
 

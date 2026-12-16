@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use sirkaf_core::calculators as calc;
 use sirkaf_core::offline::{OfflinePack, OfflineSearchQuery};
-use sirkaf_core::{import_verified_pack_files, screen_query_red_flags};
+use sirkaf_core::{import_verified_pack_files, route_guarded_query, screen_query_red_flags};
 
 pub mod types;
 pub use types::*;
@@ -79,6 +79,37 @@ impl SirkafOfflineKb {
             language,
             limit,
         })?;
+        Ok(outcome.into())
+    }
+
+    /// Executes the deterministic Phase 4 guarded query router:
+    /// pre-LLM emergency short-circuit -> FTS5 search -> freshness & BM25
+    /// confidence gates -> optional opt-in HTTPS extractive summary -> fail-closed
+    /// post-LLM `(value, unit)` + citation verification.
+    #[allow(clippy::too_many_arguments)]
+    pub fn query_guarded_rag(
+        &self,
+        query: String,
+        today_utc: String,
+        locale_hint: Option<String>,
+        jurisdiction: Option<String>,
+        language: Option<String>,
+        limit: u32,
+        rag_config: Option<RagRequestConfigFfi>,
+    ) -> Result<GuardedQueryResponseFfi, SirkafFfiError> {
+        let core_cfg: Option<sirkaf_core::RagRequestConfig> = rag_config.map(Into::into);
+        let outcome = route_guarded_query(
+            &self.inner,
+            &OfflineSearchQuery {
+                text: query,
+                today_utc,
+                jurisdiction,
+                language,
+                limit,
+            },
+            locale_hint.as_deref(),
+            core_cfg.as_ref(),
+        )?;
         Ok(outcome.into())
     }
 }
