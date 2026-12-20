@@ -50,7 +50,7 @@ Declarative test vectors live in [`tests/fixtures/adversarial_vectors.json`](../
 
 Before tagging `v0.1.0-alpha.1` and publishing GitHub Releases (`docs/release-signing-and-obtainium.md`):
 
-- [ ] Review this walkthrough and merge Phase 5 PR into `main`.
-- [ ] (Optional, recommended before public Alpha announcement) Run signed `offline` release APK on physical 2–3 GB RAM Android 8/9 hardware to confirm P95 FTS5 latency `<= 50 ms` and idle `TOTAL PSS <= 60 MB`.
-- [ ] Sign release split APKs (`offline` + `standard`, `arm64-v8a` + `armeabi-v7a`) using offline release keystore (and inject pinned Ed25519 verifying key via `-Psirkaf.kb.verifyingKeyHex=...` if enabling signed pack updates — Stop Gate #2).
-- [ ] Approve and push annotated git tag `v0.1.0-alpha.1` (Stop Gate #4) and upload signed APKs + `SHA256SUMS.txt` to GitHub Releases.
+- [x] Review this walkthrough and merge Phase 5 PR into `main`.
+- [ ] (Optional, recommended before public Alpha announcement) Run signed `offline` release APK on physical 2–3 GB RAM Android 8/9 hardware to confirm P95 FTS5 latency `<= 50 ms` and idle `TOTAL PSS <= 60 MB`. *(Benchmark tooling delivered in Phase 6B — PR #22; gate awaits physical hardware.)*
+- [x] Sign release split APKs (`offline` + `standard`, `arm64-v8a` + `armeabi-v7a`) using offline release keystore — done for `v0.1.0-alpha.1` (signer cert SHA-256 `539217f0…b1fa` recorded in `docs/release-signing-and-obtainium.md` §2). The production Ed25519 verifying key is now **pinned in-repo** as the build default (PR #17, Stop Gate #2 approval 2026-12-20); no per-build injection is needed.
+- [x] Approve and push annotated git tag `v0.1.0-alpha.1` (Stop Gate #4) and upload signed APKs + `SHA256SUMS.txt` to GitHub Releases.

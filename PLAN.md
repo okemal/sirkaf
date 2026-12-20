@@ -131,7 +131,7 @@ Each phase follows the same four-step, PR-gated cadence across three decoupled, 
 | **Legacy Search Latency** | P95 FTS5 latency `<= 50 ms` (2–3 GB RAM Android 8/9) | Instrumented device benchmark | **Pending physical Android 8/9 hardware sign-off** |
 | **Legacy Idle Memory** | `<= 60 MB` idle RAM (2–3 GB RAM Android 8/9) | `dumpsys meminfo` profile | **Verified on API 36 device (`13.5 MB` native / `2.1 MB` Java heap); pending Android 8/9 sign-off** |
 | **Cryptographic Integrity** | 100% rejection of unsigned/tampered/rolled-back packs & manifests | `sirkaf-kb` tamper suite | **PASS** |
-| **Calculator Rigor & Oversight** | 100% pass on PK confluent/mass-conservation & 10x volume guard suites + signed provenance dossier | `sirkaf-safety` `proptest` + human sign-off | **PASS** (Estradiol presets & IUPAC 2021 approved; T PK fit deferred to Slice 6B) |
+| **Calculator Rigor & Oversight** | 100% pass on PK confluent/mass-conservation & 10x volume guard suites + signed provenance dossier | `sirkaf-safety` `proptest` + human sign-off | **PASS** (Estradiol presets & IUPAC 2021 approved in Phase 2; Testosterone presets approved & delivered in Slice 6B — dossier §4, PRs #19/#20) |
 | **Emergency Interception** | 100% pre-LLM match on curated acute-emergency suite + persistent UI button | `sirkaf-safety` adversarial harness | **PASS** (125/125 adversarial cases) |
 | **Post-LLM Fidelity** | 100% fail-closed blocking of injected ungrounded `(value, unit)` pairs & numbers | Mock LLM verifier harness | **PASS** (100% fail-closed) |
 | **Offline Network Privacy** | 0 outbound packets in full offline workflow | PCAP capture audit + `aapt2` zero-permission gate | **PASS** (0 permissions in `offline` APK) |
