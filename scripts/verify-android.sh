@@ -244,8 +244,8 @@ echo "=== [6/6] Deterministic seed.pack digest parity check ==="
 cargo run --quiet -p sirkaf-kb-cli -- build \
     --input kb \
     --output "$WORK_DIR/expected.pack" \
-    --pack-version 1 \
-    --created-utc 2026-12-16
+    --pack-version 2 \
+    --created-utc 2026-12-20
 
 EXPECTED_SHA="$(sha256sum "$WORK_DIR/expected.pack" | awk '{print $1}')"
 ARM64_PACK_SHA="$(sha256sum "$WORK_DIR/arm64/assets/seed.pack" | awk '{print $1}')"
