@@ -40,6 +40,8 @@
     <string name="search_failed">فشل البحث: %1$s</string>
     <string name="search_result_count">عدد النتائج: %1$d من حزمة المعرفة المحلية الموثقة.</string>
     <string name="search_no_results">لا توجد إدخالات مطابقة في الحزمة المحلية.</string>
+    <string name="benchmark_running">جارٍ تشغيل قياس أداء البحث (تصحيح الأخطاء)…</string>
+    <string name="benchmark_result_format">قياس الأداء: الوسيط %1$.1f ms · P95 %2$.1f ms · %3$d عيّنة — إحصاءات كل استعلام تحت وسم SirkafBenchmark في logcat.</string>
     <string name="hit_metadata_format">مستوى الأدلة: %1$s\nنمط المحتوى: %2$s\nاللغة: %3$s • الاختصاص القضائي: %4$s • الترخيص: %5$s\nآخر تحقق: %6$s • دورة المراجعة: %7$d يوم • مؤهَّل لـ RAG: %8$s</string>
     <string name="hit_metadata_compact">%1$s • %2$s • %3$s/%4$s\nتم التحقق %5$s • %6$s</string>
     <string name="tier_clinical">مرجع سريري</string>

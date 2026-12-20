@@ -87,6 +87,63 @@ class UiLogicTest {
     }
 
     @Test
+    fun percentileNearestRank_isDeterministicAcrossSampleCounts() {
+        assertNull(percentileNearestRank(emptyList(), 50))
+
+        val odd = listOf(1.0, 2.0, 3.0, 4.0, 5.0)
+        assertEquals(3.0, percentileNearestRank(odd, 50)!!, 0.0)
+        assertEquals(5.0, percentileNearestRank(odd, 95)!!, 0.0)
+        assertEquals(1.0, percentileNearestRank(odd, 0)!!, 0.0)
+        assertEquals(5.0, percentileNearestRank(odd, 100)!!, 0.0)
+
+        val even = listOf(10.0, 20.0, 30.0, 40.0)
+        assertEquals(20.0, percentileNearestRank(even, 50)!!, 0.0)
+        assertEquals(40.0, percentileNearestRank(even, 95)!!, 0.0)
+
+        // Out-of-range p is clamped, never crashes.
+        assertEquals(10.0, percentileNearestRank(even, -5)!!, 0.0)
+        assertEquals(40.0, percentileNearestRank(even, 250)!!, 0.0)
+    }
+
+    @Test
+    fun searchBenchmark_clampsRunsAndCoversAllFourLanguages() {
+        assertEquals(SearchBenchmark.DEFAULT_RUNS_PER_QUERY, SearchBenchmark.clampRunsPerQuery(0))
+        assertEquals(SearchBenchmark.DEFAULT_RUNS_PER_QUERY, SearchBenchmark.clampRunsPerQuery(-3))
+        assertEquals(1, SearchBenchmark.clampRunsPerQuery(1))
+        assertEquals(7, SearchBenchmark.clampRunsPerQuery(7))
+        assertEquals(SearchBenchmark.MAX_RUNS_PER_QUERY, SearchBenchmark.clampRunsPerQuery(500))
+
+        assertTrue(SearchBenchmark.QUERIES.size >= 10)
+        // Multilingual, non-PHI suite: en/tr/kmr/ar corpus coverage is baked in.
+        assertTrue(SearchBenchmark.QUERIES.any { it.contains("TMK") })
+        assertTrue(SearchBenchmark.QUERIES.any { it.contains("sağlık") })
+        assertTrue(SearchBenchmark.QUERIES.any { it.contains("tenduristî") })
+        assertTrue(SearchBenchmark.QUERIES.any { it.contains("الاعتراف") })
+    }
+
+    @Test
+    fun searchBenchmarkStats_aggregateSamplesDeterministically() {
+        val q1 = BenchmarkQueryStats("a", listOf(5.0, 3.0, 9.0, 1.0))
+        assertEquals(9.0, q1.maxMs!!, 0.0)
+        assertEquals(3.0, q1.p50Ms!!, 0.0)
+        assertEquals(9.0, q1.p95Ms!!, 0.0)
+        assertEquals(4.5, q1.meanMs!!, 1e-12)
+
+        val q2 = BenchmarkQueryStats("b", listOf(2.0, 4.0))
+        val report = BenchmarkReport(queries = listOf(q1, q2), runsPerQuery = 4, todayUtc = "2026-12-20")
+        assertEquals(6, report.totalSamples)
+        // All samples sorted: [1,2,3,4,5,9]; p50 -> ceil(3)=3rd -> 3.0; p95 -> ceil(5.7)=6th -> 9.0.
+        assertEquals(3.0, report.p50AllMs!!, 0.0)
+        assertEquals(9.0, report.p95AllMs!!, 0.0)
+        assertEquals(9.0, report.maxAllMs!!, 0.0)
+
+        val empty = BenchmarkReport(queries = emptyList(), runsPerQuery = 4, todayUtc = "2026-12-20")
+        assertEquals(0, empty.totalSamples)
+        assertNull(empty.p50AllMs)
+        assertNull(empty.p95AllMs)
+    }
+
+    @Test
     fun copyUpTo_enforcesBudgetAndFailsClosedOnOversizedSources() {
         val data = ByteArray(1024) { (it % 251).toByte() }
 

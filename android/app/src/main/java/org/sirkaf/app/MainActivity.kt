@@ -167,6 +167,10 @@ class MainActivity : Activity() {
     private var ragAvailable = false
     private var ragConsented = false
 
+    private var benchmarkRequested = false
+    private var benchmarkRunsRequested = SearchBenchmark.DEFAULT_RUNS_PER_QUERY
+    private var benchmarkStarted = false
+
     private var pendingPackUri: Uri? = null
     private var pendingManifestUri: Uri? = null
 
@@ -217,6 +221,9 @@ class MainActivity : Activity() {
                 recreate()
                 return
             }
+            benchmarkRequested = debugExtraBoolean(debugExtra(EXTRA_DEBUG_BENCHMARK))
+            benchmarkRunsRequested = debugExtraString(debugExtra(EXTRA_DEBUG_BENCHMARK_RUNS))
+                ?.trim()?.toIntOrNull() ?: SearchBenchmark.DEFAULT_RUNS_PER_QUERY
         }
 
         // Privacy hardening: block screenshots/screen recording for release
@@ -587,11 +594,55 @@ class MainActivity : Activity() {
                     // Replacing an already closed handle is harmless.
                 }
                 updatePackInfoText()
+                maybeRunSearchBenchmark()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 packReady = false
                 textPackInfo.text = getString(R.string.pack_open_failed, describeError(e))
+            } finally {
+                packBusy = false
+                updateButtons()
+            }
+        }
+    }
+
+    /**
+     * Debug-build-only FTS5 benchmark (AGENTS.md §4.1 legacy gates): runs the
+     * predefined non-PHI query suite against the freshly opened pack and
+     * reports P50/P95/max to logcat under the `SirkafBenchmark` tag. Compiled
+     * out of release builds via `BuildConfig.DEBUG`.
+     */
+    private fun maybeRunSearchBenchmark() {
+        if (!benchmarkRequested || benchmarkStarted) return
+        benchmarkStarted = true
+        val handle = kb ?: return
+        val runs = benchmarkRunsRequested
+        packBusy = true
+        updateButtons()
+        textSearchStatus.text = getString(R.string.benchmark_running)
+        uiScope.launch {
+            try {
+                val report = withContext(Dispatchers.IO) {
+                    val systemTodayUtc = LocalDate.now(ZoneOffset.UTC).toString()
+                    val todayUtc = resolveTodayUtc(
+                        systemTodayUtc,
+                        BuildConfig.DEBUG,
+                        debugExtraString(debugExtra(EXTRA_DEBUG_TODAY)),
+                    )
+                    SearchBenchmark.run(handle, todayUtc, runs)
+                }
+                report.logToLogcat()
+                textSearchStatus.text = getString(
+                    R.string.benchmark_result_format,
+                    report.p50AllMs ?: Double.NaN,
+                    report.p95AllMs ?: Double.NaN,
+                    report.totalSamples.toDouble(),
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                textSearchStatus.text = getString(R.string.search_failed, describeError(e))
             } finally {
                 packBusy = false
                 updateButtons()
@@ -1405,6 +1456,8 @@ class MainActivity : Activity() {
         private const val EXTRA_DEBUG_NIGHT = "sirkaf_debug_night"
         private const val EXTRA_DEBUG_ALLOW_SCREENSHOTS = "sirkaf_debug_screenshots"
         private const val EXTRA_DEBUG_TODAY = "sirkaf_debug_today"
+        private const val EXTRA_DEBUG_BENCHMARK = "sirkaf_debug_benchmark"
+        private const val EXTRA_DEBUG_BENCHMARK_RUNS = "sirkaf_debug_benchmark_runs"
 
         @Volatile
         private var debugQaOverrides = DebugQaOverrides(rtlLocale = null, nightMode = null)

@@ -40,6 +40,8 @@
     <string name="search_failed">Lêgerîn bi ser neket: %1$s</string>
     <string name="search_result_count">%1$d encam ji pakêta pejirandî ya herêmî.</string>
     <string name="search_no_results">Di pakêta herêmî de qeydên li hev tînin tune.</string>
+    <string name="benchmark_running">Benchmarka lêgerîna debug dimeşe…</string>
+    <string name="benchmark_result_format">Benchmark: P50 %1$.1f ms · P95 %2$.1f ms · %3$d mînak — statîstîkên her lêgerînê di binê etîketa SirkafBenchmark a logcat de.</string>
     <string name="hit_metadata_format">Asta delîlan: %1$s\nModa naverokê: %2$s\nZiman: %3$s • Dadwerî: %4$s • Lîsans: %5$s\nDawî piştrastkirin: %6$s • Çerxa vekolînê: %7$d roj • Guncavî ji RAG: %8$s</string>
     <string name="hit_metadata_compact">%1$s • %2$s • %3$s/%4$s\nPiştrastkirin: %5$s • %6$s</string>
     <string name="tier_clinical">Referansa klînîkî</string>

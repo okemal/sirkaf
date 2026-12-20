@@ -40,6 +40,8 @@
     <string name="search_failed">Arama başarısız: %1$s</string>
     <string name="search_result_count">Yerel doğrulanmış paketten %1$d sonuç.</string>
     <string name="search_no_results">Yerel pakette eşleşen kayıt yok.</string>
+    <string name="benchmark_running">Hata ayıklama arama kıyaslaması çalışıyor…</string>
+    <string name="benchmark_result_format">Kıyaslama: P50 %1$.1f ms · P95 %2$.1f ms · %3$d örnek — sorgu başına istatistikler logcat etiketi SirkafBenchmark altında.</string>
     <string name="hit_metadata_format">Kanıt düzeyi: %1$s\nİçerik modu: %2$s\nDil: %3$s • Yetki alanı: %4$s • Lisans: %5$s\nSon doğrulama: %6$s • İnceleme döngüsü: %7$d gün • RAG uygunluğu: %8$s</string>
     <string name="hit_metadata_compact">%1$s • %2$s • %3$s/%4$s\nDoğrulama: %5$s • %6$s</string>
     <string name="tier_clinical">Klinik referans</string>

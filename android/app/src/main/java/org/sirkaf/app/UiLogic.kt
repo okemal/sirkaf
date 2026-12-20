@@ -5,6 +5,7 @@ import java.io.OutputStream
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.ceil
 import uniffi.sirkaf.EstradiolPresetFfi
 import uniffi.sirkaf.LabUnitFfi
 import uniffi.sirkaf.PkCurveFfi
@@ -210,6 +211,24 @@ fun labUnitLabel(unit: LabUnitFfi): String = when (unit) {
 
 fun formatRelativeDifference(a: Double, b: Double): Double =
     if (a == b) 0.0 else abs(a - b) / maxOf(abs(a), abs(b), 1e-12)
+
+/**
+ * Deterministic nearest-rank percentile over ascending-sorted samples.
+ *
+ * Nearest-rank (CEIL(p/100 * n) as 1-based rank) is used instead of linear
+ * interpolation so benchmark reports are bit-reproducible and simple to
+ * cross-check against `awk` on the host side. Returns `null` for empty
+ * input; `p` is clamped to 0..100.
+ */
+fun percentileNearestRank(sortedSamples: List<Double>, p: Int): Double? {
+    if (sortedSamples.isEmpty()) return null
+    val clamped = p.coerceIn(0, 100)
+    val n = sortedSamples.size
+    val rank = ((clamped.toDouble() / 100.0) * n.toDouble()).let {
+        maxOf(1.0, ceil(it)).toInt()
+    }
+    return sortedSamples[(rank - 1).coerceAtMost(n - 1)]
+}
 
 fun shouldEnforceFlagSecure(isDebugBuild: Boolean, allowDebugScreenshots: Boolean): Boolean =
     !isDebugBuild || !allowDebugScreenshots
