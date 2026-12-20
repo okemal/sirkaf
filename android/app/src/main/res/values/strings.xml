@@ -42,6 +42,8 @@
     <string name="search_failed">Search failed: %1$s</string>
     <string name="search_result_count">%1$d result(s) from the local verified pack.</string>
     <string name="search_no_results">No matching entries in the local pack.</string>
+    <string name="benchmark_running">Running debug search benchmark…</string>
+    <string name="benchmark_result_format">Benchmark: P50 %1$.1f ms · P95 %2$.1f ms · %3$d samples — per-query stats under logcat tag SirkafBenchmark.</string>
     <string name="hit_metadata_format">Evidence tier: %1$s\nContent mode: %2$s\nLanguage: %3$s • Jurisdiction: %4$s • License: %5$s\nLast verified: %6$s • Review cycle: %7$d days • RAG eligible: %8$s</string>
     <string name="hit_metadata_compact">%1$s • %2$s • %3$s/%4$s\nVerified %5$s • %6$s</string>
     <string name="tier_clinical">Clinical reference</string>
