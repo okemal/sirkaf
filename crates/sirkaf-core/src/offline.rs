@@ -227,9 +227,28 @@ impl OfflinePack {
     }
 }
 
+/// Hard fail-fast ceiling for candidate `.pack` files passed to
+/// [`import_verified_pack_files`].
+///
+/// The legitimate seed-pack budget is `<= 15 MB` (enforced by
+/// `scripts/verify-android.sh`); 64 MB is a deliberately generous ceiling
+/// that still blocks memory-exhaustion denial-of-service on 2–3 GB RAM
+/// legacy devices (a user tricked into importing a multi-gigabyte file would
+/// otherwise hang or OOM-crash during the unbounded `fs::read`).
+pub const MAX_PACK_IMPORT_BYTES: u64 = 64 * 1024 * 1024;
+
+/// Hard fail-fast ceiling for candidate manifest JSON files. Manifests are
+/// tiny canonical documents; 64 KB is orders of magnitude above any
+/// legitimate size and blocks staged-copy or read-to-string DoS abuse.
+pub const MAX_MANIFEST_IMPORT_BYTES: u64 = 64 * 1024;
+
 /// Reads a `.pack` and its signed JSON manifest, verifies Ed25519 signature,
 /// SHA-256 digest, schema version, and monotonic `pack_version` against
 /// `active_version`, then atomically swaps the verified pack into `dest_dir`.
+///
+/// Both candidate files are size-checked against
+/// [`MAX_PACK_IMPORT_BYTES`] / [`MAX_MANIFEST_IMPORT_BYTES`] via filesystem
+/// metadata *before* any byte is read into memory (fail-fast DoS guard).
 pub fn import_verified_pack_files(
     pack_path: &Path,
     manifest_path: &Path,
@@ -248,6 +267,26 @@ pub fn import_verified_pack_files(
         return Err(OfflineError::InvalidArgument {
             field: "active_filename",
             message: "expected a bare ASCII filename without path separators".to_owned(),
+        });
+    }
+
+    // Memory-exhaustion guards: reject oversized candidates before reading.
+    let pack_len = fs::metadata(pack_path).map_err(KbError::Io)?.len();
+    if pack_len > MAX_PACK_IMPORT_BYTES {
+        return Err(OfflineError::InvalidArgument {
+            field: "pack_path",
+            message: format!(
+                "candidate pack is {pack_len} bytes, above the {MAX_PACK_IMPORT_BYTES}-byte import ceiling (memory-exhaustion guard)"
+            ),
+        });
+    }
+    let manifest_len = fs::metadata(manifest_path).map_err(KbError::Io)?.len();
+    if manifest_len > MAX_MANIFEST_IMPORT_BYTES {
+        return Err(OfflineError::InvalidArgument {
+            field: "manifest_path",
+            message: format!(
+                "candidate manifest is {manifest_len} bytes, above the {MAX_MANIFEST_IMPORT_BYTES}-byte import ceiling (memory-exhaustion guard)"
+            ),
         });
     }
 

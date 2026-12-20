@@ -115,6 +115,7 @@
     <string name="import_in_progress">جارٍ التحقق من التوقيع والملخص والمخطط وإصدار الحزمة التصاعدي…</string>
     <string name="import_success">تم استيراد الحزمة الموثقة الإصدار %1$d مع %2$d مستنداً.</string>
     <string name="import_failed">رُفض الاستيراد: %1$s</string>
+    <string name="import_too_large">يتجاوز الملف المختار حدّ حجم الاستيراد وتم رفضه قبل التحقق.</string>
     <string name="picker_unavailable">لا يتوفر منتقي مستندات محلي على هذا الجهاز.</string>
     <string name="calc_invalid_number">أدخل رقماً منتهياً صالحاً (مثل 4 أو 4.5).</string>
     <string name="calc_units_not_ready">الوحدات قيد التحميل؛ حاول مرة أخرى.</string>

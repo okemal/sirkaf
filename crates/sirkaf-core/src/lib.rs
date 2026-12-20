@@ -19,7 +19,7 @@ pub mod router;
 
 pub use offline::{
     import_verified_pack_files, OfflineError, OfflinePack, OfflinePackInfo, OfflineSearchHit,
-    OfflineSearchOutcome, OfflineSearchQuery,
+    OfflineSearchOutcome, OfflineSearchQuery, MAX_MANIFEST_IMPORT_BYTES, MAX_PACK_IMPORT_BYTES,
 };
 pub use rag::{
     validate_https_endpoint, RagFallbackReason, RagRequestConfig, RagTransport, MAX_RAG_PASSAGES,

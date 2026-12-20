@@ -1,6 +1,9 @@
 package org.sirkaf.app
 
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.util.Locale
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -33,6 +36,46 @@ class UiLogicTest {
         assertEquals("0.1000", formatDecimal(0.1, 4))
         assertEquals("1234.57", formatDecimal(1234.5678, 2))
         assertEquals("0", formatDecimal(0.0, 0))
+    }
+
+    @Test
+    fun copyUpTo_enforcesBudgetAndFailsClosedOnOversizedSources() {
+        val data = ByteArray(1024) { (it % 251).toByte() }
+
+        // Source exactly at budget: succeeds and copies everything.
+        run {
+            val output = ByteArrayOutputStream()
+            assertTrue(copyUpTo(ByteArrayInputStream(data), output, 1024L))
+            assertArrayEquals(data, output.toByteArray())
+        }
+
+        // Source under budget: succeeds and copies everything.
+        run {
+            val output = ByteArrayOutputStream()
+            assertTrue(copyUpTo(ByteArrayInputStream(data), output, 2048L))
+            assertArrayEquals(data, output.toByteArray())
+        }
+
+        // Source over budget: fails closed after copying only the budgeted prefix.
+        run {
+            val output = ByteArrayOutputStream()
+            assertFalse(copyUpTo(ByteArrayInputStream(data), output, 100L))
+            assertArrayEquals(data.copyOf(100), output.toByteArray())
+        }
+
+        // Empty source: succeeds with an empty copy.
+        run {
+            val output = ByteArrayOutputStream()
+            assertTrue(copyUpTo(ByteArrayInputStream(ByteArray(0)), output, 10L))
+            assertEquals(0, output.size())
+        }
+
+        // Zero budget: any non-empty source is over budget.
+        run {
+            val output = ByteArrayOutputStream()
+            assertFalse(copyUpTo(ByteArrayInputStream(data), output, 0L))
+            assertEquals(0, output.size())
+        }
     }
 
     @Test

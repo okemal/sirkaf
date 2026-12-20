@@ -115,6 +115,7 @@
     <string name="import_in_progress">Îmza, kurtî, şema û guhertoya pakêta monotone tê piştrastkirin…</string>
     <string name="import_success">Pakêta pejirandî guherto %1$d bi %2$d belgeyan hate import kirin.</string>
     <string name="import_failed">Import hate red kirin: %1$s</string>
+    <string name="import_too_large">Pela hilbijartî sînorê mezinahiya importê derbas dike û berî piştrastkirinê hate red kirin.</string>
     <string name="picker_unavailable">Li vê cîhazê hilbijêrkera belgeyên herêmî tune.</string>
     <string name="calc_invalid_number">Hejmarek bidawî ya derbasdar binivîse (mînak 4 an 4.5).</string>
     <string name="calc_units_not_ready">Yekîne hîn têne barkirin; dîsa biceribîne.</string>

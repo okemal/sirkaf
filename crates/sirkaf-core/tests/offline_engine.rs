@@ -11,7 +11,7 @@ use sirkaf_core::calculators::{
 };
 use sirkaf_core::{
     import_verified_pack_files, screen_query_red_flags, OfflineError, OfflinePack,
-    OfflineSearchQuery,
+    OfflineSearchQuery, MAX_MANIFEST_IMPORT_BYTES, MAX_PACK_IMPORT_BYTES,
 };
 use sirkaf_kb::{
     compile_pack_bytes_deterministic, sign_pack_manifest_from_seed_hex, Bcp47Language, ContentMode,
@@ -441,6 +441,72 @@ fn import_rejects_tampered_rollback_wrong_key_and_bad_filename() {
     // Active pack still opens with version 3
     let pack = OfflinePack::open(&kb_dir.join("active.pack")).unwrap();
     assert_eq!(pack.info().pack_version, 3);
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn import_rejects_oversized_candidates_before_reading_into_memory() {
+    let dir = temp_dir("oversized");
+    let seed = "11".repeat(32);
+    let signed = write_signed_pack(&dir, 1, &seed);
+    let kb_dir = dir.join("kb");
+
+    // Oversized candidate `.pack` (sparse file, so no real 64 MB disk write)
+    // must be rejected via metadata BEFORE the unbounded `fs::read`.
+    let oversized_pack = dir.join("oversized.pack");
+    fs::File::create(&oversized_pack)
+        .unwrap()
+        .set_len(MAX_PACK_IMPORT_BYTES + 1)
+        .unwrap();
+    assert!(matches!(
+        import_verified_pack_files(
+            &oversized_pack,
+            &signed.manifest,
+            &signed.pubkey_hex,
+            None,
+            &kb_dir,
+            "active.pack"
+        ),
+        Err(OfflineError::InvalidArgument {
+            field: "pack_path",
+            ..
+        })
+    ));
+
+    // Oversized candidate manifest (sparse file) likewise fails fast after the
+    // legitimate pack passes its size gate.
+    let oversized_manifest = dir.join("oversized.manifest.json");
+    fs::File::create(&oversized_manifest)
+        .unwrap()
+        .set_len(MAX_MANIFEST_IMPORT_BYTES + 1)
+        .unwrap();
+    assert!(matches!(
+        import_verified_pack_files(
+            &signed.pack,
+            &oversized_manifest,
+            &signed.pubkey_hex,
+            None,
+            &kb_dir,
+            "active.pack"
+        ),
+        Err(OfflineError::InvalidArgument {
+            field: "manifest_path",
+            ..
+        })
+    ));
+
+    // The guards must not disturb legitimate small imports.
+    let info = import_verified_pack_files(
+        &signed.pack,
+        &signed.manifest,
+        &signed.pubkey_hex,
+        None,
+        &kb_dir,
+        "active.pack",
+    )
+    .unwrap();
+    assert_eq!(info.pack_version, 1);
 
     let _ = fs::remove_dir_all(&dir);
 }
