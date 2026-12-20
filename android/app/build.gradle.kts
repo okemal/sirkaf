@@ -145,8 +145,8 @@ val generateSeedPack = tasks.register<Exec>("generateSeedPack") {
         "build",
         "--input", "kb",
         "--output", outputFile.get().asFile.absolutePath,
-        "--pack-version", "1",
-        "--created-utc", "2026-12-16",
+        "--pack-version", "2",
+        "--created-utc", "2026-12-20",
     )
     doFirst {
         outputFile.get().asFile.parentFile.mkdirs()

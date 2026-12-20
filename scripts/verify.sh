@@ -66,13 +66,13 @@ trap 'rm -rf "$REPRO_DIR"' EXIT
 cargo run --quiet -p sirkaf-kb-cli -- build \
     --input kb \
     --output "$REPRO_DIR/run1.pack" \
-    --pack-version 1 \
-    --created-utc 2026-12-16
+    --pack-version 2 \
+    --created-utc 2026-12-20
 cargo run --quiet -p sirkaf-kb-cli -- build \
     --input kb \
     --output "$REPRO_DIR/run2.pack" \
-    --pack-version 1 \
-    --created-utc 2026-12-16
+    --pack-version 2 \
+    --created-utc 2026-12-20
 SHA1="$(sha256sum "$REPRO_DIR/run1.pack" | awk '{print $1}')"
 SHA2="$(sha256sum "$REPRO_DIR/run2.pack" | awk '{print $1}')"
 if [[ "$SHA1" != "$SHA2" ]]; then
