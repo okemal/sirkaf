@@ -108,7 +108,7 @@ Each phase follows the same four-step, PR-gated cadence across three decoupled, 
 
 ### Phase 6 — Post-Alpha Polish, Clinical Expansion & Beta Readiness *(Active)*
 
-- **Slice 6A (Android UX Navigation & Calculator/Chart Guidance — In Progress):**
+- **Slice 6A (Android UX Navigation & Calculator/Chart Guidance — Completed via PR #13):**
   - Replace vertical single-column scrolling with a zero-animation pinned 3-tab header (`Search` | `Calculators` | `Pack`) and 3-button calculator sub-selector (`Lab SI` | `Volume` | `PK Curve`).
   - Replace the prominent full-width red bottom emergency banner with a calm, dignified, one-tap `Urgent help` outlined pill in the pinned header — keeping urgent support immediately reachable across every tab without stigmatizing or alarmist framing, while reclaiming vertical screen space.
   - Add a 1-tap `⇄ Swap units` action in Lab SI, a static `pg/mL` + `Median` + `Band` legend strip in `PkCurveView`, and collapsible non-prescriptive `How this works` explanations across all 4 locales (`en`, `tr`, `kmr`, `ar` RTL) with zero extra runtime dependencies or animations.
