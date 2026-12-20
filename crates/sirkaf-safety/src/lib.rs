@@ -24,8 +24,9 @@ pub use labs::{
     validate_positive_finite, LabAnalyte, LabConversionResult, LabUnit, SanityNotice,
 };
 pub use pk::{
-    evaluate_estradiol_preset_curve, evaluate_three_compartment_curve, EstradiolPkPreset,
-    PkCompartmentParams, PkCurveOutput, PkEvidenceQuality, PkPoint, PkScheduleQuery,
+    evaluate_estradiol_preset_curve, evaluate_testosterone_preset_curve,
+    evaluate_three_compartment_curve, EstradiolPkPreset, PkCompartmentParams, PkCurveOutput,
+    PkEvidenceQuality, PkPoint, PkScheduleQuery, TestosteronePkPreset,
 };
 pub use red_flags::{evaluate_pre_llm_red_flags, RedFlagCategory, RedFlagDecision};
 pub use verifier::{

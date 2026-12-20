@@ -739,6 +739,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_sirkaf_ffi_checksum_func_evaluate_estradiol_pk_preset(
     ): Int
+    external fun uniffi_sirkaf_ffi_checksum_func_evaluate_testosterone_pk_preset(
+    ): Int
     external fun uniffi_sirkaf_ffi_checksum_func_hormone_ester_info(
     ): Int
     external fun uniffi_sirkaf_ffi_checksum_func_import_verified_pack(
@@ -799,6 +801,8 @@ internal object UniffiLib {
     external fun uniffi_sirkaf_ffi_fn_func_convert_lab_value(`analyte`: RustBuffer.ByValue,`value`: Double,`from`: RustBuffer.ByValue,`to`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_sirkaf_ffi_fn_func_evaluate_estradiol_pk_preset(`preset`: RustBuffer.ByValue,`doseMg`: Double,`intervalDays`: Double,`sampleTimesDays`: RustBuffer.ByValue,`steadyState`: Byte,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_sirkaf_ffi_fn_func_evaluate_testosterone_pk_preset(`preset`: RustBuffer.ByValue,`doseMg`: Double,`intervalDays`: Double,`sampleTimesDays`: RustBuffer.ByValue,`steadyState`: Byte,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_sirkaf_ffi_fn_func_hormone_ester_info(`ester`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -940,6 +944,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_sirkaf_ffi_checksum_func_evaluate_estradiol_pk_preset() and 0xFFFF) != 64581) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_sirkaf_ffi_checksum_func_evaluate_testosterone_pk_preset() and 0xFFFF) != 36866) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_sirkaf_ffi_checksum_func_hormone_ester_info() and 0xFFFF) != 31651) {
@@ -3103,6 +3110,46 @@ public object FfiConverterTypeSyringeDeadSpacePresetFfi: FfiConverterRustBuffer<
 
 
 /**
+ * Approved injectable testosterone ester PK presets (Phase 6B,
+ * `docs/provenance-dossier-phase2.md` §4).
+ */
+
+enum class TestosteronePresetFfi {
+    
+    TP_IM,
+    TE_IM,
+    TC_IM,
+    TU_IM;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTestosteronePresetFfi: FfiConverterRustBuffer<TestosteronePresetFfi> {
+    override fun read(buf: ByteBuffer) = try {
+        TestosteronePresetFfi.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: TestosteronePresetFfi) = 4UL
+
+    override fun write(value: TestosteronePresetFfi, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
  * Freshness / clock-integrity status mirrored for the Android UI banners.
  */
 sealed class TtlStatusFfi {
@@ -3604,6 +3651,28 @@ public object FfiConverterSequenceTypeLabUnitFfi: FfiConverterRustBuffer<List<La
     
         
         FfiConverterTypeEstradiolPresetFfi.lower(`preset`),
+        FfiConverterDouble.lower(`doseMg`),
+        FfiConverterDouble.lower(`intervalDays`),
+        FfiConverterSequenceDouble.lower(`sampleTimesDays`),
+        FfiConverterBoolean.lower(`steadyState`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Evaluates an educational 3-compartment testosterone ester PK curve
+         * (Phase 6B presets) with preset-specific variability bands and
+         * evidence-quality grading. Concentrations are SI `nmol/L`; multiply by
+         * `28.8431` for `ng/dL` display (IUPAC 2021 testosterone molar mass).
+         */
+    @Throws(SirkafFfiException::class) fun `evaluateTestosteronePkPreset`(`preset`: TestosteronePresetFfi, `doseMg`: kotlin.Double, `intervalDays`: kotlin.Double, `sampleTimesDays`: List<kotlin.Double>, `steadyState`: kotlin.Boolean): PkCurveFfi {
+            return FfiConverterTypePkCurveFfi.lift(
+    uniffiRustCallWithError(SirkafFfiException) { _status ->
+    UniffiLib.uniffi_sirkaf_ffi_fn_func_evaluate_testosterone_pk_preset(
+    
+        
+        FfiConverterTypeTestosteronePresetFfi.lower(`preset`),
         FfiConverterDouble.lower(`doseMg`),
         FfiConverterDouble.lower(`intervalDays`),
         FfiConverterSequenceDouble.lower(`sampleTimesDays`),

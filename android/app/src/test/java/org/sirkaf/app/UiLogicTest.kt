@@ -10,8 +10,12 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import uniffi.sirkaf.EstradiolPresetFfi
 import uniffi.sirkaf.LabUnitFfi
+import uniffi.sirkaf.PkCurveFfi
+import uniffi.sirkaf.PkEvidenceQualityFfi
 import uniffi.sirkaf.PkPointFfi
+import uniffi.sirkaf.TestosteronePresetFfi
 import uniffi.sirkaf.TtlStatusFfi
 
 class UiLogicTest {
@@ -36,6 +40,50 @@ class UiLogicTest {
         assertEquals("0.1000", formatDecimal(0.1, 4))
         assertEquals("1234.57", formatDecimal(1234.5678, 2))
         assertEquals("0", formatDecimal(0.0, 0))
+    }
+
+    @Test
+    fun pkPresetChoices_mapSpinnerPositionsInEstradiolThenTestosteroneOrder() {
+        assertEquals(9, PK_PRESET_CHOICES.size)
+        assertEquals(PkPresetChoice.Estradiol(EstradiolPresetFfi.EB_IM), pkPresetChoiceAt(0))
+        assertEquals(PkPresetChoice.Estradiol(EstradiolPresetFfi.EV_IM), pkPresetChoiceAt(1))
+        assertEquals(PkPresetChoice.Estradiol(EstradiolPresetFfi.EUN_IM), pkPresetChoiceAt(4))
+        assertEquals(PkPresetChoice.Testosterone(TestosteronePresetFfi.TP_IM), pkPresetChoiceAt(5))
+        assertEquals(PkPresetChoice.Testosterone(TestosteronePresetFfi.TE_IM), pkPresetChoiceAt(6))
+        assertEquals(PkPresetChoice.Testosterone(TestosteronePresetFfi.TC_IM), pkPresetChoiceAt(7))
+        assertEquals(PkPresetChoice.Testosterone(TestosteronePresetFfi.TU_IM), pkPresetChoiceAt(8))
+        assertNull(pkPresetChoiceAt(99))
+    }
+
+    @Test
+    fun scalePkCurveConcentrations_scalesCurvesAndPreservesShapeMetadata() {
+        val curve = PkCurveFfi(
+            points = listOf(
+                PkPointFfi(timeDays = 0.5, medianConcentration = 10.0, lowBandConcentration = 6.0, highBandConcentration = 16.5),
+                PkPointFfi(timeDays = 7.0, medianConcentration = 4.0, lowBandConcentration = 2.4, highBandConcentration = 6.6),
+            ),
+            cycleMeanConcentration = 8.0,
+            evidenceQuality = PkEvidenceQualityFfi.LOW_HIGH_UNCERTAINTY,
+            bandLowMultiplier = 0.5,
+            bandHighMultiplier = 2.0,
+        )
+        val scaled = scalePkCurveConcentrations(curve, 28.8431)
+
+        assertEquals(0.5, scaled.points[0].timeDays, 0.0)
+        assertEquals(288.431, scaled.points[0].medianConcentration, 1e-9)
+        assertEquals(173.0586, scaled.points[0].lowBandConcentration, 1e-4)
+        assertEquals(475.9112, scaled.points[0].highBandConcentration, 1e-3)
+        assertEquals(115.3724, scaled.points[1].medianConcentration, 1e-4)
+        assertEquals(230.7448, scaled.cycleMeanConcentration, 1e-4)
+        // Shape metadata (time axis, evidence grade, band multipliers) is untouched.
+        assertEquals(PkEvidenceQualityFfi.LOW_HIGH_UNCERTAINTY, scaled.evidenceQuality)
+        assertEquals(0.5, scaled.bandLowMultiplier, 0.0)
+        assertEquals(2.0, scaled.bandHighMultiplier, 0.0)
+        // Band ordering invariants survive scaling.
+        for (pt in scaled.points) {
+            assertTrue(pt.lowBandConcentration <= pt.medianConcentration)
+            assertTrue(pt.highBandConcentration >= pt.medianConcentration)
+        }
     }
 
     @Test

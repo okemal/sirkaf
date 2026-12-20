@@ -5,9 +5,12 @@ import java.io.OutputStream
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.abs
+import uniffi.sirkaf.EstradiolPresetFfi
 import uniffi.sirkaf.LabUnitFfi
+import uniffi.sirkaf.PkCurveFfi
 import uniffi.sirkaf.PkPointFfi
 import uniffi.sirkaf.SearchHitFfi
+import uniffi.sirkaf.TestosteronePresetFfi
 import uniffi.sirkaf.TtlStatusFfi
 
 enum class TtlBannerKind { EXPIRED, CLOCK_SKEW }
@@ -102,6 +105,53 @@ fun pkSampleTimes(intervalDays: Double): List<Double> {
 }
 
 enum class VerifyingKeyProblem { MISSING, INVALID }
+
+/**
+ * One selectable entry of the PK preset spinner: either an approved estradiol
+ * ester preset (concentrations in `pg/mL`) or a Phase 6B testosterone ester
+ * preset (SI `nmol/L`, displayed as `ng/dL` via the verified Rust converter).
+ */
+sealed interface PkPresetChoice {
+    data class Estradiol(val preset: EstradiolPresetFfi) : PkPresetChoice
+    data class Testosterone(val preset: TestosteronePresetFfi) : PkPresetChoice
+}
+
+/** Ordered PK preset spinner entries: estradiol esters first, then testosterone. */
+val PK_PRESET_CHOICES: List<PkPresetChoice> = listOf(
+    PkPresetChoice.Estradiol(EstradiolPresetFfi.EB_IM),
+    PkPresetChoice.Estradiol(EstradiolPresetFfi.EV_IM),
+    PkPresetChoice.Estradiol(EstradiolPresetFfi.EC_IM),
+    PkPresetChoice.Estradiol(EstradiolPresetFfi.EEN_IM),
+    PkPresetChoice.Estradiol(EstradiolPresetFfi.EUN_IM),
+    PkPresetChoice.Testosterone(TestosteronePresetFfi.TP_IM),
+    PkPresetChoice.Testosterone(TestosteronePresetFfi.TE_IM),
+    PkPresetChoice.Testosterone(TestosteronePresetFfi.TC_IM),
+    PkPresetChoice.Testosterone(TestosteronePresetFfi.TU_IM),
+)
+
+fun pkPresetChoiceAt(position: Int): PkPresetChoice? = PK_PRESET_CHOICES.getOrNull(position)
+
+/**
+ * Multiplies every concentration in the curve (points + cycle mean) by
+ * [factor] while preserving time values, evidence quality, and band
+ * multipliers. Used to convert SI `nmol/L` testosterone curves to `ng/dL`
+ * for display; the factor itself is obtained from the verified Rust
+ * `convertLabValue` path so no magic constant lives in Kotlin.
+ */
+fun scalePkCurveConcentrations(curve: PkCurveFfi, factor: Double): PkCurveFfi = PkCurveFfi(
+    points = curve.points.map { pt ->
+        PkPointFfi(
+            timeDays = pt.timeDays,
+            medianConcentration = pt.medianConcentration * factor,
+            lowBandConcentration = pt.lowBandConcentration * factor,
+            highBandConcentration = pt.highBandConcentration * factor,
+        )
+    },
+    cycleMeanConcentration = curve.cycleMeanConcentration * factor,
+    evidenceQuality = curve.evidenceQuality,
+    bandLowMultiplier = curve.bandLowMultiplier,
+    bandHighMultiplier = curve.bandHighMultiplier,
+)
 
 fun verifyingKeyProblem(keyHex: String): VerifyingKeyProblem? {
     val clean = keyHex.trim()

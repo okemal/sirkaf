@@ -371,6 +371,27 @@ impl From<EstradiolPresetFfi> for calc::EstradiolPkPreset {
     }
 }
 
+/// Approved injectable testosterone ester PK presets (Phase 6B,
+/// `docs/provenance-dossier-phase2.md` §4).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum TestosteronePresetFfi {
+    TpIm,
+    TeIm,
+    TcIm,
+    TuIm,
+}
+
+impl From<TestosteronePresetFfi> for calc::TestosteronePkPreset {
+    fn from(value: TestosteronePresetFfi) -> Self {
+        match value {
+            TestosteronePresetFfi::TpIm => Self::TpIm,
+            TestosteronePresetFfi::TeIm => Self::TeIm,
+            TestosteronePresetFfi::TcIm => Self::TcIm,
+            TestosteronePresetFfi::TuIm => Self::TuIm,
+        }
+    }
+}
+
 /// Evidence-quality grading for educational PK curves.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum PkEvidenceQualityFfi {
