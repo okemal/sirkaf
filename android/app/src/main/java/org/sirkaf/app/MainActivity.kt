@@ -1236,8 +1236,8 @@ class MainActivity : Activity() {
                     val packTemp = File(stagingDir, "candidate.pack")
                     val manifestTemp = File(stagingDir, "candidate.manifest.json")
                     try {
-                        copyUriToFile(packUri, packTemp)
-                        copyUriToFile(manifestUri, manifestTemp)
+                        copyUriToFile(packUri, packTemp, MAX_PACK_IMPORT_BYTES)
+                        copyUriToFile(manifestUri, manifestTemp, MAX_MANIFEST_IMPORT_BYTES)
                         val destDir = File(filesDir, "kb")
                         if (!destDir.isDirectory && !destDir.mkdirs()) {
                             throw IOException("Unable to create knowledge-pack directory")
@@ -1289,13 +1289,14 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun copyUriToFile(uri: Uri, target: File) {
+    private fun copyUriToFile(uri: Uri, target: File, maxBytes: Long) {
         val input = contentResolver.openInputStream(uri)
             ?: throw IOException("Unable to open the selected document")
-        input.use { source ->
-            target.outputStream().use { destination ->
-                source.copyTo(destination)
-            }
+        val withinBudget = input.use { source ->
+            target.outputStream().use { destination -> copyUpTo(source, destination, maxBytes) }
+        }
+        if (!withinBudget) {
+            throw IOException(getString(R.string.import_too_large))
         }
     }
 
@@ -1362,6 +1363,14 @@ class MainActivity : Activity() {
         private const val SEARCH_RESULT_LIMIT = 20u
         private const val REQUEST_PICK_PACK = 1001
         private const val REQUEST_PICK_MANIFEST = 1002
+
+        // Kotlin-side mirror of sirkaf-core's import DoS guards
+        // (MAX_PACK_IMPORT_BYTES / MAX_MANIFEST_IMPORT_BYTES): reject oversized
+        // user-selected candidates during staging BEFORE the native layer's
+        // fail-fast metadata checks.
+        private const val MAX_PACK_IMPORT_BYTES = 64L * 1024 * 1024
+        private const val MAX_MANIFEST_IMPORT_BYTES = 64L * 1024
+
         private const val EXTRA_DEBUG_LOCALE = "sirkaf_debug_locale"
         private const val EXTRA_DEBUG_NIGHT = "sirkaf_debug_night"
         private const val EXTRA_DEBUG_ALLOW_SCREENSHOTS = "sirkaf_debug_screenshots"

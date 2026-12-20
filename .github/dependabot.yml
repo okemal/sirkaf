@@ -1,0 +1,59 @@
+# Dependabot dependency-update policy.
+#
+# Purpose: keep the supply-chain pins fresh and auditable so security fixes
+# reach `main` as small, reviewable PRs instead of rotting until a crisis.
+# - `cargo` updates `Cargo.toml` + committed `Cargo.lock` (advisories are
+#   additionally blocked by `cargo audit` / `cargo deny` in CI).
+# - `gradle` updates the Android dependency set under `android/`.
+# - `github-actions` refreshes the commit-SHA-pinned actions in
+#   `.github/workflows/ci.yml` (pins use `@<full-sha> # vX` comments, which
+#   Dependabot rewrites together with the comment on update).
+version: 2
+
+updates:
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - dependencies
+      - rust
+    groups:
+      cargo-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - dependencies
+      - android
+    groups:
+      gradle-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(ci-deps)"
+    labels:
+      - dependencies
+      - ci
+    groups:
+      github-actions-updates:
+        patterns:
+          - "*"

@@ -1,0 +1,21 @@
+# CODEOWNERS — review ownership for Sirkaf.
+#
+# Governance note (AGENTS.md §4.2 Stop Gate #4): this file defines ownership;
+# it is *enforced* only once "Require review from Code Owners" is enabled in
+# the repository's branch-protection rules for `main` (GitHub Settings →
+# Branches). Until then it documents intent and pre-fills review requests.
+
+# Default owner: every path in the repository requires maintainer review.
+* @okemal
+
+# Safety-critical surfaces additionally governed by AGENTS.md §4.2 stop gates
+# (clinical/PK constants, pinned keys, permissions, FFI signatures) — called
+# out explicitly so ownership survives future edits to the default pattern.
+/crates/sirkaf-safety/ @okemal
+/crates/sirkaf-kb/ @okemal
+/crates/sirkaf-ffi/ @okemal
+/kb/ @okemal
+/android/app/src/main/AndroidManifest.xml @okemal
+/android/app/src/standard/AndroidManifest.xml @okemal
+/deny.toml @okemal
+/Cargo.toml @okemal

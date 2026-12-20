@@ -1,5 +1,7 @@
 package org.sirkaf.app
 
+import java.io.InputStream
+import java.io.OutputStream
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.abs
@@ -161,6 +163,30 @@ fun formatRelativeDifference(a: Double, b: Double): Double =
 
 fun shouldEnforceFlagSecure(isDebugBuild: Boolean, allowDebugScreenshots: Boolean): Boolean =
     !isDebugBuild || !allowDebugScreenshots
+
+/**
+ * Copies at most [maxBytes] from [source] to [destination].
+ *
+ * Returns `true` when the whole source was copied within budget, and `false`
+ * when the source exceeds the ceiling (only the budgeted prefix is written).
+ * This lets oversized user-selected import files fail fast instead of filling
+ * cache storage or exhausting memory on legacy 2–3 GB RAM devices.
+ */
+fun copyUpTo(source: InputStream, destination: OutputStream, maxBytes: Long): Boolean {
+    require(maxBytes >= 0L) { "maxBytes must be non-negative" }
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    var remaining = maxBytes
+    while (remaining > 0L) {
+        val read = source.read(buffer, 0, minOf(remaining, buffer.size.toLong()).toInt())
+        if (read < 0) {
+            return true
+        }
+        destination.write(buffer, 0, read)
+        remaining -= read.toLong()
+    }
+    // Budget exhausted: any further byte means the source is over the ceiling.
+    return source.read() < 0
+}
 
 fun shouldShowRagControls(flavorEnabled: Boolean, nativeCompiled: Boolean): Boolean =
     flavorEnabled && nativeCompiled
