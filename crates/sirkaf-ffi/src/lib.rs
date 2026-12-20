@@ -256,6 +256,47 @@ pub fn evaluate_estradiol_pk_preset(
     })
 }
 
+/// Evaluates an educational 3-compartment testosterone ester PK curve
+/// (Phase 6B presets) with preset-specific variability bands and
+/// evidence-quality grading. Concentrations are SI `nmol/L`; multiply by
+/// `28.8431` for `ng/dL` display (IUPAC 2021 testosterone molar mass).
+#[uniffi::export]
+pub fn evaluate_testosterone_pk_preset(
+    preset: TestosteronePresetFfi,
+    dose_mg: f64,
+    interval_days: f64,
+    sample_times_days: Vec<f64>,
+    steady_state: bool,
+) -> Result<PkCurveFfi, SirkafFfiError> {
+    let domain_preset = calc::TestosteronePkPreset::from(preset);
+    let out = calc::evaluate_testosterone_preset_curve(
+        domain_preset,
+        &calc::PkScheduleQuery {
+            dose_mg,
+            interval_days,
+            sample_times_days,
+            steady_state,
+        },
+    )?;
+    let (band_low, band_high) = domain_preset.variability_band();
+    Ok(PkCurveFfi {
+        points: out
+            .points
+            .into_iter()
+            .map(|pt| PkPointFfi {
+                time_days: pt.time_days,
+                median_concentration: pt.median_concentration,
+                low_band_concentration: pt.low_band_concentration,
+                high_band_concentration: pt.high_band_concentration,
+            })
+            .collect(),
+        cycle_mean_concentration: out.cycle_mean_concentration,
+        evidence_quality: domain_preset.evidence_quality().into(),
+        band_low_multiplier: band_low,
+        band_high_multiplier: band_high,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -353,6 +394,58 @@ mod tests {
         let bad =
             evaluate_estradiol_pk_preset(EstradiolPresetFfi::EvIm, -1.0, 7.0, vec![0.0, 1.0], true)
                 .unwrap_err();
+        assert!(matches!(bad, SirkafFfiError::InvalidInput { .. }));
+    }
+
+    #[test]
+    fn testosterone_pk_preset_ffi_returns_curves_and_quality_metadata() {
+        let out = evaluate_testosterone_pk_preset(
+            TestosteronePresetFfi::TeIm,
+            250.0,
+            21.0,
+            vec![0.0, 1.0, 3.5, 7.0, 14.0, 21.0],
+            true,
+        )
+        .unwrap();
+        assert_eq!(out.points.len(), 6);
+        assert_eq!(out.evidence_quality, PkEvidenceQualityFfi::High);
+        assert_eq!(out.band_low_multiplier, 0.60);
+        assert_eq!(out.band_high_multiplier, 1.65);
+        // Cavg,ss at the standard 250 mg q21d regimen is ~19.66 nmol/L
+        // (dossier section 4.3); AUC identity pins the analytic mean.
+        let expected_mean = (0.254_436 * 250.0) / (0.154_033 * 21.0);
+        assert!((out.cycle_mean_concentration - expected_mean).abs() / expected_mean < 1e-12);
+        for pt in &out.points {
+            assert!(pt.median_concentration.is_finite() && pt.median_concentration >= 0.0);
+            assert!(pt.low_band_concentration <= pt.median_concentration);
+            assert!(pt.high_band_concentration >= pt.median_concentration);
+        }
+
+        // TU preset carries the widest band (tea-seed/castor formulation spread).
+        let tu = evaluate_testosterone_pk_preset(
+            TestosteronePresetFfi::TuIm,
+            1000.0,
+            70.0,
+            vec![0.0, 7.0, 35.0, 70.0],
+            false,
+        )
+        .unwrap();
+        assert_eq!(
+            tu.evidence_quality,
+            PkEvidenceQualityFfi::LowHighUncertainty
+        );
+        assert_eq!(tu.band_low_multiplier, 0.50);
+        assert_eq!(tu.band_high_multiplier, 2.00);
+        assert!((tu.cycle_mean_concentration * 28.8431) > 500.0); // ng/dL sanity
+
+        let bad = evaluate_testosterone_pk_preset(
+            TestosteronePresetFfi::TeIm,
+            -1.0,
+            21.0,
+            vec![0.0, 1.0],
+            true,
+        )
+        .unwrap_err();
         assert!(matches!(bad, SirkafFfiError::InvalidInput { .. }));
     }
 

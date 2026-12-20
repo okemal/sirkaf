@@ -165,6 +165,10 @@
     <string name="pk_preset_ec_im">EC IM (estradiol sipiyonat)</string>
     <string name="pk_preset_een_im">EEn IM (estradiol enantat)</string>
     <string name="pk_preset_eun_im">EUn IM (estradiol undesilat)</string>
+    <string name="pk_preset_tp_im">TP IM (testosteron propiyonat)</string>
+    <string name="pk_preset_te_im">TE IM (testosteron enantat)</string>
+    <string name="pk_preset_tc_im">TC IM (testosteron sipiyonat)</string>
+    <string name="pk_preset_tu_im">TU IM (testosteron undekanoat)</string>
     <string name="tab_search">Arama</string>
     <string name="tab_calculators">Hesaplayıcılar</string>
     <string name="tab_pack">Paket</string>
@@ -180,7 +184,7 @@
     <string name="help_pk_hide">Açıklamayı gizle ▴</string>
     <string name="help_lab_body">- **Kesin SI matematiği:** Laboratuvar değerlerini doğrulanmış IUPAC 2021 mol kütleleriyle geleneksel ve SI birimleri arasında dönüştürür.\n- **Tahlil notu:** Prolaktin, LH ve FSH gibi bazı testler laboratuvar kalibrasyon standardına bağlıdır; dönüşüm yaklaşık olabilir.\n- **Sağlama uyarısı:** Aşırı uç değerlerde laboratuvar raporundaki sayı ve birimi tekrar kontrol etmeniz için kehribar uyarı gösterilir.\n- **Yalnızca referans:** Sonuçları daima kendi laboratuvarınızın referans aralığıyla ve bir klinisyenle birlikte değerlendirin.</string>
     <string name="help_volume_body">- **Çekim hacmi:** Girilen dozu sağlamak için `doz (mg) ÷ flakon derişimi (mg/mL)` formülüyle hesaplanır.\n- **Ölü hacim:** Enjeksiyon sonrasında enjektör ucunda ve iğne haznesinde kalan sıvıdır; verilen dozu değil **toplam flakon tüketimini** artırır.\n- **Ester düzeltmesi (isteğe bağlı):** Kesin IUPAC 2021 ester molekül kütlesi oranıyla etkin ana hormon eşdeğerini gösterir.\n- **Güvenlik korumaları:** 1 mL üzeri hacimler yüksek hacim uyarısı, 2 mL üzeri hacimler 10× ondalık hatası koruması tetikler.</string>
-    <string name="help_pk_body">- **Düz çizgi (Medyan):** Belirlenimci 3 kompartımanlı enjeksiyon modelinden elde edilen popülasyon medyan estradiol derişimidir (`pg/mL`).\n- **Gölgeli bant:** Bireyler arası popülasyon değişkenlik aralığını gösterir (ör. `0.6×–1.65×`). Gerçek kan düzeyleri bu bandın herhangi bir yerinde veya dışında olabilir.\n- **Eksenler ve özet:** Yatay eksen bir doz aralığındaki günleri (`d`) gösterir. **Tepe** en yüksek, **Dip** sonraki enjeksiyondan hemen önceki en düşük, **Ort.** ise döngü ortalama derişimidir.\n- **Kararlı durum:** İşaretsizse tek bir ilk enjeksiyonu, işaretliyse birkaç döngü sonrası tekrarlı enjeksiyonları modeller.\n- **Tahmin değildir:** Yalnızca eğitim amaçlıdır; bireysel hormon düzeylerini bilmenin tek yolu kan tahlilidir.</string>
+    <string name="help_pk_body">- **Düz çizgi (Medyan):** Belirlenimci 3 kompartımanlı enjeksiyon modelinden elde edilen popülasyon medyan estradiol (`pg/mL`) veya testosteron (`ng/dL`) derişimidir.\n- **Gölgeli bant:** Bireyler arası popülasyon değişkenlik aralığını gösterir (ör. `0.6×–1.65×`). Gerçek kan düzeyleri bu bandın herhangi bir yerinde veya dışında olabilir.\n- **Eksenler ve özet:** Yatay eksen bir doz aralığındaki günleri (`d`) gösterir. **Tepe** en yüksek, **Dip** sonraki enjeksiyondan hemen önceki en düşük, **Ort.** ise döngü ortalama derişimidir.\n- **Kararlı durum:** İşaretsizse tek bir ilk enjeksiyonu, işaretliyse birkaç döngü sonrası tekrarlı enjeksiyonları modeller.\n- **Tahmin değildir:** Yalnızca eğitim amaçlıdır; bireysel hormon düzeylerini bilmenin tek yolu kan tahlilidir.</string>
     <string name="help_pack_body">- **Gömülü tohum paketi:** Bu APK içine derlenmiştir ve APK imzasıyla korunur; Sirkaf ilk açılışta tamamen çevrimdışı çalışır.\n- **İmzalı paket içe aktarma:** Yerel bir `.pack` ve `.json` manifest seçildiğinde aktif paket değiştirilmeden önce Ed25519 imzası, SHA-256 özeti, şema ve geri alma korumalı sürüm kontrol edilir.</string>
     <string name="evidence_high">Yüksek</string>
     <string name="evidence_moderate">Orta</string>

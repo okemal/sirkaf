@@ -55,10 +55,12 @@ import uniffi.sirkaf.SearchHitFfi
 import uniffi.sirkaf.SirkafFfiException
 import uniffi.sirkaf.SirkafOfflineKb
 import uniffi.sirkaf.SyringeDeadSpacePresetFfi
+import uniffi.sirkaf.TestosteronePresetFfi
 import uniffi.sirkaf.TypoGuardAlertFfi
 import uniffi.sirkaf.computeInjectionVolume
 import uniffi.sirkaf.convertLabValue
 import uniffi.sirkaf.evaluateEstradiolPkPreset
+import uniffi.sirkaf.evaluateTestosteronePkPreset
 import uniffi.sirkaf.hormoneEsterInfo
 import uniffi.sirkaf.importVerifiedPack
 import uniffi.sirkaf.sirkafIsRagHttpsCompiled
@@ -173,7 +175,7 @@ class MainActivity : Activity() {
         SyringeDeadSpacePresetFfi.values().toList()
     private val esterOptions: List<HormoneEsterFfi?> =
         listOf<HormoneEsterFfi?>(null) + HormoneEsterFfi.values().toList()
-    private val pkPresets: List<EstradiolPresetFfi> = EstradiolPresetFfi.values().toList()
+    private val pkChoices: List<PkPresetChoice> = PK_PRESET_CHOICES
 
     override fun attachBaseContext(newBase: Context) {
         if (!BuildConfig.DEBUG) {
@@ -380,7 +382,7 @@ class MainActivity : Activity() {
         setSpinnerItems(spinnerLabTo, emptyList())
         setSpinnerItems(spinnerDeadSpace, deadSpacePresets.map { deadSpaceLabel(this, it) })
         setSpinnerItems(spinnerEster, esterOptions.map { esterSpinnerLabel(this, it) })
-        setSpinnerItems(spinnerPkPreset, pkPresets.map { pkPresetLabel(this, it) })
+        setSpinnerItems(spinnerPkPreset, pkChoices.map { pkPresetChoiceLabel(this, it) })
     }
 
     private fun setSpinnerItems(spinner: Spinner, labels: List<String>) {
@@ -1023,7 +1025,7 @@ class MainActivity : Activity() {
             showResultBox(textPkResult, getString(R.string.calc_invalid_number))
             return
         }
-        val preset = pkPresets.getOrNull(spinnerPkPreset.selectedItemPosition) ?: return
+        val choice = pkChoices.getOrNull(spinnerPkPreset.selectedItemPosition) ?: return
         val steadyState = checkboxPkSteadyState.isChecked
         val sampleTimes = pkSampleTimes(intervalDays)
         pkBusy = true
@@ -1033,14 +1035,42 @@ class MainActivity : Activity() {
         uiScope.launch {
             try {
                 val curve = withContext(Dispatchers.IO) {
-                    evaluateEstradiolPkPreset(
-                        preset,
-                        doseMg,
-                        intervalDays,
-                        sampleTimes,
-                        steadyState,
-                    )
+                    when (choice) {
+                        is PkPresetChoice.Estradiol -> evaluateEstradiolPkPreset(
+                            choice.preset,
+                            doseMg,
+                            intervalDays,
+                            sampleTimes,
+                            steadyState,
+                        )
+                        is PkPresetChoice.Testosterone -> {
+                            // SI nmol/L -> display ng/dL: the conversion factor
+                            // comes from the verified Rust lab converter, so no
+                            // magic clinical constant lives in Kotlin.
+                            val nmolPerLToNgPerDl = convertLabValue(
+                                LabAnalyteFfi.TESTOSTERONE,
+                                1.0,
+                                LabUnitFfi.NMOL_PER_L,
+                                LabUnitFfi.NG_PER_DL,
+                            ).value
+                            scalePkCurveConcentrations(
+                                evaluateTestosteronePkPreset(
+                                    choice.preset,
+                                    doseMg,
+                                    intervalDays,
+                                    sampleTimes,
+                                    steadyState,
+                                ),
+                                nmolPerLToNgPerDl,
+                            )
+                        }
+                    }
                 }
+                pkCurveView.setLegendLabels(
+                    medianLabel = getString(R.string.pk_legend_median),
+                    bandLabel = getString(R.string.pk_legend_band),
+                    unitLabel = if (choice is PkPresetChoice.Testosterone) "ng/dL" else "pg/mL",
+                )
                 val summary = summarizePkCurve(curve.points)
                 val builder = SpannableStringBuilder()
                 if (summary == null) {
@@ -1440,6 +1470,19 @@ private fun pkPresetLabel(context: Context, preset: EstradiolPresetFfi): String 
             EstradiolPresetFfi.EUN_IM -> R.string.pk_preset_eun_im
         },
     )
+
+private fun pkPresetChoiceLabel(context: Context, choice: PkPresetChoice): String = when (choice) {
+    is PkPresetChoice.Estradiol -> pkPresetLabel(context, choice.preset)
+    is PkPresetChoice.Testosterone ->
+        context.getString(
+            when (choice.preset) {
+                TestosteronePresetFfi.TP_IM -> R.string.pk_preset_tp_im
+                TestosteronePresetFfi.TE_IM -> R.string.pk_preset_te_im
+                TestosteronePresetFfi.TC_IM -> R.string.pk_preset_tc_im
+                TestosteronePresetFfi.TU_IM -> R.string.pk_preset_tu_im
+            },
+        )
+}
 
 private fun evidenceTierLabel(context: Context, rawTier: String): String = when (rawTier) {
     "tier_1_clinical" -> context.getString(R.string.tier_clinical)
