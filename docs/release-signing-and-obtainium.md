@@ -13,8 +13,9 @@ From a clean checkout at the target release commit (pinned Rust toolchain via `r
 ./scripts/verify.sh
 
 # 2. Build & audit both offline (0 permissions) and standard (INTERNET only) split APKs
-#    Optionally pass the release Ed25519 verifying key for signed KB pack imports:
-#    -Psirkaf.kb.verifyingKeyHex=<64-hex-chars>
+#    The production Ed25519 verifying key is PINNED in-repo as the build
+#    default (android/app/build.gradle.kts PRODUCTION_KB_VERIFYING_KEY_HEX),
+#    so no flag is needed; see section 3 for the key's policy and rotation.
 ./scripts/verify-android.sh
 ```
 
@@ -57,7 +58,83 @@ done
 
 ---
 
-## 3. Obtainium Import Configuration (GitHub Releases)
+## 3. KB Pack Signing Key (Ed25519): Pinning, Storage & Rotation
+
+### Pinned production verifying key (public — safe to read/commit)
+
+- **Verifying key (hex):** `1f5def318779737fa3f72bb2089d0598b6d472c393b6c334a29e5b10187f57cc`
+- **Fingerprint (SHA-256 of the raw 32 key bytes):** `11b041a6ae4e546cc20547473cc5d6dc04aa1cd825af623d14ce5a8aa12455f0`
+- Pinned as the default of `sirkaf.kb.verifyingKeyHex` in
+  `android/app/build.gradle.kts`; a Gradle configuration-time `require` plus a
+  `UiLogicTest` BuildConfig unit test guarantee the pin is always exactly
+  64 lowercase hex characters, so a typo cannot ship.
+- **Rotation is `AGENTS.md` §4.2 Stop Gate #2:** explicit human-approved PR
+  **plus an app update** (installed APKs keep verifying against the key they
+  shipped with). The `-Psirkaf.kb.verifyingKeyHex` property remains a
+  mechanical hook only; policy is that key changes land in the build script
+  through review.
+
+### Signing-seed storage policy (tiered & honest)
+
+The **signing seed** (private; 32 random bytes as 64 hex chars) is the secret
+that must never enter this repository, CI, or any agent/chat session. Sirkaf
+uses a documented tiered policy instead of pretending an air gap exists:
+
+1. **At rest (Tier 1, current — Alpha):** the seed exists ONLY as a
+   `gpg`-symmetric-encrypted file (AES-256, SHA-512 S2K) stored outside the
+   repo (dedicated directory / removable media), with a second encrypted copy
+   as backup. Only the passphrase holder can decrypt it; disk theft or repo
+   compromise yields only ciphertext.
+2. **During signing ceremonies:** the plaintext seed exists ONLY in tmpfs
+   (`/dev/shm`) on the maintainer machine, in a no-history shell with core
+   dumps disabled, and is `shred`-ed immediately after use. This machine's
+   swap is zram (compressed RAM), so swapped-out pages never reach physical
+   disk. Ceremony commands are in `AGENTS.md` §5 conventions and below.
+3. **Before signed pack distribution goes live (Tier 2, planned —
+   Beta/F-Droid/Obtainium packs):** regenerate the keypair in a clean room
+   (never-networked live-USB session or borrowed offline laptop) and rotate
+   the pinned verifying key via a Stop-Gate #2 PR as part of that release.
+   Rotation is free while no user installs exist.
+
+**Honest residual risk:** a *live, persistent* compromise of the maintainer
+machine during a ceremony window could capture the plaintext seed or
+passphrase. This is accepted for Alpha (no distribution, no users) and is
+eliminated by the Tier 2 rotation before the key protects real users.
+
+### Signing ceremony (maintainer machine, typed by the maintainer only)
+
+```bash
+HISTFILE=/dev/null bash
+ulimit -c 0
+umask 077
+cd /dev/shm
+
+# Decrypt the seed from persistent encrypted storage into RAM only:
+gpg --decrypt ~/.local/share/sirkaf-keys/sirkaf-kb-signing-seed.hex.gpg > seed.hex
+
+# Compile + sign the pack (prints the verifying pubkey; cross-check it!):
+cargo run --release -p sirkaf-kb-cli -- build \
+    --input kb \
+    --output sirkaf-<VERSION>-kb.pack \
+    --pack-version <N> \
+    --created-utc <YYYY-MM-DD> \
+    --sign-key-hex-file /dev/shm/seed.hex \
+    --manifest-out sirkaf-<VERSION>-kb.manifest.json
+
+# Verify the round-trip before publishing:
+cargo run --release -p sirkaf-kb-cli -- verify \
+    --pack sirkaf-<VERSION>-kb.pack \
+    --manifest sirkaf-<VERSION>-kb.manifest.json \
+    --pubkey-hex 1f5def318779737fa3f72bb2089d0598b6d472c393b6c334a29e5b10187f57cc
+
+# Copy the signed pack + manifest to their distribution location, then:
+shred -u /dev/shm/seed.hex
+exit
+```
+
+---
+
+## 4. Obtainium Import Configuration (GitHub Releases)
 
 Users installing via [Obtainium](https://obtainium.imranr.dev/) can track Sirkaf directly from GitHub Releases without Google Play Services:
 
@@ -72,7 +149,7 @@ Users installing via [Obtainium](https://obtainium.imranr.dev/) can track Sirkaf
 
 ---
 
-## 4. F-Droid Metadata & Inclusion Notes
+## 5. F-Droid Metadata & Inclusion Notes
 
 - Store metadata lives under [`fastlane/metadata/android/en-US/`](../fastlane/metadata/android/en-US/) (`title.txt`, `short_description.txt`, `full_description.txt`).
 - F-Droid's official build recipe should target the **`offline` flavor** (`./gradlew assembleOfflineRelease`), which declares zero permissions, links zero proprietary SDKs, and compiles `sirkaf-ffi` strictly from `Cargo.lock` without `rag-https`.
