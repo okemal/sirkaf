@@ -29,10 +29,35 @@ Unsigned release split APKs are emitted at:
 
 ## 2. Signing & Generating `SHA256SUMS.txt` (Offline Maintainer Machine)
 
+### Release signing certificate (public — safe to read/commit)
+
+- **Keystore file (NEVER commit):** `$HOME/.local/share/sirkaf-keys/sirkaf-release.p12` (PKCS12 format, passphrase-protected — note: a `.p12`, not a `.jks`)
+- **Signer certificate DN:** `CN=Onat Kemal Gede, OU=Android Release, O=Sirkaf, C=TR`
+- **Signer certificate SHA-256:** `539217f0af86d1962b3219e83f27bd6c0d396f38e6e6df7579888686999eb1fa`
+
+**User-side provenance check (defends TM-07 fake-distribution attacks):** anyone can verify that an APK really came from this project's keystore:
+
+```bash
+apksigner verify --print-certs sirkaf-<VERSION>-<flavor>-<abi>.apk
+# "Signer #1 certificate SHA-256 digest" must equal 539217f0…b1fa above.
+```
+
+**Custody policy (stricter than the Ed25519 KB key):** the Android release
+keystore **can never be regenerated** — losing it permanently breaks the
+update path for every installed user (forced uninstall/reinstall). Therefore:
+keep an offline removable-media backup of the `.p12` (the file is itself an
+encrypted container, so a plain copy is acceptable), and store the
+keystore/key passphrases **separately** from the backup (password manager or
+paper) — never in the same directory, and never in this repository.
+
+### Signing ceremony
+
 ```bash
 VERSION="$(tr -d '\r\n' < VERSION)"
 APKSIGNER="${ANDROID_HOME}/build-tools/36.0.0/apksigner"
-KEYSTORE="/path/to/offline/sirkaf-release.jks"
+KEYSTORE="$HOME/.local/share/sirkaf-keys/sirkaf-release.p12"
+# Confirm the alias (entry name) before first use:
+#   keytool -list -keystore "$KEYSTORE" -storetype PKCS12
 ALIAS="sirkaf-release"
 OUT_DIR="dist/v${VERSION}"
 mkdir -p "$OUT_DIR"
@@ -41,10 +66,12 @@ for flavor in offline standard; do
   for abi in arm64-v8a armeabi-v7a; do
     IN="android/app/build/outputs/apk/${flavor}/release/app-${flavor}-${abi}-release-unsigned.apk"
     OUT="${OUT_DIR}/sirkaf-${VERSION}-${flavor}-${abi}.apk"
+    # v1 (JAR) signing is unnecessary at minSdk 26 and disabled, matching the
+    # published v0.1.0-alpha.1 APKs; v2 + v3 cover Android 7.0+ installs.
     "$APKSIGNER" sign \
       --ks "$KEYSTORE" \
       --ks-key-alias "$ALIAS" \
-      --v1-signing-enabled true \
+      --v1-signing-enabled false \
       --v2-signing-enabled true \
       --v3-signing-enabled true \
       --out "$OUT" \
