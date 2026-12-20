@@ -68,9 +68,11 @@ files (`import_rejects_oversized_candidates_before_reading_into_memory`,
 
 ## 5. Recommended GitHub Settings (Human Actions, Stop Gate §4.2)
 
-These cannot be committed as files and require the repository owner
+These cannot be committed as files and required the repository owner
 (`@okemal`) to apply them in GitHub Settings — listed here so the intent is
-auditable:
+auditable. **Status (verified via API, 2026-12-20): items 1–5 applied and
+active** (branch + tag rulesets, Code-Owner review enforcement, private
+vulnerability reporting, account 2FA); re-verify before relying on them:
 
 1. **Branch protection on `main`:** require pull requests before merging,
    **require review from Code Owners** (enforces `.github/CODEOWNERS`),
