@@ -79,6 +79,14 @@ class UiLogicTest {
     }
 
     @Test
+    fun productionPinnedKbVerifyingKeyReachesBuildConfigWellFormed() {
+        // AGENTS.md §4.2 Stop Gate #2 guard: the committed production Ed25519
+        // verifying key must reach BuildConfig as a valid 64-hex value so
+        // signed-pack import can never silently ship disabled or broken.
+        assertNull(verifyingKeyProblem(BuildConfig.SIRKAF_KB_VERIFYING_KEY_HEX))
+    }
+
+    @Test
     fun ttlBannerSpec_flagsExpiredAndClockSkewOnly() {
         assertNull(ttlBannerSpec(TtlStatusFfi.Fresh(ageDays = 0u, remainingDays = 180u)))
 

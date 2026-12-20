@@ -39,8 +39,28 @@ fun semverToAndroidVersionCode(version: String): Int {
 }
 
 val appVersionCode = semverToAndroidVersionCode(appVersionName)
+
+// Production Ed25519 knowledge-pack verifying key (PUBLIC by design — safe to
+// commit here; the matching signing seed lives encrypted outside this
+// repository and never enters repo history, CI, or agent sessions).
+//
+// AGENTS.md §4.2 Stop Gate #2: rotating or replacing this key requires an
+// explicit human-approved PR plus an app update (docs/threat-model.md TM-02).
+// The `sirkaf.kb.verifyingKeyHex` gradle property remains a mechanical hook,
+// but the policy is that key changes land HERE through review.
+val PRODUCTION_KB_VERIFYING_KEY_HEX =
+    "1f5def318779737fa3f72bb2089d0598b6d472c393b6c334a29e5b10187f57cc"
+
+// Configuration-time guard: a malformed pin (typo, wrong length, uppercase)
+// must fail every Gradle invocation immediately instead of shipping an APK
+// whose signed-pack import is silently broken.
+require(PRODUCTION_KB_VERIFYING_KEY_HEX.matches(Regex("^[0-9a-f]{64}$"))) {
+    "PRODUCTION_KB_VERIFYING_KEY_HEX must be exactly 64 lowercase hex characters " +
+        "(AGENTS.md §4.2 Stop Gate #2)"
+}
+
 val kbVerifyingKeyHex = providers.gradleProperty("sirkaf.kb.verifyingKeyHex")
-    .orElse("")
+    .orElse(PRODUCTION_KB_VERIFYING_KEY_HEX)
     .get()
     .trim()
     .replace("\\", "\\\\")

@@ -70,3 +70,7 @@ project_proposal/*.synctex.gz
 *.key
 *.sec
 *.secret
+
+# Ed25519 KB signing-seed artifacts (encrypted blobs & scratch files)
+*.gpg
+sirkaf-kb-signing-seed*
